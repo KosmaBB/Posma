@@ -15,7 +15,8 @@
       "binaries/posma-windows-broker",
       "binaries/posma-bloatware",
       "binaries/posma-services",
-      "binaries/posma-winget-ui"
+      "binaries/posma-winget-ui",
+      "binaries/posma-uninstaller"
     ],
     "targets": [
       "nsis"

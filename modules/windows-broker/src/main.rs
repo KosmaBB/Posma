@@ -15,7 +15,7 @@
 //! that admits no quote and no separator (see `powershell`). Everything
 //! else — winget, sc.exe, DISM — gets its arguments as arguments.
 
-use broker_common::guards::{is_safe_package_id, windows_dir};
+use broker_common::guards::{is_safe_package_id, is_safe_product_code, windows_dir};
 use broker_common::ops::PkgSource;
 use broker_common::result::{CleanResult, ExecResult};
 use broker_common::{run_capture_as, windows_services, Broker};
@@ -113,6 +113,7 @@ impl Broker for WindowsBroker {
     fn implemented_ops(&self) -> Vec<&'static str> {
         vec![
             "clean_system_paths",
+            "pkg_remove",
             "pkg_upgrade",
             "service_set_enabled",
             "create_restore_point",
@@ -147,6 +148,21 @@ impl Broker for WindowsBroker {
             return CleanResult { errors: vec!["nie udało się ustalić katalogu Windows".into()], ..Default::default() };
         };
         broker_common::clean_within(paths, &[windows.join("Temp"), windows.join("SoftwareDistribution").join("Download")])
+    }
+
+    /// A machine-wide program from Windows' uninstall list, named by its key
+    /// there. winget runs the program's own uninstaller. An account's own
+    /// programs are removed without elevation by the uninstaller module:
+    /// their entry is the account's to edit, so it must never run as admin.
+    fn pkg_remove(&self, source: PkgSource, id: String) -> ExecResult {
+        if source != PkgSource::Winget {
+            return ExecResult::failed(format!("{source:?}: nieobsługiwane źródło pakietu na Windows"));
+        }
+        if !is_safe_product_code(&id) {
+            return ExecResult::failed(format!("{id}: nieprawidłowy identyfikator programu — pominięto"));
+        }
+        let args = ["uninstall", "--product-code", &id, "--exact", "--scope", "machine", "--disable-interactivity", "--accept-source-agreements"];
+        run_capture_as("winget", &args.map(String::from), utf8)
     }
 
     /// Elevated, so machine-wide installers update without asking each.
@@ -230,6 +246,13 @@ mod tests {
         }
         let refused = WindowsBroker.smart_read("--scan".into());
         assert!(!refused.success && refused.error.is_some_and(|e| e.contains("nieprawidłowa")));
+    }
+
+    /// A flag where a program's key name belongs is refused before winget runs.
+    #[test]
+    fn a_flag_never_reaches_winget_uninstall() {
+        let refused = WindowsBroker.pkg_remove(PkgSource::Winget, "--all".into());
+        assert!(!refused.success && refused.error.is_some_and(|e| e.contains("nieprawidłowy")));
     }
 
     /// A service off any profile is refused before sc.exe runs at all.

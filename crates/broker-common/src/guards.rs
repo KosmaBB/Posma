@@ -56,6 +56,14 @@ pub fn is_safe_package_id(id: &str) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_' | ':' | '+' | '@'))
 }
 
+/// A Windows uninstall entry's key name, as winget's `--product-code` takes
+/// it: a GUID, or a program's own name with spaces and brackets. It reaches
+/// winget as one argument, so only a flag-like start or a character no key
+/// name can hold is refused.
+pub fn is_safe_product_code(code: &str) -> bool {
+    !code.is_empty() && code.len() <= 255 && !code.starts_with('-') && !code.chars().any(|c| c.is_control() || matches!(c, '"' | '\\'))
+}
+
 /// A plain display/directory name: no separators, no traversal, no leading
 /// dash. Used for theme names, service names, backup filenames.
 pub fn is_safe_name(name: &str) -> bool {
@@ -294,6 +302,16 @@ mod tests {
             "Microsoft.VisualStudioCode",
         ] {
             assert!(is_safe_package_id(id), "should accept {id}");
+        }
+    }
+
+    #[test]
+    fn product_code_takes_key_names_but_no_flag() {
+        for code in ["{23170F69-40C1-2702-2301-000001000000}", "Mozilla Firefox 120.0 (x64 en-US)", "Spotify", "7-Zip"] {
+            assert!(is_safe_product_code(code), "should accept {code}");
+        }
+        for bad in ["", "--all", "-h", "a\"b", r"ARP\Machine\X64\x", "a\nb", &"a".repeat(256)] {
+            assert!(!is_safe_product_code(bad), "should refuse {bad:?}");
         }
     }
 

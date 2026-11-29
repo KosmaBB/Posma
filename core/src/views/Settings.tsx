@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
+import { getVersion } from '@tauri-apps/api/app'
 import { open } from '@tauri-apps/plugin-dialog'
 import { detectOs, type AppState } from '../state/appState'
 import type { SettingsState } from '../state/settings'
 import { confirmAction } from '../components/confirm'
+import { openReleases } from '../components/UpdateReminder'
 import { SettingRow as Row } from '../components/SettingRow'
 import { SystemProfileFields, profileSummary } from '../components/SystemProfile'
 import { AppearanceSection } from './Appearance'
@@ -62,6 +64,12 @@ export function Settings({ app, settings }: { app: AppState; settings: SettingsS
 
   const [accessLevel, setAccessLevel] = useState(onboarding?.accessLevel ?? 'selective')
   const [accessError, setAccessError] = useState<string | null>(null)
+  const [version, setVersion] = useState('')
+  const [updateError, setUpdateError] = useState<string | null>(null)
+
+  useEffect(() => {
+    getVersion().then(setVersion).catch(() => {})
+  }, [])
 
   // The core is the authority on this — the interface only ever mirrored it,
   // and the two could disagree after a reset.
@@ -163,6 +171,11 @@ export function Settings({ app, settings }: { app: AppState; settings: SettingsS
             <option value="aggressive">{t('settings.reminders.aggressive')}</option>
           </select>
         </Row>
+
+        <Row name={t('settings.version', { version })} desc={t('settings.version.desc')}>
+          <button className="btn btn-ghost" onClick={() => openReleases().catch((e) => setUpdateError(String(e)))}>{t('update.check')}</button>
+        </Row>
+        {updateError && <div className="form-warning">{updateError}</div>}
 
         <Row name={t('settings.language')} desc={t('settings.language.desc')}>
           <select value={s.language} onChange={(e) => set('language', e.target.value)}>

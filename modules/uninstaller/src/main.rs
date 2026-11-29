@@ -1,5 +1,7 @@
-//! uninstaller sidecar (Linux only for now): a Revo-Uninstaller-style flow —
-//! list installed applications, remove one, then find what it left behind.
+//! uninstaller sidecar: a Revo-Uninstaller-style flow — list installed
+//! applications, remove one, then find what it left behind. Below is the
+//! Linux side; Windows lists and removes programs in windows.rs and shares
+//! the leftover search, over AppData.
 //!
 //! Protocol (one JSON line on stdin -> one JSON line on stdout):
 //!   {"cmd":"scan"}                                   // blind heuristic leftover scan (legacy/secondary mode)
@@ -40,6 +42,8 @@ use std::process::Command;
 use std::time::SystemTime;
 
 use serde::{Deserialize, Serialize};
+
+mod windows;
 
 #[derive(Deserialize, Clone)]
 struct AppRef {
@@ -269,6 +273,9 @@ fn scan() -> ScanResult {
 /// same two roots scan() reads from, re-validated here rather than trusted
 /// from the request.
 fn allowed_roots() -> Vec<PathBuf> {
+    if cfg!(windows) {
+        return windows::data_roots().into_iter().map(|(root, _)| root).collect();
+    }
     let h = home();
     vec![h.join(".config"), h.join(".cache"), h.join(".local/share"), h.join(".var/app"), h.join("snap")]
 }
@@ -664,6 +671,10 @@ fn list_apps() -> Vec<InstalledApp> {
 /// length alone does not fix that — dropping segments does.
 fn app_identifiers(app: &AppRef, display_name: &str) -> Vec<String> {
     let mut ids = vec![normalize(&app.id), normalize(display_name)];
+    // "7-Zip 23.01 (x64 edition)" keeps its data in "7-Zip".
+    if cfg!(windows) {
+        ids.push(normalize(windows::program_name(display_name)));
+    }
     ids.retain(|s| s.len() >= 4);
     ids.sort();
     ids.dedup();
@@ -709,7 +720,12 @@ fn app_leftovers(app: &AppRef, display_name: &str) -> Vec<OrphanEntry> {
         }
     }
 
-    for (root, source) in [(h.join(".config"), "config"), (h.join(".cache"), "cache"), (h.join(".local/share"), "data")] {
+    let roots = if cfg!(windows) {
+        windows::data_roots()
+    } else {
+        vec![(h.join(".config"), "config"), (h.join(".cache"), "cache"), (h.join(".local/share"), "data")]
+    };
+    for (root, source) in roots {
         let Ok(read) = fs::read_dir(&root) else { continue };
         for entry in read.flatten() {
             let path = entry.path();
@@ -719,7 +735,10 @@ fn app_leftovers(app: &AppRef, display_name: &str) -> Vec<OrphanEntry> {
             }
             let name = entry.file_name().to_string_lossy().into_owned();
             let norm = normalize(&name);
-            if norm.is_empty() || !ids.iter().any(|id| norm.contains(id) || id.contains(&norm)) {
+            // AppData is full of publisher folders ("Google", "Microsoft") and names
+            // that hold another's ("JavaSoft"); there only a folder named for the program counts.
+            let matches = |id: &String| if cfg!(windows) { norm == *id } else { norm.contains(id) || id.contains(&norm) };
+            if norm.is_empty() || (cfg!(windows) && windows::is_shared_folder(&norm)) || !ids.iter().any(matches) {
                 continue;
             }
             let (size, files, newest) = measure(&path);
@@ -806,8 +825,13 @@ fn main() {
         Ok(_) => match serde_json::from_str::<Request>(line.trim()) {
             Ok(Request::Scan) => serde_json::to_string(&ok(scan())),
             Ok(Request::Clean { paths }) => serde_json::to_string(&ok(clean(paths))),
+            Ok(Request::ListApps) if cfg!(windows) => match windows::list_apps() {
+                Ok(apps) => serde_json::to_string(&ok(apps)),
+                Err(error) => serde_json::to_string(&Response::<()>::Err { ok: false, error }),
+            },
             Ok(Request::ListApps) => serde_json::to_string(&ok(list_apps())),
             Ok(Request::AppLeftovers { app, name }) => serde_json::to_string(&ok(app_leftovers(&app, &name))),
+            Ok(Request::Uninstall { app }) if cfg!(windows) => serde_json::to_string(&ok(windows::uninstall(&app))),
             Ok(Request::Uninstall { app }) => serde_json::to_string(&ok(uninstall(app))),
             Err(e) => serde_json::to_string(&Response::<()>::Err {
                 ok: false,

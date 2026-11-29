@@ -97,8 +97,13 @@ const modules: CatalogEntry[] = [
 
   // ---- Folder 4: Aplikacje ----
   { id: 'winget-ui', folder: 'apps', os: ['windows'], risk: 'low', icon: 'download' },
-  { id: 'uninstaller', folder: 'apps', os: ['linux'], risk: 'medium', icon: 'apps' },
+  { id: 'uninstaller', folder: 'apps', os: ['linux', 'windows'], risk: 'medium', icon: 'apps' },
 ]
+
+/** Modules whose job is to free disk space — the "space" quick set at onboarding. */
+export const SPACE_MODULES = new Set([
+  'temp-clean', 'big-files', 'duplicates', 'xcode-cache', 'macos-slim', 'pkg-cache', 'journald-trim', 'winsxs', 'time-machine',
+])
 
 export const riskLabel: Record<ModuleRisk, string> = {
   get low() { return t('risk.low') },

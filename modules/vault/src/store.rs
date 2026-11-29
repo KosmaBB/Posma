@@ -263,6 +263,18 @@ impl Vault {
             key.zeroize();
             return Err("klucz sejfu wciąż jest w magazynie systemowym — sejf da się odblokować, więc nie zostanie usunięty".into());
         }
+        self.clear()
+    }
+
+    /// Deletes the vault on purpose — a forgotten PIN, or a fresh start.
+    /// The key goes first: should clearing the file then fail, what remains
+    /// is a vault without its key, which `reset` already starts over from.
+    pub fn wipe(&mut self) -> Result<(), String> {
+        crate::os_keychain::delete_key()?;
+        self.clear()
+    }
+
+    fn clear(&mut self) -> Result<(), String> {
         self.lock();
         self.conn
             .execute_batch("DELETE FROM entries; DELETE FROM folders; DELETE FROM templates; DELETE FROM vault_meta; VACUUM;")
@@ -463,6 +475,12 @@ mod tests {
         vault.reset().unwrap();
         assert!(!vault.is_initialized());
         vault.create("654321").unwrap();
+
+        // A deliberate wipe needs no missing key, and leaves room for a new vault.
+        vault.wipe().unwrap();
+        assert!(!vault.is_initialized());
+        assert!(crate::os_keychain::load_key().unwrap().is_none());
+        vault.create("111111").unwrap();
 
         crate::os_keychain::delete_key().unwrap();
         std::fs::remove_file(&path).unwrap();

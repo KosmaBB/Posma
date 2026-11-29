@@ -46,6 +46,16 @@ struct Group {
     hash: String,
     size_bytes: u64,
     paths: Vec<String>,
+    /// Last modification of each path, in the same order, as Unix seconds;
+    /// what "keep the newest/oldest" decides by.
+    modified: Vec<Option<u64>>,
+}
+
+/// A file found by the scan and when it last changed.
+type Found = (PathBuf, Option<u64>);
+
+fn modified_secs(meta: &fs::Metadata) -> Option<u64> {
+    meta.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok().map(|d| d.as_secs())
 }
 
 #[derive(Serialize)]
@@ -126,7 +136,7 @@ fn hash_file(path: &Path) -> io::Result<String> {
 
 fn scan(blacklist: Vec<String>) -> ScanResult {
     let filter = Filter::new(blacklist);
-    let mut by_size: HashMap<u64, Vec<PathBuf>> = HashMap::new();
+    let mut by_size: HashMap<u64, Vec<Found>> = HashMap::new();
 
     for root in scan_roots() {
         let walker = WalkDir::new(&root).follow_links(false).into_iter().filter_entry(|e| {
@@ -141,29 +151,28 @@ fn scan(blacklist: Vec<String>) -> ScanResult {
             if meta.len() < MIN_SIZE || scan_filter::is_cloud_only(&meta) {
                 continue;
             }
-            by_size.entry(meta.len()).or_default().push(entry.path().to_path_buf());
+            by_size.entry(meta.len()).or_default().push((entry.path().to_path_buf(), modified_secs(&meta)));
         }
     }
 
-    let mut by_hash: HashMap<(u64, String), Vec<PathBuf>> = HashMap::new();
-    for (size, paths) in by_size {
-        if paths.len() < 2 {
+    let mut by_hash: HashMap<(u64, String), Vec<Found>> = HashMap::new();
+    for (size, files) in by_size {
+        if files.len() < 2 {
             continue;
         }
-        for path in paths {
+        for (path, modified) in files {
             if let Ok(hash) = hash_file(&path) {
-                by_hash.entry((size, hash)).or_default().push(path);
+                by_hash.entry((size, hash)).or_default().push((path, modified));
             }
         }
     }
 
     let mut groups: Vec<Group> = by_hash
         .into_iter()
-        .filter(|(_, paths)| paths.len() >= 2)
-        .map(|((size, hash), paths)| Group {
-            hash,
-            size_bytes: size,
-            paths: paths.into_iter().map(|p| p.to_string_lossy().into_owned()).collect(),
+        .filter(|(_, files)| files.len() >= 2)
+        .map(|((size, hash), files)| {
+            let (paths, modified): (Vec<_>, Vec<_>) = files.into_iter().map(|(p, m)| (p.to_string_lossy().into_owned(), m)).unzip();
+            Group { hash, size_bytes: size, paths, modified }
         })
         .collect();
 

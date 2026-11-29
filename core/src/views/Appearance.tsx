@@ -58,7 +58,7 @@ let refocus: string | null = null
  * world rebuilds the whole window, so there (`deferPick`) arrows only move
  * focus and Enter or Space picks.
  */
-function CardGrid<T extends string>({
+export function CardGrid<T extends string>({
   items, value, label, tour, wide, deferPick, preview, onPick,
 }: {
   items: { id: T; name: string; desc: string }[]
@@ -124,7 +124,7 @@ function CardGrid<T extends string>({
 }
 
 /** A world's own miniature, drawn inside its own data-world and data-theme. */
-function WorldPreview({ world, look, dark }: { world: World; look: Look; dark: boolean }) {
+export function WorldPreview({ world, look, dark }: { world: World; look: Look; dark: boolean }) {
   if (world === 'katalog') return <LookPreview look={look} dark={dark} />
   const Preview = WORLD_PREVIEWS[world]
   return (

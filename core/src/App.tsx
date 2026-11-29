@@ -1,6 +1,7 @@
 import { useAppState } from './state/appState'
 import { useSettings } from './state/settings'
 import { Onboarding } from './components/onboarding/Onboarding'
+import { UpdateReminder } from './components/UpdateReminder'
 import { WORLD_SHELLS, loadWorld } from './worlds'
 import { Component, Suspense, useEffect, type ReactNode } from 'react'
 
@@ -35,6 +36,7 @@ function App() {
     return (
       <Onboarding
         onDone={app.completeOnboarding}
+        settings={settings}
         linuxProfile={app.linuxProfile}
         onProfileChange={app.saveLinuxProfile}
       />
@@ -44,15 +46,18 @@ function App() {
   const Shell = WORLD_SHELLS[world]
   // Another world's code loads on first use; the window stays blank for that moment.
   return (
-    <WorldBoundary
-      key={world}
-      onFail={() => app.setView({ kind: 'dashboard' })}
-      fallback={<WORLD_SHELLS.katalog app={app} settings={settings} />}
-    >
-      <Suspense fallback={null}>
-        <Shell app={app} settings={settings} />
-      </Suspense>
-    </WorldBoundary>
+    <>
+      <WorldBoundary
+        key={world}
+        onFail={() => app.setView({ kind: 'dashboard' })}
+        fallback={<WORLD_SHELLS.katalog app={app} settings={settings} />}
+      >
+        <Suspense fallback={null}>
+          <Shell app={app} settings={settings} />
+        </Suspense>
+      </WorldBoundary>
+      <UpdateReminder reminders={settings.settings.reminders} />
+    </>
   )
 }
 

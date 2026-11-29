@@ -4,26 +4,33 @@ import { capabilitiesForAll } from '../../data/capabilities'
 import type { AccessLevel, OnboardingResult } from '../../state/appState'
 import { detectOs } from '../../state/appState'
 import type { Os } from '../../data/modules'
-import { folders, modulesForOs } from '../../data/modules'
+import { SPACE_MODULES, folders, modulesForOs } from '../../data/modules'
 import type { LinuxProfile, ProfileOverrides } from '../../data/linuxProfile'
 import { Icon } from '../Icons'
 import { SystemProfileFields, profileSummary } from '../SystemProfile'
-import { t } from '../../i18n'
+import { languages, t } from '../../i18n'
+import { resolveDark, type SettingsState, type Theme } from '../../state/settings'
+import { WORLDS } from '../../state/looks'
+import { CardGrid, WorldPreview } from '../../views/Appearance'
+import { SettingRow } from '../SettingRow'
 
 const OS_LABEL: Record<Os, string> = { windows: 'Windows', linux: 'Linux', macos: 'macOS' }
 
-type Step = 'consent' | 'os' | 'access' | 'modules' | 'tutorial'
-const STEPS: Step[] = ['consent', 'os', 'access', 'modules', 'tutorial']
+type Step = 'language' | 'look' | 'consent' | 'os' | 'access' | 'modules' | 'tutorial'
+const STEPS: Step[] = ['language', 'look', 'consent', 'os', 'access', 'modules', 'tutorial']
 
 interface OnboardingProps {
   onDone: (result: OnboardingResult) => void
+  /** Language, mode and world are picked first, so every later step reads as chosen. */
+  settings: SettingsState
   /** Null until detection answers, and always off Linux. */
   linuxProfile: LinuxProfile | null
   onProfileChange: (overrides: ProfileOverrides) => Promise<void>
 }
 
-export function Onboarding({ onDone, linuxProfile, onProfileChange }: OnboardingProps) {
-  const [step, setStep] = useState<Step>('consent')
+export function Onboarding({ onDone, settings, linuxProfile, onProfileChange }: OnboardingProps) {
+  const [step, setStep] = useState<Step>('language')
+  const { settings: s, set } = settings
   const [os] = useState<Os>(detectOs)
   const [accessLevel, setAccessLevel] = useState<AccessLevel | null>(null)
   const [picked, setPicked] = useState<Set<string>>(() => new Set())
@@ -33,6 +40,23 @@ export function Onboarding({ onDone, linuxProfile, onProfileChange }: Onboarding
   const available = useMemo(() => modulesForOs(os, linuxProfile), [os, linuxProfile])
   const generalModules = available.filter((m) => m.os.length === 3)
   const osModules = available.filter((m) => m.os.length < 3)
+
+  // Quick sets: everything, a folder, the space cleaners. Picking a set adds
+  // it; picking it again once it is all in takes it out.
+  const presets = [
+    { id: 'all', name: t('onboarding.modules.preset.all'), ids: available.map((m) => m.id) },
+    ...folders.map((f) => ({ id: f.id, name: f.name, ids: available.filter((m) => m.folder === f.id).map((m) => m.id) })),
+    { id: 'space', name: t('onboarding.modules.preset.space'), ids: available.filter((m) => SPACE_MODULES.has(m.id)).map((m) => m.id) },
+  ].filter((p) => p.ids.length > 0)
+
+  function togglePreset(ids: string[]) {
+    setPicked((prev) => {
+      const allIn = ids.every((id) => prev.has(id))
+      const next = new Set(prev)
+      ids.forEach((id) => (allIn ? next.delete(id) : next.add(id)))
+      return next
+    })
+  }
 
   function togglePick(id: string) {
     setPicked((prev) => {
@@ -88,12 +112,66 @@ export function Onboarding({ onDone, linuxProfile, onProfileChange }: Onboarding
           ))}
         </div>
 
-        {step === 'consent' && (
+        {step === 'language' && (
           <>
             <h1>{t('onboarding.welcome.title')}</h1>
-            <p className="lead">{t('onboarding.welcome.lead')}</p>
+            <p className="lead">{t('onboarding.language.lead')}</p>
+            <div className="choice-cards" role="radiogroup" aria-label={t('settings.language')}>
+              {languages().map((l) => (
+                <button
+                  key={l.code}
+                  role="radio"
+                  aria-checked={s.language === l.code}
+                  lang={l.code}
+                  className={`choice-card${s.language === l.code ? ' selected' : ''}`}
+                  onClick={() => set('language', l.code)}
+                >
+                  <h3>{l.name}</h3>
+                </button>
+              ))}
+            </div>
             <div className="onboarding-actions">
               <span />
+              <button className="btn btn-primary" onClick={() => setStep('look')}>{t('onboarding.next')}</button>
+            </div>
+          </>
+        )}
+
+        {step === 'look' && (
+          <>
+            <h2>{t('onboarding.look.title')}</h2>
+            <p className="lead">{t('onboarding.look.lead')}</p>
+            <div className="settings-list">
+              <SettingRow name={t('appearance.mode')} desc={t('appearance.mode.desc')}>
+                <select value={s.theme} aria-label={t('appearance.mode')} onChange={(e) => set('theme', e.target.value as Theme)}>
+                  <option value="dark">{t('appearance.mode.dark')}</option>
+                  <option value="light">{t('appearance.mode.light')}</option>
+                  <option value="system">{t('appearance.mode.system')}</option>
+                </select>
+              </SettingRow>
+            </div>
+            <span className="kicker">{t('appearance.worlds')}</span>
+            <CardGrid
+              items={WORLDS}
+              value={s.world}
+              label={t('appearance.worlds')}
+              wide
+              preview={(w) => <WorldPreview world={w} look={s.look} dark={resolveDark(s.theme)} />}
+              onPick={(w) => set('world', w)}
+            />
+            <div className="onboarding-actions">
+              <button className="btn btn-ghost" onClick={() => setStep('language')}>{t('onboarding.back')}</button>
+              <button className="btn btn-primary" onClick={() => setStep('consent')}>{t('onboarding.next')}</button>
+            </div>
+          </>
+        )}
+
+        {step === 'consent' && (
+          <>
+            <h2>{t('onboarding.consent.title')}</h2>
+            <p className="lead">{t('onboarding.welcome.lead')}</p>
+            <div className="onboarding-actions">
+              <button className="btn btn-ghost" onClick={() => setStep('look')}>{t('onboarding.back')}</button>
               <button className="btn btn-primary" onClick={() => setStep('os')}>{t('onboarding.welcome.agree')}</button>
             </div>
           </>
@@ -174,6 +252,19 @@ export function Onboarding({ onDone, linuxProfile, onProfileChange }: Onboarding
           <>
             <h2>{t('onboarding.modules.title')}</h2>
             <p className="lead">{t('onboarding.modules.lead')}</p>
+            <div className="mass-bar" role="group" aria-label={t('onboarding.modules.presets')}>
+              {presets.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className="btn btn-ghost btn-mini"
+                  aria-pressed={p.ids.every((id) => picked.has(id))}
+                  onClick={() => togglePreset(p.ids)}
+                >
+                  {p.name} <span className="mono">{p.ids.length}</span>
+                </button>
+              ))}
+            </div>
             <div className="module-pick-list">
               <div className="module-pick-group">
                 <span className="kicker">{t('onboarding.modules.general')}</span>

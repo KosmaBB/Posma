@@ -18,6 +18,7 @@
 //!   {"cmd":"lock"}
 //!   {"cmd":"change_pin","old_pin":"123456","new_pin":"654321"}
 //!   {"cmd":"reset"}               // only once the key is gone from the system's store
+//!   {"cmd":"wipe"}                // deletes the vault and its key, to start a new one
 //!   {"cmd":"list_structure"}
 //!   {"cmd":"list_templates"}
 //!   {"cmd":"get_entry","id":1}
@@ -63,6 +64,7 @@ enum Request {
     Lock,
     ChangePin { old_pin: String, new_pin: String },
     Reset,
+    Wipe,
     ListStructure,
     ListTemplates,
     GetEntry { id: i64 },
@@ -128,6 +130,7 @@ fn handle(vault: &mut Vault, line: &str) -> String {
         }
         Request::ChangePin { old_pin, new_pin } => respond(vault.change_pin(&old_pin, &new_pin).map(|_| true)),
         Request::Reset => respond(vault.reset().map(|_| true)),
+        Request::Wipe => respond(vault.wipe().map(|_| true)),
         Request::ListStructure => respond(vault.list_structure()),
         Request::ListTemplates => respond(vault.list_templates()),
         Request::GetEntry { id } => respond(vault.get_entry(id)),

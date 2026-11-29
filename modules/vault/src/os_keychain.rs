@@ -60,9 +60,12 @@ pub fn load_key() -> Result<Option<[u8; KEY_LEN]>, String> {
     load_key_at(SERVICE, &account_name())
 }
 
-#[allow(dead_code)] // not wired into any request yet — reserved for a future "delete vault" flow
+/// A key that is already gone counts as deleted.
 pub fn delete_key() -> Result<(), String> {
-    entry_for(SERVICE, &account_name())?.delete_password().map_err(|e| e.to_string())
+    match entry_for(SERVICE, &account_name())?.delete_password() {
+        Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
+        Err(e) => Err(format!("nie udało się usunąć klucza z magazynu systemowego: {e}")),
+    }
 }
 
 #[cfg(test)]

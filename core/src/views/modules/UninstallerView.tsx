@@ -8,6 +8,7 @@ import { Modal } from '../../components/Modal'
 import { formatBytes } from './TempCleanView'
 import { confirmAction } from '../../components/confirm'
 import { callModule } from '../../data/callModule'
+import { detectOs } from '../../state/appState'
 import { t } from '../../i18n'
 
 // ------------------------------------------------------------- shared types
@@ -95,7 +96,9 @@ function AppDetail({ app, onClose, onUninstalled }: { app: InstalledApp; onClose
     setUninstallState('running')
     try {
       let res: ApiResponse<UninstallResult>
-      if (app.source !== 'flatpak') {
+      // On Windows an account's own program is removed as the user: its entry is the account's to edit.
+      const privileged = app.source === 'winget' ? !app.user_scope : app.source !== 'flatpak'
+      if (privileged) {
         // menedżer systemu i snap zawsze wymagają roota — idzie od razu przez brokera
         // (Access_plan.md §6 krok 3) zamiast czekać na nieuprzywilejowaną
         // próbę i pokazywać podpowiedź "uruchom ręcznie sudo ...".
@@ -325,7 +328,7 @@ function AppsPanel() {
     )
   }
   if (!apps) {
-    return <Preparing title={t('view.uninstaller.apps.loading.title')} note={t('view.uninstaller.apps.loading.note')} />
+    return <Preparing title={t('view.uninstaller.apps.loading.title')} note={t(detectOs() === 'windows' ? 'view.uninstaller.apps.loading.note.windows' : 'view.uninstaller.apps.loading.note')} />
   }
 
   return (
@@ -531,6 +534,8 @@ function BlindScanPanel() {
 
 export function UninstallerView() {
   const [tab, setTab] = useState<'apps' | 'scan'>('apps')
+  // The blind scan reads ~/.config against $PATH and .desktop files; Windows has neither.
+  if (detectOs() === 'windows') return <AppsPanel />
 
   return (
     <div>

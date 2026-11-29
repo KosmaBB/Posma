@@ -87,7 +87,10 @@ export function TempCleanView() {
     const paths = [...checked]
     if (paths.length === 0) return
     const total = selectedBytes(scan)
-    if (!(await confirmAction(t('view.temp-clean.confirm', { n: paths.length, size: formatBytes(total) })))) {
+    // "Everything" reaches the categories left unchecked on purpose; the question names them.
+    const risky = scan.categories.filter((c) => uncheckedByDefault(c) && c.entries.some((e) => checked.has(e.path))).map((c) => c.name)
+    const question = t('view.temp-clean.confirm', { n: paths.length, size: formatBytes(total) })
+    if (!(await confirmAction(risky.length ? `${question} ${t('view.temp-clean.confirm.includes', { names: risky.join(', ') })}` : question))) {
       return
     }
     setPhase({ kind: 'cleaning', scan })
@@ -158,6 +161,11 @@ export function TempCleanView() {
     })
   }
 
+  /** Every entry of the categories `pick` admits, and nothing else. */
+  function selectWhere(s: ScanData, pick: (c: Category) => boolean) {
+    setChecked(new Set(s.categories.filter(pick).flatMap((c) => c.entries.map((e) => e.path))))
+  }
+
   const scan = phase.kind === 'scanned' || phase.kind === 'cleaning' ? phase.scan : null
 
   const selectedBytes = useMemo(
@@ -214,6 +222,30 @@ export function TempCleanView() {
                 {phase.kind === 'cleaning' ? t('view.temp-clean.cleaning') : t('view.temp-clean.clean-selected')}
               </button>
             </div>
+          </div>
+
+          <div className="mass-bar" role="group" aria-label={t('view.temp-clean.mass')}>
+            <button className="btn btn-ghost btn-mini" disabled={phase.kind === 'cleaning'} onClick={() => selectWhere(scan, () => true)}>
+              {t('view.temp-clean.mass.all')}
+            </button>
+            <button className="btn btn-ghost btn-mini" disabled={phase.kind === 'cleaning'} onClick={() => selectWhere(scan, (c) => !uncheckedByDefault(c))}>
+              {t('view.temp-clean.mass.safe')}
+            </button>
+            <button className="btn btn-ghost btn-mini" disabled={phase.kind === 'cleaning'} onClick={() => selectWhere(scan, () => false)}>
+              {t('view.temp-clean.mass.none')}
+            </button>
+            <span className="lbl">{t('view.temp-clean.mass.groups')}</span>
+            {scan.categories.filter((c) => c.entries.length > 0).map((cat) => (
+              <button
+                key={cat.id}
+                className="btn btn-ghost btn-mini"
+                aria-pressed={cat.entries.every((e) => checked.has(e.path))}
+                disabled={phase.kind === 'cleaning'}
+                onClick={() => toggleCategory(cat)}
+              >
+                {cat.name} <span className="mono">{formatBytes(cat.total_bytes)}</span>
+              </button>
+            ))}
           </div>
 
           {scan.categories.map((cat) => {

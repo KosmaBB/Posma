@@ -11,6 +11,7 @@ mod broker;
 mod capabilities;
 mod permissions;
 mod profile;
+mod winsxs;
 
 use capabilities::CapabilityId;
 
@@ -256,11 +257,17 @@ async fn set_services(
     Ok(serde_json::json!({ "ok": true, "data": { "changed": changed, "errors": errors } }))
 }
 
-/// DISM's report on the component store — the preview before cleaning it.
+/// DISM's report on the component store — the preview before cleaning it —
+/// with its numbers read out as `report` when they could be.
 #[tauri::command]
 async fn analyze_component_store(state: tauri::State<'_, PermissionRegistry>) -> Result<serde_json::Value, String> {
     state.require_operation("analyze_component_store").await?;
-    broker::call_broker(serde_json::json!({ "op": "analyze_component_store" })).await
+    let mut answer = broker::call_broker(serde_json::json!({ "op": "analyze_component_store" })).await?;
+    let report = answer["data"]["output"].as_str().and_then(winsxs::parse);
+    if let (Some(data), Some(report)) = (answer["data"].as_object_mut(), report) {
+        data.insert("report".into(), serde_json::to_value(report).map_err(|e| e.to_string())?);
+    }
+    Ok(answer)
 }
 
 #[tauri::command]
@@ -270,21 +277,14 @@ async fn clean_component_store(state: tauri::State<'_, PermissionRegistry>) -> R
     broker::call_broker(serde_json::json!({ "op": "component_store_cleanup" })).await
 }
 
-/// Updates the picked applications one by one, elevated. No restore point:
-/// an update replaces an application, not the system.
+/// Updates one application, elevated. One per call, so the view can say
+/// which one is running and drop each from its list as it finishes. No
+/// restore point: an update replaces an application, not the system.
 #[tauri::command]
-async fn winget_upgrade(state: tauri::State<'_, PermissionRegistry>, ids: Vec<String>) -> Result<serde_json::Value, String> {
+async fn winget_upgrade(state: tauri::State<'_, PermissionRegistry>, id: String) -> Result<(), String> {
     state.require_operation("winget_upgrade").await?;
-    let mut upgraded = Vec::new();
-    let mut errors = Vec::new();
-    for id in ids {
-        match broker::call_broker(serde_json::json!({ "op": "pkg_upgrade", "source": "winget", "id": id })).await {
-            Ok(answer) if answer["data"]["success"] == true => upgraded.push(id),
-            Ok(answer) => errors.push(format!("{id}: {}", broker_failure(&answer))),
-            Err(e) => errors.push(format!("{id}: {e}")),
-        }
-    }
-    Ok(serde_json::json!({ "ok": true, "data": { "upgraded": upgraded, "errors": errors } }))
+    let answer = broker::call_broker(serde_json::json!({ "op": "pkg_upgrade", "source": "winget", "id": id })).await?;
+    if answer["data"]["success"] == true { Ok(()) } else { Err(broker_failure(&answer)) }
 }
 
 /// Raw ATA/NVMe passthrough needs root, so this goes through the broker

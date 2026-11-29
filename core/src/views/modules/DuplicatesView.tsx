@@ -4,13 +4,37 @@ import { Icon } from '../../components/Icons'
 import { formatBytes } from './TempCleanView'
 import { confirmAction } from '../../components/confirm'
 import { callModule } from '../../data/callModule'
-import { t } from '../../i18n'
+import { locale, t } from '../../i18n'
 
 interface Group {
   hash: string
   size_bytes: number
   paths: string[]
+  /** Unix seconds per path, in the same order; null where the system gave none. */
+  modified: (number | null)[]
 }
+
+/** Which copy of each group a mass action keeps. */
+type KeepRule = 'newest' | 'oldest' | 'shortest'
+
+/** Whether copy `i` beats copy `j` under `rule`. A copy of unknown age never wins on age. */
+function beats(g: Group, rule: KeepRule, i: number, j: number): boolean {
+  if (rule === 'shortest') return g.paths[i].length < g.paths[j].length
+  const a = g.modified[i]
+  const b = g.modified[j]
+  if (a == null) return false
+  if (b == null) return true
+  return rule === 'newest' ? a > b : a < b
+}
+
+/** The one path of a group `rule` keeps; a tie keeps the copy listed first. */
+function keptBy(g: Group, rule: KeepRule): string {
+  let best = 0
+  for (let i = 1; i < g.paths.length; i++) if (beats(g, rule, i, best)) best = i
+  return g.paths[best]
+}
+
+const formatDate = (secs: number | null) => (secs == null ? '' : new Date(secs * 1000).toLocaleDateString(locale()))
 
 interface ScanData {
   groups: Group[]
@@ -151,6 +175,15 @@ export function DuplicatesView() {
       else next.add(hash)
       return next
     })
+  }
+
+  function keepAll(scan: ScanData, rule: KeepRule) {
+    setKeepSets(new Map(scan.groups.map((g) => [g.hash, new Set([keptBy(g, rule)])])))
+  }
+
+  function keepVersions(scan: VersionScanData, newest: boolean) {
+    // Versions come newest first.
+    setVerKeepSets(new Map(scan.groups.map((g) => [groupKey(g), new Set([g.items[newest ? 0 : g.items.length - 1].path])])))
   }
 
   function toggleCollapseAll(scan: ScanData) {
@@ -315,6 +348,22 @@ export function DuplicatesView() {
             </div>
           </div>
 
+          <div className="mass-bar" role="group" aria-label={t('view.duplicates.mass')}>
+            <span className="lbl">{t('view.duplicates.mass.keep')}</span>
+            {(['newest', 'oldest', 'shortest'] as const).map((rule) => (
+              <button key={rule} className="btn btn-ghost btn-mini" disabled={phase.kind === 'cleaning'} onClick={() => keepAll(scan, rule)}>
+                {t(`view.duplicates.mass.${rule}`)}
+              </button>
+            ))}
+            <span className="lbl">{t('view.duplicates.mass.groups')}</span>
+            <button className="btn btn-ghost btn-mini" disabled={phase.kind === 'cleaning'} onClick={() => setIncluded(new Set(scan.groups.map((g) => g.hash)))}>
+              {t('view.duplicates.mass.all')}
+            </button>
+            <button className="btn btn-ghost btn-mini" disabled={phase.kind === 'cleaning'} onClick={() => setIncluded(new Set())}>
+              {t('view.duplicates.mass.none')}
+            </button>
+          </div>
+
           <div className="section-head">
             <h2>{t('view.duplicates.groups')}</h2>
             <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
@@ -350,7 +399,7 @@ export function DuplicatesView() {
                   </div>
                   {!isCollapsed && (
                     <div className="dup-paths">
-                      {g.paths.map((p) => {
+                      {g.paths.map((p, i) => {
                         const isKept = keep.has(p)
                         return (
                           <label key={p} className={`dup-path${isKept ? ' keep' : ''}`}>
@@ -361,6 +410,7 @@ export function DuplicatesView() {
                               onChange={() => setKeepSets((prev) => toggleKeep(prev, g.hash, p, g.paths[0]))}
                             />
                             <span className="mono dp-path">{p}</span>
+                            <span className="cr-files mono">{formatDate(g.modified[i] ?? null)}</span>
                             {isKept && <span className="chip low">{t('view.duplicates.keep')}</span>}
                           </label>
                         )
@@ -462,6 +512,23 @@ export function DuplicatesView() {
                 {verPhase.kind === 'cleaning' ? t('view.duplicates.cleaning') : t('view.duplicates.versions.delete-older')}
               </button>
             </div>
+          </div>
+
+          <div className="mass-bar" role="group" aria-label={t('view.duplicates.mass')}>
+            <span className="lbl">{t('view.duplicates.mass.keep')}</span>
+            <button className="btn btn-ghost btn-mini" disabled={verPhase.kind === 'cleaning'} onClick={() => keepVersions(verScan, true)}>
+              {t('view.duplicates.mass.newest-version')}
+            </button>
+            <button className="btn btn-ghost btn-mini" disabled={verPhase.kind === 'cleaning'} onClick={() => keepVersions(verScan, false)}>
+              {t('view.duplicates.mass.oldest-version')}
+            </button>
+            <span className="lbl">{t('view.duplicates.mass.groups')}</span>
+            <button className="btn btn-ghost btn-mini" disabled={verPhase.kind === 'cleaning'} onClick={() => setVerIncluded(new Set(verScan.groups.map(groupKey)))}>
+              {t('view.duplicates.mass.all')}
+            </button>
+            <button className="btn btn-ghost btn-mini" disabled={verPhase.kind === 'cleaning'} onClick={() => setVerIncluded(new Set())}>
+              {t('view.duplicates.mass.none')}
+            </button>
           </div>
 
           <div className="dup-groups">

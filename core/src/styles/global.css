@@ -949,6 +949,40 @@ input, select, textarea { font-family: inherit; caret-color: var(--accent); }
 .xc-result { padding: 12px 16px; margin-bottom: 14px; font-size: 13px; border-color: var(--border-strong); }
 .xc-error { color: var(--critical); font-size: 13px; margin-top: 4px; }
 
+/* ---------- akcje zbiorcze: zestawy i zaznaczanie hurtem ---------- */
+.mass-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mass-bar .btn[aria-pressed='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.mass-bar .lbl { margin: 0 4px 0 10px; }
+.clean-summary + .mass-bar { margin: 4px 0 16px; }
+
+/* ---------- winget: aktualizacja w toku ---------- */
+.wg-status { padding: 14px 18px; margin-bottom: 14px; display: grid; gap: 8px; }
+.wg-status__now { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.wg-status .scan-spinner { width: 100%; margin: 0; }
+.clean-row.is-running { border-color: var(--ink); }
+
+/* ---------- przypomnienie o aktualizacji (nad każdym światem, pod oknami) ---------- */
+.update-reminder {
+  position: fixed; right: 20px; bottom: 20px; z-index: 30; width: min(360px, calc(100vw - 40px));
+  display: grid; gap: 4px; padding: 14px 16px; color: var(--ink);
+  background: var(--bg); border: var(--hair) solid var(--border-strong); border-radius: var(--radius);
+}
+.update-reminder .st-name { font-size: 14px; font-weight: 500; }
+.update-reminder .st-desc { font-size: 13px; color: var(--muted); }
+.update-reminder__actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+
+/* ---------- WinSxS: z czego składa się magazyn ---------- */
+.sxs-summary { flex-wrap: wrap; gap: 18px 36px; }
+.sxs-date { font-size: 15px; }
+.sxs-bar { display: flex; height: 14px; }
+.sxs-seg { display: block; height: 100%; }
+.sxs-seg[data-part='shared_bytes'] { background: var(--dim); }
+.sxs-seg[data-part='backups_bytes'] { background: var(--accent); }
+.sxs-seg[data-part='cache_bytes'] { background: var(--warn); }
+.sxs-legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 10px; color: var(--muted); }
+.sxs-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.sxs-legend i.sxs-seg { width: 10px; height: 10px; }
+
 /* ==========================================================================
    Rozdzielczości: 1600×900 jako okno domyślne i najmniejsze, potem 1080p,
    2K i 4K. Skalę całości robi zoom z ustawień; tu zmienia się tylko

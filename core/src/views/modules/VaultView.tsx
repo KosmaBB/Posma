@@ -105,7 +105,14 @@ export function VaultView() {
   if (phase === 'error') return <div className="glass empty-state" style={{ color: 'var(--critical)' }}>{t('view.vault.error', { error: error ?? '' })}</div>
   if (phase === 'create') return <UnlockOrCreate key="create" mode="create" onReady={() => setPhase('unlocked')} />
   if (phase === 'locked') return <UnlockOrCreate key="unlock" mode="unlock" onReady={() => setPhase('unlocked')} onReset={() => setPhase('create')} />
-  return <VaultMain onLocked={() => setPhase('locked')} />
+  return <VaultMain onLocked={() => setPhase('locked')} onWiped={() => setPhase('create')} />
+}
+
+/** Deletes the vault and its key, after asking; true once it is gone. */
+async function wipeVault(): Promise<boolean> {
+  if (!(await confirmAction(t('view.vault.wipe.confirm')))) return false
+  await vaultCall<boolean>({ cmd: 'wipe' })
+  return true
 }
 
 // --------------------------------------------------------- unlock / create
@@ -140,6 +147,17 @@ function UnlockOrCreate({ mode, onReady, onReset }: UnlockOrCreateProps) {
       // The sidecar refuses unless the key really is gone, whatever this screen believes.
       await vaultCall<boolean>({ cmd: 'reset' })
       onReset?.()
+    } catch (e) {
+      setError(String(e))
+      setBusy(false)
+    }
+  }
+
+  async function forgotPin() {
+    setBusy(true)
+    try {
+      if (await wipeVault()) onReset?.()
+      else setBusy(false)
     } catch (e) {
       setError(String(e))
       setBusy(false)
@@ -234,6 +252,11 @@ function UnlockOrCreate({ mode, onReady, onReset }: UnlockOrCreateProps) {
       ) : (
         <button className="btn btn-primary" style={{ width: '100%', justifyContent: 'center', marginTop: 14 }} onClick={submit} disabled={busy || pin.length !== 6}>
           {busy ? t('view.vault.wait') : mode === 'create' ? t('view.vault.create.submit') : t('view.vault.unlock.submit')}
+        </button>
+      )}
+      {mode === 'unlock' && !keyMissing && (
+        <button className="btn btn-ghost btn-mini" style={{ width: '100%', justifyContent: 'center', marginTop: 10 }} onClick={forgotPin} disabled={busy}>
+          {t('view.vault.wipe.forgot')}
         </button>
       )}
     </div>
@@ -612,7 +635,7 @@ function SecurityAuditModal({ onClose }: { onClose: () => void }) {
 
 // ---------------------------------------------------------------- main view
 
-function VaultMain({ onLocked }: { onLocked: () => void }) {
+function VaultMain({ onLocked, onWiped }: { onLocked: () => void; onWiped: () => void }) {
   const [structure, setStructure] = useState<Structure | null>(null)
   const [templates, setTemplates] = useState<TemplateInfo[]>([])
   const [folderId, setFolderId] = useState(1)
@@ -659,6 +682,14 @@ function VaultMain({ onLocked }: { onLocked: () => void }) {
     }
   }, [doLock])
 
+  async function wipe() {
+    try {
+      if (await wipeVault()) onWiped()
+    } catch (e) {
+      setError(String(e))
+    }
+  }
+
   async function addFolder() {
     if (!newFolderName.trim()) return
     await vaultCall<number>({ cmd: 'add_folder', name: newFolderName.trim(), parent_id: folderId })
@@ -677,6 +708,7 @@ function VaultMain({ onLocked }: { onLocked: () => void }) {
           <button className="btn btn-ghost btn-mini" onClick={() => setShowAudit(true)}>{t('view.vault.audit.title')}</button>
           <button className="btn btn-ghost btn-mini" onClick={() => setShowChangePin(true)}>{t('view.vault.change-pin.title')}</button>
           <button className="btn btn-ghost btn-mini" onClick={doLock}>{t('view.vault.lock')}</button>
+          <button className="btn btn-ghost btn-mini" style={{ color: 'var(--critical)' }} onClick={wipe}>{t('view.vault.wipe.button')}</button>
         </div>
       </div>
 
