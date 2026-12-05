@@ -299,6 +299,6 @@ i wyłączenie gwarancji w [licencji](https://github.com/KosmaBB/Posma/blob/mast
 
 ## Zgłaszanie problemu bezpieczeństwa
 
-Napisz na **kosma.brzezawski@gmail.com**, podając tyle szczegółów, żeby dało
+Napisz na **kontakt@posma.pro**, podając tyle szczegółów, żeby dało
 się to odtworzyć. Nie otwieraj publicznego zgłoszenia o czymś, co da się
 wykorzystać, dopóki nie zostanie naprawione.

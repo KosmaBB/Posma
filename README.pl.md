@@ -17,8 +17,9 @@ Większość programów do konserwacji każe wybrać jedno albo drugie.
 > modułów. Aplikacja uruchamia się na prawdziwym Macu i na Archu, ale jej
 > moduły nie zostały tam jeszcze sprawdzone po kolei; Windows nie działał
 > jeszcze na prawdziwym sprzęcie. Instalatory dla Linuksa (`.deb`, `.rpm`),
-> macOS (`.dmg`) i Windows (`.exe`) buduje tag wersji; do opublikowania
-> pierwszego wydania jest to repozytorium źródeł.
+> macOS (`.dmg`) i Windows (`.exe`) są na stronie
+> [Releases](https://github.com/KosmaBB/Posma/releases); obecna wersja to
+> wydanie testowe.
 
 ---
 

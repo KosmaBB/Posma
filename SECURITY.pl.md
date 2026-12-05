@@ -8,7 +8,7 @@ są mile widziane.
 
 ## Zgłaszanie podatności
 
-E-mail: **kosma.brzezawski@gmail.com**
+E-mail: **kontakt@posma.pro**
 
 Prosimy o na tyle szczegółowy opis, żeby dało się problem odtworzyć: co
 zostało zrobione, co się stało i czego się spodziewano. Jeśli ma to

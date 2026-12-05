@@ -16,8 +16,8 @@ maintenance software makes you pick one or the other.
 > module catalog. The app starts on a real Mac and on Arch, but its modules
 > have not been tried there one by one yet; Windows has not run on real
 > hardware at all. Installers for Linux (`.deb`, `.rpm`), macOS (`.dmg`) and
-> Windows (`.exe`) are built from a version tag; until the first release is
-> published this is a source repository.
+> Windows (`.exe`) are on the [Releases](https://github.com/KosmaBB/Posma/releases)
+> page; the current version is a test release.
 
 ---
 

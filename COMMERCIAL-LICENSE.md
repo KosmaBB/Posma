@@ -40,7 +40,7 @@ such an agreement, the terms in the table above apply as written.
 
 ## Getting a commercial license
 
-Contact: **kosma.brzezawski@gmail.com** — please include the company name and
+Contact: **kontakt@posma.pro** — please include the company name and
 roughly how many machines POSMA would run on.
 
 Pricing, term and the exact contract text are agreed per case; there is no

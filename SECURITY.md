@@ -7,7 +7,7 @@ parts of it. Security reports are taken seriously and are welcome.
 
 ## Reporting a vulnerability
 
-Email **kosma.brzezawski@gmail.com**.
+Email **kontakt@posma.pro**.
 
 Please include enough detail to reproduce: what you did, what happened, and
 what you expected. If it matters, say which OS and which version or commit.

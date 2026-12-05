@@ -287,5 +287,5 @@ disclaimer in the [license](https://github.com/KosmaBB/Posma/blob/master/LICENSE
 
 ## Reporting a security issue
 
-Email **kosma.brzezawski@gmail.com** with enough detail to reproduce. Please
+Email **kontakt@posma.pro** with enough detail to reproduce. Please
 don't open a public issue for something exploitable until it's fixed.

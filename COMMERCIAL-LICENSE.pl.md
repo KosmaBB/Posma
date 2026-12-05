@@ -42,7 +42,7 @@ uzgodnienia stosuje się warunki z tabeli powyżej.
 
 ## Jak uzyskać licencję komercyjną
 
-Kontakt: **kosma.brzezawski@gmail.com** — proszę podać nazwę firmy i orientacyjnie
+Kontakt: **kontakt@posma.pro** — proszę podać nazwę firmy i orientacyjnie
 na ilu komputerach POSMA miałby działać.
 
 Cena, okres obowiązywania i dokładna treść umowy ustalane są indywidualnie;
