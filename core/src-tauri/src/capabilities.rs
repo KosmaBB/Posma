@@ -209,27 +209,16 @@ mod tests {
         assert!(checked > 0, "no manifests were found to check");
     }
 
-    /// Each system's bundle carries exactly the modules whose manifest
-    /// names that system, and its broker. Both lists are kept by hand; a
-    /// module missing from one is a view that fails to start there.
+    /// Each system's installer carries system-info, which the app needs
+    /// before any module is chosen, and that system's broker, which must
+    /// not live in a folder the user can write to. Every other module is
+    /// downloaded (install.rs), so one listed here would ship twice.
     #[test]
-    fn every_bundle_carries_the_modules_of_its_system() {
+    fn every_bundle_carries_only_system_info_and_its_broker() {
         use std::collections::BTreeSet;
         use std::path::PathBuf;
 
-        #[derive(serde::Deserialize)]
-        struct Manifest {
-            id: String,
-            platforms: Vec<String>,
-        }
-
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-        let manifests: Vec<Manifest> = std::fs::read_dir(root.join("../../modules"))
-            .expect("modules directory")
-            .filter_map(|e| std::fs::read_to_string(e.ok()?.path().join("module.json")).ok())
-            .map(|raw| serde_json::from_str(&raw).expect("manifest parses"))
-            .collect();
-
         for os in ["linux", "macos", "windows"] {
             let conf: serde_json::Value =
                 serde_json::from_str(&std::fs::read_to_string(root.join(format!("tauri.{os}.conf.json"))).expect("bundle config")).unwrap();
@@ -239,9 +228,7 @@ mod tests {
                 .iter()
                 .map(|b| b.as_str().unwrap().trim_start_matches("binaries/posma-").to_string())
                 .collect();
-            let mut wanted: BTreeSet<String> =
-                manifests.iter().filter(|m| m.platforms.iter().any(|p| p == os)).map(|m| m.id.clone()).collect();
-            wanted.insert(format!("{os}-broker"));
+            let wanted = BTreeSet::from(["system-info".to_string(), format!("{os}-broker")]);
             assert_eq!(bundled, wanted, "tauri.{os}.conf.json");
         }
     }

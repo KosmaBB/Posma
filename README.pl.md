@@ -49,17 +49,17 @@ Nikt nie powinien być zmuszany do instalowania funkcji, których nie chce. To
 ograniczenie projektowe, nie preferencja — dlatego moduły są osobnymi
 programami, a nie kodem wkompilowanym w jedną binarkę.
 
-> **Stan przed 1.0:** rozdzielenie jest prawdziwe — każdy moduł to
-> osobny plik wykonywalny, a uprzywilejowane operacje, o które może prosić,
-> są zadeklarowane per moduł. Natomiast sam przepływ *instalacji i usuwania*
-> w aplikacji nie jest jeszcze skończony: menedżer modułów na razie zapisuje
-> Twój wybór i ukrywa to, co wyłączyłeś, zamiast dodawać i kasować pliki na
-> dysku. Prawdziwa instalacja i usuwanie z dysku pojawią się w wersji
-> **1.0**, ponieważ wymagają serwerów, z których pliki modułów będą
-> pobierane — patrz [Plany](#plany).
+> **Jak działa instalacja i usuwanie:** instalator zawiera rdzeń, profil
+> systemu i brokera, nic więcej. Włączenie modułu pobiera go z posma.pro,
+> a gdy posma.pro nie odpowiada, z wydania tej samej wersji na GitHubie.
+> Wyłączenie go kasuje i pyta, czy usunąć też jego ustawienia i dane. Każda
+> wersja aplikacji ma wkompilowane sumy SHA-256 swoich modułów i zatrzymuje
+> pobrany plik tylko wtedy, gdy suma się zgadza, więc serwerowi nie trzeba
+> ufać. Moduł wybrany przy pierwszym uruchomieniu albo pozostawiony przez
+> aktualizację aplikacji pobiera się przy pierwszym otwarciu. Wchodzi to z
+> najbliższym wydaniem i nie działało jeszcze z opublikowanej wersji.
 >
-> Ma to skutek, który łatwo wziąć za usterkę: moduł dodany w nowszej wersji
-> nie pokaże się sam. Aplikacja pamięta wybór z pierwszego uruchomienia, więc
+> Moduł dodany w nowszej wersji nadal nie pokaże się sam. Aplikacja pamięta wybór z pierwszego uruchomienia, więc
 > nowy moduł czeka wyłączony w menedżerze, dopóki go tam nie włączysz.
 
 ## Motywy
@@ -367,10 +367,12 @@ Budowany przy najmniejszym dostępie do sprzętu, więc celowo najostrożniej.
 Prawdziwa instalacja i usuwanie potrzebują miejsca, *z którego* moduły są
 pobierane, więc jedno i drugie pojawia się razem w wydaniu 1.0:
 
-- **Serwery dystrybucyjne**, do których POSMA wysyła prośbę o pliki modułów.
-- **Prawdziwa instalacja i usuwanie modułów** — menedżer zaczyna faktycznie
-  dodawać i kasować pliki na dysku, z wyborem między usunięciem samego
-  modułu a modułu razem z jego ustawieniami i danymi. To zamienia opisaną
+- **Serwery dystrybucyjne**, do których POSMA wysyła prośbę o pliki
+  modułów — zbudowane: posma.pro, a w zapasie wydanie tej samej wersji na
+  GitHubie.
+- **Prawdziwa instalacja i usuwanie modułów** — zbudowane: menedżer dodaje
+  i kasuje pliki na dysku, z wyborem między usunięciem samego modułu a
+  modułu razem z jego ustawieniami i danymi. To zamienia opisaną
   wyżej modułowość z architektury w funkcję.
 - **Weryfikacja modułów** dla wszystkiego, co jest serwowane — patrz
   [Bezpieczeństwo modułów](#bezpieczeństwo-modułów).
@@ -481,8 +483,10 @@ npm --prefix core run tauri dev
 ```
 
 **Uruchom `sync-sidecars.mjs` przed pierwszym budowaniem.** Skompilowane
-binarki modułów celowo nie są commitowane, a aplikacja je dołącza, więc
-świeży klon nie zbuduje się, dopóki nie powstaną. Pominięcie tego kroku daje
+binarki modułów celowo nie są commitowane, a budowanie ich potrzebuje —
+aplikacja dołącza system-info i brokera, a build deweloperski uruchamia
+pozostałe moduły prosto z `core/src-tauri/binaries` — więc świeży klon nie
+zbuduje się, dopóki nie powstaną. Pominięcie tego kroku daje
 błąd, który wygląda jak uszkodzone repozytorium:
 
 ```

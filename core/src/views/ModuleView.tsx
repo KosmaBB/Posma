@@ -1,7 +1,9 @@
 import type { AppState } from '../state/appState'
 import { catalogNumbers, folders, moduleById, riskLabel, type ModuleDef } from '../data/modules'
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { t } from '../i18n'
+import { installModule } from '../data/moduleFiles'
+import { Preparing } from '../components/Preparing'
 
 type ViewProps = { app: AppState }
 
@@ -83,6 +85,7 @@ export function ModuleView({ app, moduleId }: { app: AppState; moduleId: string 
  * header around this; the inside is built from the shared blocks.
  */
 export function ModuleBody({ app, mod }: { app: AppState; mod: ModuleDef }) {
+  if (app.moduleFiles?.[mod.id] === false) return <ModuleDownload app={app} mod={mod} />
   const ActiveModuleView = MODULE_VIEWS[mod.id]
   return ActiveModuleView ? (
     <Suspense fallback={null}>
@@ -93,6 +96,41 @@ export function ModuleBody({ app, mod }: { app: AppState; mod: ModuleDef }) {
       {t('module-view.placeholder.1', { name: mod.name })}
       <br />
       {t('module-view.placeholder.2')}
+    </div>
+  )
+}
+
+/**
+ * A module turned on but not on disk: chosen at first start, or left behind
+ * by an app update, whose modules must match its views. Opening it is the
+ * request to fetch it.
+ */
+function ModuleDownload({ app, mod }: { app: AppState; mod: ModuleDef }) {
+  const { refreshModuleFiles } = app
+  const [error, setError] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    let live = true
+    setError(null)
+    installModule(mod.id)
+      .then(refreshModuleFiles)
+      .catch((e: unknown) => {
+        if (live) setError(String(e))
+      })
+    return () => {
+      live = false
+    }
+  }, [mod.id, attempt, refreshModuleFiles])
+
+  if (error === null) return <Preparing title={t('module-view.download.title', { name: mod.name })} note={t('module-view.download.note')} />
+  return (
+    <div className="glass empty-state">
+      {t('module-view.download.failed', { name: mod.name })}
+      <br />
+      <span style={{ color: 'var(--critical)' }}>{error}</span>
+      <br />
+      <button className="btn btn-primary" onClick={() => setAttempt((n) => n + 1)}>{t('module-view.download.retry')}</button>
     </div>
   )
 }

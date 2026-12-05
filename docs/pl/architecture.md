@@ -46,8 +46,12 @@ zrobić — patrz [Pisanie motywu](writing-a-theme.md).
 ## Moduły (`modules/`)
 
 Jeden crate na funkcję. Każdy buduje się do samodzielnego pliku
-wykonywalnego, który `scripts/sync-sidecars.mjs` kopiuje do paczki
-aplikacji, a Tauri uruchamia go jako *sidecar*.
+wykonywalnego. Instalator zawiera tylko system-info (i brokera); każdy inny
+moduł jest pobierany, gdy użytkownik go włączy, do folderu danych aplikacji
+pod jej własną wersją, i zostaje tylko wtedy, gdy jego SHA-256 zgadza się z
+wkompilowaną w aplikację (`core/src-tauri/build.rs`, `src/install.rs`). Build
+deweloperski uruchamia moduły prosto z `core/src-tauri/binaries`, dokąd
+kopiuje je `scripts/sync-sidecars.mjs`.
 
 **Moduły nie mają uprawnień.** Działają jako użytkownik, bez żadnego
 podnoszenia uprawnień. Moduł, który potrzebuje czegoś uprzywilejowanego,

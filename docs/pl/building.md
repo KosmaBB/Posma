@@ -66,8 +66,8 @@ To skrypt Node, nie powłoki, więc działa tak samo na Windowsie, gdzie
 przeznaczone dla tego systemu i kopiuje każdą binarkę do
 `core/src-tauri/binaries/posma-<moduł>-<target-triple>` — takiego nazewnictwa
 wymaga mechanizm sidecarów w Tauri. Prefiks `posma-` jest dlatego, że
-pakiet linuksowy instaluje sidecary w `/usr/bin`, gdzie gołe `vault`
-zderzyłoby się z HashiCorp Vault. Te binarki celowo nie są commitowane,
+pakiet linuksowy instaluje dołączone binarki (system-info i brokera) w
+`/usr/bin`, a każdy moduł zachowuje tę samą nazwę po pobraniu. Te binarki celowo nie są commitowane,
 więc na świeżym klonie jeszcze nie istnieją i Tauri odmawia budowania:
 
 ```
@@ -127,8 +127,10 @@ faktycznie implementuje.
 
 ## Dodawanie nowego sidecara — kolejność
 
-Dodanie binarki do `externalBin`, **zanim** ona istnieje, psuje budowanie
-Tauri i kładzie razem z nim `tauri dev`. Właściwa kolejność:
+Dołączone są tylko system-info i brokery; moduł nigdy nie trafia do
+`externalBin`, bo aplikacja go pobiera ([Pisanie modułu](writing-a-module.md)).
+Dla dołączanej binarki: dodanie jej do `externalBin`, **zanim** istnieje,
+psuje budowanie Tauri i kładzie razem z nim `tauri dev`. Właściwa kolejność:
 
 1. napisz crate
 2. `node scripts/sync-sidecars.mjs`

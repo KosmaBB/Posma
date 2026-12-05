@@ -6,6 +6,7 @@ import { confirmAction } from '../../components/confirm'
 import { EDITED_LOADERS } from '../../data/linuxProfile'
 import { BootLoaderEditor, type BackupEntry } from './BootLoaderEditor'
 import { callModule } from '../../data/callModule'
+import { GRUB_KEEP_BACKUPS_KEY } from '../../data/moduleFiles'
 import { t, locale } from '../../i18n'
 
 interface GrubFields {
@@ -61,10 +62,9 @@ interface ExecResult {
 
 type ApiResponse<T> = { ok: true; data: T } | { ok: false; error: string }
 
-const KEEP_BACKUPS_KEY = 'posma.grub.keepBackups.v1'
 
 function loadKeepBackups(): number {
-  const raw = localStorage.getItem(KEEP_BACKUPS_KEY)
+  const raw = localStorage.getItem(GRUB_KEEP_BACKUPS_KEY)
   const n = raw ? Number(raw) : 2
   return Number.isFinite(n) && n >= 1 ? n : 2
 }
@@ -261,7 +261,7 @@ export function GrubEditorView() {
   }, [])
 
   useEffect(() => {
-    localStorage.setItem(KEEP_BACKUPS_KEY, String(keepBackups))
+    localStorage.setItem(GRUB_KEEP_BACKUPS_KEY, String(keepBackups))
   }, [keepBackups])
 
   /**

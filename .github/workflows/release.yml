@@ -56,6 +56,16 @@ jobs:
           path: |
             target/release/bundle/deb/*.deb
             target/release/bundle/rpm/*.rpm
+      # The installer carries only system-info and the broker; the app
+      # downloads every other module, checked against hashes compiled into
+      # this very build, so the files must come from this same run.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: modules-linux
+          path: |
+            core/src-tauri/binaries/posma-*
+            !core/src-tauri/binaries/posma-system-info-*
+            !core/src-tauri/binaries/posma-*-broker-*
 
   macos:
     name: macOS — universal .dmg
@@ -79,6 +89,17 @@ jobs:
         with:
           name: posma-macos
           path: target/universal-apple-darwin/release/bundle/dmg/*.dmg
+      # The installer carries only system-info and the broker; the app
+      # downloads every other module, checked against hashes compiled into
+      # this very build, so the files must come from this same run.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: modules-macos
+          path: |
+            core/src-tauri/binaries/posma-*
+            !core/src-tauri/binaries/posma-system-info-*
+            !core/src-tauri/binaries/posma-*-broker-*
+            !core/src-tauri/binaries/posma-*-universal-apple-darwin
 
   windows:
     name: Windows — .exe installer
@@ -99,6 +120,16 @@ jobs:
         with:
           name: posma-windows
           path: target/release/bundle/nsis/*.exe
+      # The installer carries only system-info and the broker; the app
+      # downloads every other module, checked against hashes compiled into
+      # this very build, so the files must come from this same run.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: modules-windows
+          path: |
+            core/src-tauri/binaries/posma-*
+            !core/src-tauri/binaries/posma-system-info-*
+            !core/src-tauri/binaries/posma-*-broker-*
 
   # One job creates the release: parallel jobs each looking for a draft by
   # its tag would not find the other's, and make two.
@@ -112,7 +143,15 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
+          pattern: posma-*
           path: installers
+          merge-multiple: true
+      # Apart from the installers: a Windows module ends in .exe too, and the
+      # renaming below would take it for the installer.
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: modules-*
+          path: modules
           merge-multiple: true
       # Posma-<system>-<version>, whatever the bundler called each file.
       - name: Name the installers
@@ -136,4 +175,19 @@ jobs:
         run: |
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
             gh release create "$GITHUB_REF_NAME" --draft --title "POSMA $GITHUB_REF_NAME" --generate-notes
-          find installers -type f -print0 | xargs -0 gh release upload "$GITHUB_REF_NAME" --clobber
+          find installers modules -type f -print0 | xargs -0 gh release upload "$GITHUB_REF_NAME" --clobber
+      # The app tries posma.pro/modules/<version>/ first and this release
+      # second. The key can only write into that one folder (rrsync -wo),
+      # and the app checks every file's hash itself, so the server is
+      # transport, not trust.
+      - name: Upload the modules to posma.pro
+        env:
+          DEPLOY_KEY: ${{ secrets.MODULES_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.MODULES_KNOWN_HOSTS }}
+          HOST: ${{ secrets.MODULES_HOST }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/modules
+          chmod 600 ~/.ssh/modules
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          rsync -r -e "ssh -i $HOME/.ssh/modules" modules/ "posma-deploy@$HOST:${GITHUB_REF_NAME#v}/"

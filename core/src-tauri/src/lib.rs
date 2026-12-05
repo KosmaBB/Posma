@@ -9,6 +9,7 @@ use tokio::sync::{mpsc::Receiver, Mutex};
 // (§6 step 3) that real elevated operations go through.
 mod broker;
 mod capabilities;
+mod install;
 mod permissions;
 mod profile;
 mod winsxs;
@@ -23,19 +24,25 @@ const GRUB_CONFIG_PATH: &str = "/etc/default/grub";
 use permissions::{AccessLevel, PermissionRegistry, PermissionStatus};
 use profile::{ProfileOverrides, ProfileStore};
 
-/// Spawns a sidecar module, sends one JSON request line over stdin and
-/// returns the single JSON response line it prints to stdout. Every module
-/// starts with the user's corrections to the system profile in its
-/// environment.
+/// What starts `module`: system-info ships inside the app, every other
+/// module is the file installed for it (see install.rs).
+fn module_command(app: &tauri::AppHandle, module: &str) -> Result<tauri_plugin_shell::process::Command, String> {
+    if module == "system-info" {
+        return app.shell().sidecar("posma-system-info").map_err(|e| e.to_string());
+    }
+    let path = install::path(app, module).ok_or_else(|| format!("moduł {module} nie jest zainstalowany"))?;
+    Ok(app.shell().command(path))
+}
+
+/// Spawns a module, sends one JSON request line over stdin and returns the
+/// single JSON response line it prints to stdout. Every module starts with
+/// the user's corrections to the system profile in its environment.
 async fn call_sidecar(
     app: &tauri::AppHandle,
     module: &str,
     request: serde_json::Value,
 ) -> Result<serde_json::Value, String> {
-    let (mut rx, mut child) = app
-        .shell()
-        .sidecar(format!("posma-{module}"))
-        .map_err(|e| e.to_string())?
+    let (mut rx, mut child) = module_command(app, module)?
         .envs(app.state::<ProfileStore>().get().env())
         .spawn()
         .map_err(|e| e.to_string())?;
@@ -104,9 +111,29 @@ async fn vault_start(app: tauri::AppHandle, state: tauri::State<'_, VaultState>)
     if guard.is_some() {
         return Ok(());
     }
-    let (rx, child) = app.shell().sidecar("posma-vault").map_err(|e| e.to_string())?.spawn().map_err(|e| e.to_string())?;
+    let (rx, child) = module_command(&app, "vault")?.spawn().map_err(|e| e.to_string())?;
     *guard = Some(VaultSession { child, rx });
     Ok(())
+}
+
+#[tauri::command]
+fn module_files(app: tauri::AppHandle) -> std::collections::HashMap<&'static str, bool> {
+    install::files(&app)
+}
+
+#[tauri::command]
+async fn module_install(app: tauri::AppHandle, id: String) -> Result<(), String> {
+    install::install(&app, &id).await
+}
+
+/// Stops the vault first: Windows cannot delete a running program, and a
+/// removed vault must not stay unlocked in memory.
+#[tauri::command]
+async fn module_remove(app: tauri::AppHandle, vault: tauri::State<'_, VaultState>, id: String) -> Result<(), String> {
+    if id == "vault" {
+        vault_stop(vault).await?;
+    }
+    install::remove(&app, &id)
 }
 
 #[tauri::command]
@@ -512,6 +539,9 @@ pub fn run() {
             vault_start,
             vault_stop,
             vault_request,
+            module_files,
+            module_install,
+            module_remove,
             request_permission,
             full_disk_access,
             open_full_disk_access_settings,

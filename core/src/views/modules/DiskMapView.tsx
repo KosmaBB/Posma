@@ -9,6 +9,7 @@ import { formatBytes } from './TempCleanView'
 import { squarify, type TreemapRect } from './diskmapTreemap'
 import { confirmAction } from '../../components/confirm'
 import { callModule } from '../../data/callModule'
+import { DISK_MAP_VIEW_KEY } from '../../data/moduleFiles'
 import { t, locale } from '../../i18n'
 
 interface Entry {
@@ -28,7 +29,6 @@ interface ScanData {
 
 type ViewMode = 'bars' | 'treemap' | 'rings'
 
-const VIEW_MODE_KEY = 'posma.diskmap.viewMode'
 const TREEMAP_HEIGHT = 360
 
 function splitPath(path: string): string[] {
@@ -59,7 +59,7 @@ function treemapTiles(entries: Entry[]): Tile[] {
 }
 
 function loadViewMode(): ViewMode {
-  const stored = localStorage.getItem(VIEW_MODE_KEY)
+  const stored = localStorage.getItem(DISK_MAP_VIEW_KEY)
   return stored === 'treemap' || stored === 'rings' || stored === 'bars' ? stored : 'bars'
 }
 
@@ -182,7 +182,7 @@ export function DiskMapView({ app }: { app: AppState }) {
   }, [requested])
 
   useEffect(() => {
-    localStorage.setItem(VIEW_MODE_KEY, viewMode)
+    localStorage.setItem(DISK_MAP_VIEW_KEY, viewMode)
   }, [viewMode])
 
   useEffect(() => {

@@ -45,17 +45,17 @@ You should never be made to install features you don't want. That is a design
 constraint, not a preference — it's why modules are separate executables
 rather than code compiled into one binary.
 
-> **Where this stands before 1.0:** the separation is real — every module is its
-> own executable, and the privileged operations each one may request are
-> declared per module. The in-app *install/remove* flow is not finished yet:
-> the module manager currently records your choice and hides what you turned
-> off, rather than adding and deleting files on disk. Real on-disk
-> installation and removal arrives with **1.0**, because it needs
-> distribution servers to fetch module files from — see
-> [Roadmap](#roadmap).
+> **How install and removal work:** the installer carries the core, the
+> system profile and the broker, nothing else. Turning a module on downloads
+> it from posma.pro, or from the GitHub release of the same version when
+> posma.pro does not answer; turning it off deletes it, and asks whether its
+> settings and data go too. Each version of the app has the SHA-256 of its
+> own modules compiled in and keeps a downloaded file only if it matches, so
+> the server is transport, not trust. A module chosen at first start, or one
+> an app update left behind, downloads the first time it is opened. This
+> arrives with the next release and has not yet run from a published one.
 >
-> This has one consequence that reads as a fault: a module added in a newer
-> version will not appear by itself. The app remembers the choice made at
+> A module added in a newer version still does not appear by itself. The app remembers the choice made at
 > first run, so a new module sits switched off in the manager until you turn
 > it on there.
 
@@ -368,11 +368,12 @@ Built with the least hardware access, so deliberately the most conservative.
 Real install and removal needs somewhere to fetch modules *from*, so both
 land together at the 1.0 release:
 
-- **Distribution servers** that POSMA requests module files from.
-- **Real module install and removal** — the manager becomes genuine on-disk
-  add/delete, with the choice between removing the module alone or the module
-  together with its settings and data. This is what turns the modularity
-  described above from architecture into a feature.
+- **Distribution servers** that POSMA requests module files from — built:
+  posma.pro, with the GitHub release of the same version as the fallback.
+- **Real module install and removal** — built: the manager adds and deletes
+  the files on disk, with the choice between removing the module alone or
+  the module together with its settings and data. This is what turns the
+  modularity described above from architecture into a feature.
 - **Module vetting** for everything served — see
   [Module security](#module-security) below.
 - **Themes the same way** — a theme is found, installed and removed through
@@ -478,8 +479,10 @@ npm --prefix core run tauri dev
 ```
 
 **Run `sync-sidecars.mjs` before the first build.** Compiled module binaries
-are deliberately not committed, and the app bundles them, so a fresh clone
-fails until they exist. Skipping this step gives an error that looks like a
+are deliberately not committed, yet the build needs them — the app bundles
+system-info and the broker, and a debug build runs every other module
+straight from `core/src-tauri/binaries` — so a fresh clone fails until they
+exist. Skipping this step gives an error that looks like a
 broken checkout:
 
 ```

@@ -66,8 +66,8 @@ modules.
 this system and copies each binary to
 `core/src-tauri/binaries/posma-<module>-<target-triple>` — the naming Tauri's
 sidecar resolution requires. The `posma-` prefix is there because a Linux
-package installs sidecars into `/usr/bin`, where a bare `vault` would
-collide with HashiCorp Vault's. Those binaries are deliberately not committed,
+package installs the bundled ones (system-info and the broker) into
+`/usr/bin`, and every module keeps the same name when it is downloaded. Those binaries are deliberately not committed,
 so on a fresh clone they don't exist yet, and Tauri refuses to build:
 
 ```
@@ -124,8 +124,10 @@ any broker reports which operations that platform actually implements.
 
 ## Adding a new sidecar — order of operations
 
-Adding a binary to `externalBin` **before** it exists breaks the Tauri build
-and takes `tauri dev` down with it. Correct order:
+Only system-info and the brokers are bundled; a module never goes into
+`externalBin`, because the app downloads it ([Writing a module](writing-a-module.md)).
+For a bundled binary: adding it to `externalBin` **before** it exists
+breaks the Tauri build and takes `tauri dev` down with it. Correct order:
 
 1. write the crate
 2. `node scripts/sync-sidecars.mjs`

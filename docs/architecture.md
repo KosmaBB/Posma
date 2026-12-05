@@ -44,9 +44,13 @@ the app looks and moves, never what it may do — see
 
 ## Modules (`modules/`)
 
-One crate per feature. Each builds to a standalone executable that
-`scripts/sync-sidecars.mjs` copies into the app bundle, where Tauri launches
-it as a *sidecar*.
+One crate per feature. Each builds to a standalone executable. The
+installer carries only system-info (and the broker); every other module is
+downloaded when the user turns it on, into the app's data folder under the
+app's own version, and kept only if its SHA-256 matches the one compiled
+into the app (`core/src-tauri/build.rs`, `src/install.rs`). A debug build
+runs modules straight from `core/src-tauri/binaries`, where
+`scripts/sync-sidecars.mjs` copies them.
 
 **Modules are unprivileged.** They run as the user, with no elevation of any
 kind. A module that needs something privileged doesn't get it — it returns an

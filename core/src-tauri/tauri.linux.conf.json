@@ -1,23 +1,7 @@
 {
   "bundle": {
     "externalBin": [
-      "binaries/posma-big-files",
-      "binaries/posma-browser-hygiene",
-      "binaries/posma-disk-map",
-      "binaries/posma-duplicates",
-      "binaries/posma-health-monitor",
-      "binaries/posma-metadata",
-      "binaries/posma-shredder",
       "binaries/posma-system-info",
-      "binaries/posma-temp-clean",
-      "binaries/posma-vault",
-      "binaries/posma-autostart",
-      "binaries/posma-desktop-theme",
-      "binaries/posma-grub-editor",
-      "binaries/posma-journald-trim",
-      "binaries/posma-kernel-mgr",
-      "binaries/posma-pkg-cache",
-      "binaries/posma-uninstaller",
       "binaries/posma-linux-broker"
     ],
     "targets": [

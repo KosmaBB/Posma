@@ -277,6 +277,29 @@ Konkret jest tu bardziej użyteczny niż uspokajanie:
   na prawdziwym sprzęcie. Traktuj je jako niesprawdzone, dopóki to się nie
   zmieni.
 
+## Pobierane moduły
+
+Instalator nie zawiera żadnego modułu poza system-info; pozostałe są
+pobierane, gdy użytkownik je włączy. Zaufanie do pobranego pliku nie bierze
+się z tego, skąd go pobrano:
+
+- `core/src-tauri/build.rs` wkompilowuje w aplikację SHA-256 każdego pliku
+  modułu zbudowanego w tym samym przebiegu wydania, a wydanie wgrywa
+  dokładnie te pliki.
+- Aplikacja pyta posma.pro, potem wydanie swojej wersji na GitHubie, i
+  zapisuje plik tylko wtedy, gdy suma się zgadza. Inny plik odrzuca i próbuje
+  następnego źródła.
+- Plik zapisuje się pod tymczasową nazwą i dopiero potem dostaje właściwą,
+  więc niedopobrany moduł nigdy się nie uruchomi.
+- Moduły leżą w folderze danych użytkownika, bo i tak działają jako on.
+  Program działający jako Ty mógłby któryś podmienić, ale nie zyska przez to
+  niczego, czego już nie miał. Broker, który ma uprawnienia, nigdy nie
+  przychodzi z sieci: jest w instalatorze, gdzie zmienić go może tylko
+  administrator.
+- Klucz, którym CI wgrywa pliki na posma.pro, może pisać tylko do folderu
+  modułów (`rrsync -wo`). Jego przejęcie pozwoliłoby wgrać tam pliki, które
+  aplikacja i tak odrzuci.
+
 ## Zasady sprawdzania modułów
 
 Dla modułów rozprowadzanych oficjalnymi kanałami (planowane w 1.0):

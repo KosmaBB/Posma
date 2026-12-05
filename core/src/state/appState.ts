@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Os } from '../data/modules'
 import { loadLinuxProfile, saveLinuxProfile as storeLinuxProfile, type LinuxProfile, type ProfileOverrides } from '../data/linuxProfile'
+import { moduleFiles as loadModuleFiles } from '../data/moduleFiles'
 
 export type AccessLevel = 'full' | 'selective'
 
@@ -72,6 +73,21 @@ export function useAppState() {
   const [linuxProfile, setLinuxProfile] = useState<LinuxProfile | null>(null)
   // Not persisted: a tour cut short by closing the app is restarted from 904.
   const [touring, setTouring] = useState(false)
+  // Every downloadable module and whether its file is on disk. Null until
+  // the core answers, and for good in a browser preview, which has no core.
+  const [moduleFiles, setModuleFiles] = useState<Record<string, boolean> | null>(null)
+
+  const refreshModuleFiles = useCallback(async () => {
+    try {
+      setModuleFiles(await loadModuleFiles())
+    } catch {
+      /* no core: nothing can be downloaded, and views run as before */
+    }
+  }, [])
+
+  useEffect(() => {
+    void refreshModuleFiles()
+  }, [refreshModuleFiles])
 
   useEffect(() => {
     if (detectOs() !== 'linux') return
@@ -136,6 +152,8 @@ export function useAppState() {
     resetOnboarding,
     setModuleInstalled,
     installedSet,
+    moduleFiles,
+    refreshModuleFiles,
     moduleOrder,
     setFolderOrder,
     linuxProfile,

@@ -1,20 +1,8 @@
 {
   "bundle": {
     "externalBin": [
-      "binaries/posma-big-files",
-      "binaries/posma-browser-hygiene",
-      "binaries/posma-disk-map",
-      "binaries/posma-duplicates",
-      "binaries/posma-health-monitor",
-      "binaries/posma-metadata",
-      "binaries/posma-shredder",
       "binaries/posma-system-info",
-      "binaries/posma-temp-clean",
-      "binaries/posma-vault",
-      "binaries/posma-macos-broker",
-      "binaries/posma-xcode-cache",
-      "binaries/posma-macos-slim",
-      "binaries/posma-time-machine"
+      "binaries/posma-macos-broker"
     ],
     "targets": [
       "app",

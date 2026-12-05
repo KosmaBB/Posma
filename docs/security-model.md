@@ -267,6 +267,29 @@ Being specific here is more useful than reassurance:
 - **macOS and Windows brokers generally.** They are written but have never
   run on real hardware. Treat them as unreviewed until that changes.
 
+## Downloaded modules
+
+The installer carries no module but system-info; the rest are downloaded
+when the user turns them on. Trust in a downloaded file does not come from
+where it was downloaded:
+
+- `core/src-tauri/build.rs` compiles the SHA-256 of every module file built
+  in the same release run into the app, and the release uploads exactly
+  those files.
+- The app asks posma.pro, then the GitHub release of its own version, and
+  writes a file only if its hash matches. A different file is discarded and
+  the next source tried.
+- The file is written under a temporary name and renamed, so a
+  half-downloaded module never runs.
+- Modules live in the user's own data folder, because they run as the user
+  anyway. A program running as you could replace one, which gains it
+  nothing it did not already have. The broker, which holds privilege, never
+  comes from the network: it ships in the installer, where only an
+  administrator can change it.
+- The CI key that uploads to posma.pro can only write into the modules
+  folder (`rrsync -wo`). Taking it would let someone put files there that
+  the app then refuses.
+
 ## Module review policy
 
 For modules distributed through official channels (planned for 1.0):

@@ -64,10 +64,10 @@ scratch.
    own is for the privileged half only — one that asks the broker, gated by
    an `operations` entry in the same catalog.
 3. **Build and sync**: `node scripts/sync-sidecars.mjs`
-4. **Add it to `externalBin`** in `core/src-tauri/tauri.<system>.conf.json`
-   for every system its manifest names — *after* the binary exists, or the
-   Tauri build fails with `resource path ... doesn't exist`. A test checks
-   that each bundle carries exactly the modules of its system.
+4. **Nothing goes into `externalBin`.** The installer carries only
+   system-info and the broker, and a test holds it to that. The release
+   uploads your module's file and the app downloads it when the user turns
+   the module on; in development it runs from `core/src-tauri/binaries`.
 5. **Add a catalog entry** in `core/src/data/modules.ts` (folder, supported
    OSes, risk level, capabilities).
 6. **Add a view** in `core/src/views/modules/` and register it in

@@ -64,11 +64,10 @@ najmniejszy istniejący moduł (`modules/system-info`).
    uprzywilejowanej połowy — takiej, która prosi brokera, z bramką w postaci
    wpisu w `operations` w tym samym katalogu.
 3. **Zbuduj i zsynchronizuj**: `node scripts/sync-sidecars.mjs`
-4. **Dodaj go do `externalBin`** w `core/src-tauri/tauri.<system>.conf.json`
-   dla każdego systemu wymienionego w manifeście — *po* tym, jak binarka
-   istnieje, inaczej budowanie Tauri skończy się błędem
-   `resource path ... doesn't exist`. Test sprawdza, że każda paczka zawiera
-   dokładnie moduły swojego systemu.
+4. **Nic nie dodajesz do `externalBin`.** Instalator zawiera tylko
+   system-info i brokera, czego pilnuje test. Wydanie wgrywa plik Twojego
+   modułu, a aplikacja pobiera go, gdy użytkownik włączy moduł; w trakcie
+   pracy uruchamia się on z `core/src-tauri/binaries`.
 5. **Dodaj wpis do katalogu** w `core/src/data/modules.ts` (folder,
    obsługiwane systemy, poziom ryzyka, uprawnienia).
 6. **Dodaj widok** w `core/src/views/modules/` i zarejestruj go w
