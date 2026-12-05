@@ -2,6 +2,24 @@
 
 *[English version →](CHANGELOG.md)*
 
+## 0.4.0 — 2026-12-05
+
+### Nowe
+
+- **Moduły są pobierane.** Instalator zawiera już tylko rdzeń, profil systemu i brokera. Włączenie modułu w menedżerze modułów go pobiera, wyłączenie kasuje go z dysku. Menedżer haseł, mapa dysków i edytor rozruchu najpierw pytają, czy usunąć też ich dane i ustawienia. Moduł wybrany przy pierwszym uruchomieniu pobiera się przy pierwszym otwarciu.
+- **Każdy pobrany moduł jest sprawdzany.** Pliki pochodzą z posma.pro, a gdy posma.pro nie odpowiada, z tego wydania na GitHubie. Aplikacja zatrzymuje plik tylko wtedy, gdy jego SHA-256 zgadza się z sumą wkompilowaną w tę wersję, więc uszkodzony albo podmieniony plik nigdy się nie uruchomi.
+
+### Zmiany
+
+- **POSMA łączy się z internetem tylko po to, żeby pobrać moduł**, który włączysz albo otworzysz. Nie wysyła niczego o Tobie ani o Twoim systemie; przypomnienie o aktualizacji nadal tylko otwiera stronę wydań w przeglądarce.
+- **Po aktualizacji aplikacji moduły pobierają się ponownie** przy pierwszym otwarciu każdego z nich, bo moduł musi pasować do wersji aplikacji.
+
+### Znane problemy
+
+- Pierwsze otwarcie modułu wymaga połączenia z internetem.
+- Instalatory nie są podpisane, więc Windows SmartScreen i macOS Gatekeeper ostrzegają przed pierwszym uruchomieniem.
+- Funkcje dla Windows nie były jeszcze uruchamiane na prawdziwym sprzęcie z Windows.
+
 ## 0.3.1 — 2026-11-29
 
 ### Nowe

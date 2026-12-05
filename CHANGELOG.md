@@ -2,6 +2,24 @@
 
 *[Wersja polska →](CHANGELOG.pl.md)*
 
+## 0.4.0 — 2026-12-05
+
+### Added
+
+- **Modules are downloaded.** The installer now holds only the core, the system profile and the broker. Turning a module on in the module manager downloads it; turning it off deletes it from the disk. The password manager, the disk map and the boot editor first ask whether their data and settings go too. A module chosen at first start downloads the first time it is opened.
+- **Every downloaded module is checked.** Files come from posma.pro, or from this release on GitHub when posma.pro does not answer. The app keeps a file only if its SHA-256 matches the one compiled into this version, so a damaged or altered file never runs.
+
+### Changed
+
+- **POSMA connects to the internet only to download a module** you turned on or opened. It sends nothing about you or your system; the update reminder still only opens the releases page in your browser.
+- **After an app update, modules download again** the first time each is opened, because a module has to match the version of the app.
+
+### Known issues
+
+- Opening a module for the first time needs an internet connection.
+- The installers are not signed, so Windows SmartScreen and macOS Gatekeeper warn before the first start.
+- Windows features have not yet run on real Windows hardware.
+
 ## 0.3.1 — 2026-11-29
 
 ### Added
