@@ -189,7 +189,9 @@ jobs:
             mv -n "$file" "out/$name"
           done
           cd out
-          find . -type f ! -name '*.sig' -printf '%f\n' | sort | xargs sha256sum > SHA256SUMS
+          # Written outside the folder first, or the list would hash itself, still empty.
+          find . -type f ! -name '*.sig' -printf '%f\n' | sort | xargs sha256sum > ../SHA256SUMS
+          mv ../SHA256SUMS .
           cat SHA256SUMS
       # Re-running the workflow for the same tag replaces the files in the
       # draft it made the first time. Installers stay pre-releases until 1.0;
