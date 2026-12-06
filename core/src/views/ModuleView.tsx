@@ -2,7 +2,8 @@ import type { AppState } from '../state/appState'
 import { catalogNumbers, folders, moduleById, riskLabel, type ModuleDef } from '../data/modules'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { t } from '../i18n'
-import { installModule } from '../data/moduleFiles'
+import { installError, installModule } from '../data/moduleFiles'
+import { CHECK_UPDATES_EVENT } from '../components/UpdateWindow'
 import { Preparing } from '../components/Preparing'
 
 type ViewProps = { app: AppState }
@@ -85,7 +86,7 @@ export function ModuleView({ app, moduleId }: { app: AppState; moduleId: string 
  * header around this; the inside is built from the shared blocks.
  */
 export function ModuleBody({ app, mod }: { app: AppState; mod: ModuleDef }) {
-  if (app.moduleFiles?.[mod.id] === false) return <ModuleDownload app={app} mod={mod} />
+  if (app.moduleFiles?.[mod.id] === null) return <ModuleDownload app={app} mod={mod} />
   const ActiveModuleView = MODULE_VIEWS[mod.id]
   return ActiveModuleView ? (
     <Suspense fallback={null}>
@@ -101,9 +102,9 @@ export function ModuleBody({ app, mod }: { app: AppState; mod: ModuleDef }) {
 }
 
 /**
- * A module turned on but not on disk: chosen at first start, or left behind
- * by an app update, whose modules must match its views. Opening it is the
- * request to fetch it.
+ * A module turned on but not on disk: chosen at first start, or not yet
+ * fetched after an update from a version that carried its modules. Opening
+ * it is the request to fetch it.
  */
 function ModuleDownload({ app, mod }: { app: AppState; mod: ModuleDef }) {
   const { refreshModuleFiles } = app
@@ -124,11 +125,21 @@ function ModuleDownload({ app, mod }: { app: AppState; mod: ModuleDef }) {
   }, [mod.id, attempt, refreshModuleFiles])
 
   if (error === null) return <Preparing title={t('module-view.download.title', { name: mod.name })} note={t('module-view.download.note')} />
+  // A module that needs a newer POSMA waits for the update, not for another try.
+  if (error === 'needs-core') {
+    return (
+      <div className="glass empty-state">
+        {installError(error)}
+        <br />
+        <button className="btn btn-primary" onClick={() => window.dispatchEvent(new Event(CHECK_UPDATES_EVENT))}>{t('updates.check-now')}</button>
+      </div>
+    )
+  }
   return (
     <div className="glass empty-state">
       {t('module-view.download.failed', { name: mod.name })}
       <br />
-      <span style={{ color: 'var(--critical)' }}>{error}</span>
+      <span style={{ color: 'var(--critical)' }}>{installError(error)}</span>
       <br />
       <button className="btn btn-primary" onClick={() => setAttempt((n) => n + 1)}>{t('module-view.download.retry')}</button>
     </div>

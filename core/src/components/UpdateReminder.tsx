@@ -4,15 +4,15 @@ import type { Reminders } from '../state/settings'
 import { t } from '../i18n'
 
 /**
- * POSMA never goes online itself, so it cannot know a new version is out.
- * Instead it reminds the user to look, and looking opens the releases page
- * in their own browser: the one request is theirs, made when they choose.
+ * The "Tylko przypominaj" setting: POSMA does not go online itself, so it
+ * reminds the user to look, and looking opens the releases page in their
+ * own browser: the one request is theirs, made when they choose.
  */
 // Not /releases/latest: GitHub skips pre-releases there, and every release so far is one.
 const RELEASES_URL = 'https://github.com/KosmaBB/Posma/releases'
 const KEY = 'posma.update-check.v1'
 const DAY_MS = 86_400_000
-const EVERY_DAYS: Record<Reminders, number | null> = { off: null, normal: 30, aggressive: 7 }
+const EVERY_DAYS: Record<Reminders, number> = { normal: 30, aggressive: 7 }
 
 /** When the user last looked; a first run counts as having just looked, so a fresh install does not nag. */
 function lastCheck(): number {
@@ -42,7 +42,7 @@ export function UpdateReminder({ reminders }: { reminders: Reminders }) {
   const [error, setError] = useState<string | null>(null)
   const every = EVERY_DAYS[reminders]
   const days = Math.floor((Date.now() - last) / DAY_MS)
-  if (hidden || every === null || days < every) return null
+  if (hidden || days < every) return null
 
   async function check() {
     try {

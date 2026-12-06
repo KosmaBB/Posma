@@ -98,6 +98,9 @@ pub trait Broker: Sync {
     fn pkg_autoremove(&self, source: PkgSource) -> ExecResult {
         ExecResult::not_supported("pkg_autoremove")
     }
+    fn install_posma_package(&self, path: String, sha256: String) -> ExecResult {
+        ExecResult::not_supported("install_posma_package")
+    }
     fn pkg_upgrade(&self, source: PkgSource, id: Option<String>) -> ExecResult {
         ExecResult::not_supported("pkg_upgrade")
     }
@@ -226,6 +229,7 @@ pub fn handle_line<B: Broker + ?Sized>(broker: &B, input: &str) -> String {
         Request::PkgCacheClean { source } => line(&ok(broker.pkg_cache_clean(source))),
         Request::PkgAutoremove { source } => line(&ok(broker.pkg_autoremove(source))),
         Request::PkgUpgrade { source, id } => line(&ok(broker.pkg_upgrade(source, id))),
+        Request::InstallPosmaPackage { path, sha256 } => line(&ok(broker.install_posma_package(path, sha256))),
 
         Request::ServiceSetEnabled { name, enabled } => line(&ok(broker.service_set_enabled(name, enabled))),
 

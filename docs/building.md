@@ -240,10 +240,27 @@ session, end to end. A version tag builds the installers, described next.
 
 ## Installers
 
-Pushing a tag `v*` runs `.github/workflows/release.yml`, which builds the
-installers and puts them in a **draft** release — nothing is public until
-the draft is published by hand. Run from the Actions tab instead, it builds
-the same files as workflow artifacts and releases nothing.
+`.github/workflows/release.yml` has three runs. Every tag needs
+`release-notes/<tag>.toml`: its importance (`comfort`, `performance`,
+`important`, `critical` with a `[reason]`, or `beta`, which the app never
+offers), its `[notes]` in `pl` and `en`, and for a module an optional
+`min_core`, for the app an optional `[min_modules]`.
+
+- **A tag `vX.Y.Z`** checks that the version matches `core/package.json`,
+  `Cargo.toml` and `tauri.conf.json`, builds the installers (on Windows and
+  macOS with the Tauri updater's signed files) and puts them in a **draft**
+  pre-release and on posma.pro.
+- **A tag `<id>-vX.Y.Z`** checks the version in the module's `Cargo.toml`
+  and `module.json`, builds that one module for each system in its
+  `platforms`, and puts it in a draft release and on posma.pro.
+- **Publishing a release**, or running the workflow from the Actions tab,
+  rebuilds `index.json` from every published release, signs it, writes
+  `updater.json` for the Tauri updater, and uploads them to posma.pro and
+  the `index` branch. Nothing reaches the app before this: a draft is not
+  in the index.
+
+`scripts/release.py` does the checking and builds the index;
+`scripts/test_release.py` tests it.
 
 | System | Files | Built on |
 |---|---|---|

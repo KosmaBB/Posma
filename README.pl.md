@@ -49,14 +49,17 @@ Nikt nie powinien być zmuszany do instalowania funkcji, których nie chce. To
 ograniczenie projektowe, nie preferencja — dlatego moduły są osobnymi
 programami, a nie kodem wkompilowanym w jedną binarkę.
 
-> **Jak działa instalacja i usuwanie:** instalator zawiera rdzeń, profil
-> systemu i brokera, nic więcej. Włączenie modułu pobiera go z posma.pro,
-> a gdy posma.pro nie odpowiada, z wydania tej samej wersji na GitHubie.
-> Wyłączenie go kasuje i pyta, czy usunąć też jego ustawienia i dane. Każda
-> wersja aplikacji ma wkompilowane sumy SHA-256 swoich modułów i zatrzymuje
-> pobrany plik tylko wtedy, gdy suma się zgadza, więc serwerowi nie trzeba
-> ufać. Moduł wybrany przy pierwszym uruchomieniu albo pozostawiony przez
-> aktualizację aplikacji pobiera się przy pierwszym otwarciu. Wchodzi to z
+> **Jak działa instalacja, usuwanie i aktualizacje:** instalator zawiera
+> rdzeń, profil systemu i brokera, nic więcej. Włączenie modułu pobiera jego
+> najnowszą wersję, która działa z Twoją POSMA, z posma.pro, a gdy posma.pro
+> nie odpowiada, z GitHuba. Wyłączenie go kasuje i pyta, czy usunąć też jego
+> ustawienia i dane. Moduły mają własne wersje, więc moduł może dostać
+> poprawkę bez nowej aplikacji. Wszystkie wersje są w jednym spisie
+> podpisanym kluczem POSMA, a aplikacja zatrzymuje plik tylko wtedy, gdy jego
+> rozmiar i SHA-256 się z nim zgadzają, więc serwerowi nie trzeba ufać.
+> Aktualizacje są sprawdzane przy każdym uruchomieniu, tylko przypominane
+> albo wcale, jak ustawisz w Ustawieniach; jedno okno pokazuje, co jest
+> nowsze: aplikację każdemu, moduł tylko temu, kto go ma. Wchodzi to z
 > najbliższym wydaniem i nie działało jeszcze z opublikowanej wersji.
 >
 > Moduł dodany w nowszej wersji nadal nie pokaże się sam. Aplikacja pamięta wybór z pierwszego uruchomienia, więc
@@ -336,7 +339,8 @@ zaplanowano, jest napisane; zostało uruchomienie tego na prawdziwych Macach.
   macOS celowo to uniemożliwia.
 - CI buduje i testuje każdy moduł macOS na Apple silicon i na Intelu. Tag
   wersji buduje instalatory — uniwersalny `.dmg` dla Maca, `.deb` i `.rpm`
-  dla Linuksa, `.exe` dla Windows — do szkicu wydania.
+  dla Linuksa, `.exe` dla Windows — do szkicu wydania; własny tag modułu
+  buduje ten moduł.
 
 ### Potem — Windows
 
@@ -368,8 +372,8 @@ Prawdziwa instalacja i usuwanie potrzebują miejsca, *z którego* moduły są
 pobierane, więc jedno i drugie pojawia się razem w wydaniu 1.0:
 
 - **Serwery dystrybucyjne**, do których POSMA wysyła prośbę o pliki
-  modułów — zbudowane: posma.pro, a w zapasie wydanie tej samej wersji na
-  GitHubie.
+  modułów — zbudowane: posma.pro, a w zapasie wydania na GitHubie, oraz podpisany
+  spis wszystkich wersji, który oba udostępniają.
 - **Prawdziwa instalacja i usuwanie modułów** — zbudowane: menedżer dodaje
   i kasuje pliki na dysku, z wyborem między usunięciem samego modułu a
   modułu razem z jego ustawieniami i danymi. To zamienia opisaną

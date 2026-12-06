@@ -15,7 +15,7 @@ name = "core_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
-sha2 = "0.10"
+serde_json = "1"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
@@ -29,6 +29,10 @@ distro = { path = "../../crates/distro" }
 tokio = { version = "1", features = ["sync", "process", "io-util", "net", "time"] }
 sha2 = "0.10"
 ureq = { version = "2", default-features = false, features = ["tls"] }
+# The signed index of versions (index.rs): minisign, as the Tauri updater uses.
+minisign-verify = "0.2"
+base64 = "0.22"
+tauri-plugin-updater = "2"
 
 [target.'cfg(windows)'.dependencies]
 # The UAC prompt (ShellExecuteExW "runas") and the check on who connected to

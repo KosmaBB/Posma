@@ -46,9 +46,11 @@ the app looks and moves, never what it may do — see
 
 One crate per feature. Each builds to a standalone executable. The
 installer carries only system-info (and the broker); every other module is
-downloaded when the user turns it on, into the app's data folder under the
-app's own version, and kept only if its SHA-256 matches the one compiled
-into the app (`core/src-tauri/build.rs`, `src/install.rs`). A debug build
+downloaded when the user turns it on, in the newest version this core
+runs, into `modules/<id>/<version>/` in the app's data folder. It is kept
+only if its size and SHA-256 match the signed index of versions
+(`src/index.rs`, `src/install.rs`); `src/update.rs` decides what the update
+window offers. A debug build
 runs modules straight from `core/src-tauri/binaries`, where
 `scripts/sync-sidecars.mjs` copies them.
 

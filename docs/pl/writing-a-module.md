@@ -65,9 +65,12 @@ najmniejszy istniejący moduł (`modules/system-info`).
    wpisu w `operations` w tym samym katalogu.
 3. **Zbuduj i zsynchronizuj**: `node scripts/sync-sidecars.mjs`
 4. **Nic nie dodajesz do `externalBin`.** Instalator zawiera tylko
-   system-info i brokera, czego pilnuje test. Wydanie wgrywa plik Twojego
-   modułu, a aplikacja pobiera go, gdy użytkownik włączy moduł; w trakcie
-   pracy uruchamia się on z `core/src-tauri/binaries`.
+   system-info i brokera, czego pilnuje test. Aplikacja pobiera Twój
+   moduł, gdy użytkownik go włączy; w trakcie pracy uruchamia się on z
+   `core/src-tauri/binaries`. Żeby go wydać, ustaw tę samą wersję w jego
+   `Cargo.toml` i `module.json`, dodaj `release-notes/<id>-vX.Y.Z.toml`
+   (ważność i notki po polsku i angielsku) i wypchnij tag `<id>-vX.Y.Z`
+   ([Budowanie](building.md#instalatory)).
 5. **Dodaj wpis do katalogu** w `core/src/data/modules.ts` (folder,
    obsługiwane systemy, poziom ryzyka, uprawnienia).
 6. **Dodaj widok** w `core/src/views/modules/` i zarejestruj go w

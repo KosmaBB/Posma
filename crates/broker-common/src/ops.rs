@@ -75,6 +75,11 @@ pub enum Request {
     PkgAutoremove { source: PkgSource },
     /// Apply pending updates for one package (or all, when `id` is None).
     PkgUpgrade { source: PkgSource, id: Option<String> },
+    /// POSMA updating itself on Linux: install the downloaded .deb or .rpm
+    /// at `path` with the system's own package manager. The broker re-checks
+    /// the file against `sha256` (taken from the signed index) and refuses a
+    /// package not named posma, so this installs POSMA and nothing else.
+    InstallPosmaPackage { path: String, sha256: String },
 
     // ----------------------------------------------------------- services
     /// Switch a Windows service a profile lists off (disabled, stopped) or

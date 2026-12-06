@@ -2,6 +2,7 @@ import { useAppState } from './state/appState'
 import { useSettings } from './state/settings'
 import { Onboarding } from './components/onboarding/Onboarding'
 import { UpdateReminder } from './components/UpdateReminder'
+import { UpdateWindow } from './components/UpdateWindow'
 import { WORLD_SHELLS, loadWorld } from './worlds'
 import { Component, Suspense, useEffect, type ReactNode } from 'react'
 
@@ -56,7 +57,8 @@ function App() {
           <Shell app={app} settings={settings} />
         </Suspense>
       </WorldBoundary>
-      <UpdateReminder reminders={settings.settings.reminders} />
+      {settings.settings.updates === 'remind' && <UpdateReminder reminders={settings.settings.reminders} />}
+      <UpdateWindow app={app} settings={settings} />
     </>
   )
 }

@@ -1,7 +1,7 @@
 /**
  * Module files on disk: the installer carries none of them, so turning a
- * module on downloads it and turning it off deletes it
- * (core/src-tauri/src/install.rs).
+ * module on downloads the newest version this core runs, and turning it
+ * off deletes it (core/src-tauri/src/install.rs).
  */
 import { invoke } from '@tauri-apps/api/core'
 import { message } from '@tauri-apps/plugin-dialog'
@@ -18,13 +18,22 @@ const STORED_SETTINGS: Record<string, string[]> = {
   'grub-editor': [GRUB_KEEP_BACKUPS_KEY],
 }
 
-/** Every module this build can download, and whether its file is on disk. */
-export function moduleFiles(): Promise<Record<string, boolean>> {
+/** Every module this build can download, and its installed version: null when not on disk. */
+export function moduleFiles(): Promise<Record<string, string | null>> {
   return invoke('module_files')
 }
 
-export function installModule(id: string): Promise<void> {
+/** Installs a module, or updates it to the newest version this core runs; resolves to that version. */
+export function installModule(id: string): Promise<string> {
   return invoke('module_install', { id })
+}
+
+/** A failed install in words: the core answers two cases with a code, everything else with a message. */
+export function installError(error: unknown): string {
+  const text = String(error)
+  if (text === 'needs-core') return t('module.needs-core')
+  if (text === 'unavailable') return t('module.unavailable')
+  return text
 }
 
 /**

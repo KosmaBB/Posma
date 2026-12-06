@@ -246,11 +246,27 @@ instalatory, opisane niżej.
 
 ## Instalatory
 
-Wypchnięcie tagu `v*` uruchamia `.github/workflows/release.yml`, który
-buduje instalatory i umieszcza je w wydaniu **roboczym** — nic nie jest
-publiczne, dopóki wersja robocza nie zostanie opublikowana ręcznie.
-Uruchomiony z zakładki Actions buduje te same pliki jako artefakty
-workflow i niczego nie wydaje.
+`.github/workflows/release.yml` ma trzy przebiegi. Każdy tag wymaga pliku
+`release-notes/<tag>.toml`: ważność (`comfort`, `performance`, `important`,
+`critical` z `[reason]` albo `beta`, której aplikacja nigdy nie proponuje),
+`[notes]` po `pl` i `en`, a dla modułu opcjonalnie `min_core`, dla aplikacji
+opcjonalnie `[min_modules]`.
+
+- **Tag `vX.Y.Z`** sprawdza zgodność wersji z `core/package.json`,
+  `Cargo.toml` i `tauri.conf.json`, buduje instalatory (na Windows i macOS z
+  podpisanymi plikami aktualizatora Tauri) i umieszcza je w **roboczym**
+  wydaniu testowym i na posma.pro.
+- **Tag `<id>-vX.Y.Z`** sprawdza wersję w `Cargo.toml` i `module.json`
+  modułu, buduje tylko ten moduł na każdy system z jego `platforms` i
+  umieszcza go w roboczym wydaniu i na posma.pro.
+- **Opublikowanie wydania** albo uruchomienie workflow z zakładki Actions
+  składa od nowa `index.json` ze wszystkich opublikowanych wydań, podpisuje
+  go, zapisuje `updater.json` dla aktualizatora Tauri i wgrywa je na
+  posma.pro i na gałąź `index`. Wcześniej nic nie dociera do aplikacji:
+  wersji roboczej nie ma w spisie.
+
+Sprawdzanie i składanie spisu robi `scripts/release.py`, a testuje go
+`scripts/test_release.py`.
 
 | System | Pliki | Budowane na |
 |---|---|---|

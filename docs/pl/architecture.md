@@ -47,9 +47,11 @@ zrobić — patrz [Pisanie motywu](writing-a-theme.md).
 
 Jeden crate na funkcję. Każdy buduje się do samodzielnego pliku
 wykonywalnego. Instalator zawiera tylko system-info (i brokera); każdy inny
-moduł jest pobierany, gdy użytkownik go włączy, do folderu danych aplikacji
-pod jej własną wersją, i zostaje tylko wtedy, gdy jego SHA-256 zgadza się z
-wkompilowaną w aplikację (`core/src-tauri/build.rs`, `src/install.rs`). Build
+moduł jest pobierany, gdy użytkownik go włączy, w najnowszej wersji, którą
+ten rdzeń uruchamia, do `modules/<id>/<wersja>/` w folderze danych
+aplikacji. Zostaje tylko wtedy, gdy jego rozmiar i SHA-256 zgadzają się z
+podpisanym spisem wersji (`src/index.rs`, `src/install.rs`); co pokazuje
+okno aktualizacji, ustala `src/update.rs`. Build
 deweloperski uruchamia moduły prosto z `core/src-tauri/binaries`, dokąd
 kopiuje je `scripts/sync-sidecars.mjs`.
 

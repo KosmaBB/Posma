@@ -1,50 +1,39 @@
-use std::fmt::Write as _;
 use std::path::Path;
-
-use sha2::{Digest, Sha256};
 
 fn main() {
     tauri_build::build();
-    module_table();
+    module_list();
 }
 
-/// Writes `modules.rs`: (id, file, SHA-256) for every module binary built for
-/// this target, except the two the installer carries itself (system-info
-/// and the broker). The app downloads the rest and runs a file only if its
-/// hash matches this table, so the server is transport, not trust.
-///
-/// Hashes only in a release build: a debug build runs modules straight from
-/// binaries/ and never downloads, and hashing debug binaries on every
-/// `tauri dev` start would cost seconds.
-fn module_table() {
-    println!("cargo:rerun-if-changed=binaries");
+/// Writes `modules.rs`: the id of every module this target can download,
+/// from the `platforms` of each modules/<id>/module.json. system-info and
+/// the brokers ship inside the installer, so they are left out. The app
+/// learns versions and hashes from the signed index, not from this list.
+fn module_list() {
+    let modules = Path::new("../../modules");
+    println!("cargo:rerun-if-changed={}", modules.display());
     let target = std::env::var("TARGET").expect("cargo sets TARGET");
-    let release = std::env::var("PROFILE").as_deref() == Ok("release");
-    let suffix = format!("-{target}");
+    println!("cargo:rustc-env=POSMA_TARGET={target}");
+    let os = if target.contains("windows") {
+        "windows"
+    } else if target.contains("apple") {
+        "macos"
+    } else {
+        "linux"
+    };
 
-    let mut files: Vec<String> = std::fs::read_dir("binaries")
-        .map(|dir| dir.filter_map(|e| e.ok()?.file_name().into_string().ok()).collect())
-        .unwrap_or_default();
-    files.sort();
-
-    let mut table = String::from("&[\n");
-    for file in files {
-        let Some(id) = file.strip_prefix("posma-").map(|n| n.strip_suffix(".exe").unwrap_or(n)).and_then(|n| n.strip_suffix(&suffix)) else {
-            continue;
-        };
-        if id == "system-info" || id.ends_with("-broker") {
-            continue;
-        }
-        let hash = if release {
-            let bytes = std::fs::read(Path::new("binaries").join(&file)).expect("module binary readable");
-            Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
-        } else {
-            String::new()
-        };
-        writeln!(table, "    ({id:?}, {file:?}, {hash:?}),").unwrap();
-    }
-    table.push(']');
+    let mut ids: Vec<String> = std::fs::read_dir(modules)
+        .expect("modules/ readable")
+        .filter_map(|entry| {
+            let dir = entry.ok()?.path();
+            let manifest: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(dir.join("module.json")).ok()?).ok()?;
+            let id = manifest["id"].as_str()?.to_string();
+            let here = manifest["platforms"].as_array()?.iter().any(|p| p == os);
+            (here && id != "system-info").then_some(id)
+        })
+        .collect();
+    ids.sort();
 
     let out = Path::new(&std::env::var("OUT_DIR").expect("cargo sets OUT_DIR")).join("modules.rs");
-    std::fs::write(out, table).expect("OUT_DIR writable");
+    std::fs::write(out, format!("&{ids:?}")).expect("OUT_DIR writable");
 }

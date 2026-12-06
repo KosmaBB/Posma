@@ -10,14 +10,27 @@ import { APPEARANCE_DEFAULTS, applyAppearance, cleanAppearance, type Appearance 
 
 export type UiScale = 'auto' | '0.9' | '1' | '1.15' | '1.3' | '1.5' | '1.75' | '2'
 export type Theme = 'dark' | 'light' | 'system'
-export type Reminders = 'off' | 'normal' | 'aggressive'
+/** How often "Tylko przypominaj" reminds: every 30 days, or every 7. */
+export type Reminders = 'normal' | 'aggressive'
+/**
+ * Whether POSMA looks for updates: at every start (it fetches the signed
+ * list of versions), only by reminding the user to look, or not at all.
+ */
+export type UpdateMode = 'startup' | 'remind' | 'off'
 
 /** The look and its overrides come from Appearance; see state/looks.ts. */
 export interface Settings extends Appearance {
   theme: Theme
   /** Interface zoom. 'auto' derives one from the window width. */
   uiScale: UiScale
+  updates: UpdateMode
   reminders: Reminders
+  /** Whether the user answered how to check for updates; asked once, at the first start with this setting. */
+  updatesAsked: boolean
+  /** The version the user skipped, per update window item ("core" or a module id). */
+  skippedVersions: Record<string, string>
+  /** When the list of versions last came in, in ms; null before the first time. */
+  lastUpdateCheck: number | null
   /** A file name in core/src/i18n: pl, en, or a community translation. */
   language: string
   /** How often live views poll, in milliseconds. */
@@ -38,7 +51,11 @@ export const DEFAULTS: Settings = {
   ...APPEARANCE_DEFAULTS,
   theme: 'dark',
   uiScale: 'auto',
+  updates: 'remind',
   reminders: 'normal',
+  updatesAsked: false,
+  skippedVersions: {},
+  lastUpdateCheck: null,
   language: defaultLanguage(),
   refreshMs: 2000,
   blacklist: [],
@@ -50,9 +67,14 @@ function load(): Settings {
     const raw = localStorage.getItem(KEY)
     // Spread over the defaults so a settings file written by an older
     // version gains new keys instead of leaving them undefined.
-    const stored = raw ? (JSON.parse(raw) as Omit<Partial<Settings>, 'accent'> & { accent?: string }) : {}
+    const stored = raw
+      ? (JSON.parse(raw) as Omit<Partial<Settings>, 'accent' | 'reminders'> & { accent?: string; reminders?: string })
+      : {}
     // 'teal' was the old name of Katalog's own cream; it now means "the look's own".
     if (stored.accent === 'teal') stored.accent = 'look'
+    // Reminders used to be the only way to hear of updates, and 'off' turned them off.
+    if (stored.updates === undefined && stored.reminders === 'off') stored.updates = 'off'
+    if (stored.reminders === 'off') stored.reminders = 'normal'
     return cleanAppearance({ ...DEFAULTS, ...stored } as Settings)
   } catch {
     return DEFAULTS

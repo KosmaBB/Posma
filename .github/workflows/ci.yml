@@ -126,6 +126,8 @@ jobs:
       - name: Translations match the Polish keys
         run: node scripts/check-translations.mjs
       - run: npm --prefix core run build
+      - name: Release script (index, notes, tags)
+        run: python3 scripts/test_release.py
 
   audit:
     name: Dependency advisories

@@ -22,6 +22,7 @@ use broker_common::ops::{PkgSource, TrimMode};
 use broker_common::result::{BootEntries, BootOptions, CleanResult, ExecResult};
 use broker_common::{run_capture, run_verify, Broker};
 use distro::{Cmd, Manager};
+use sha2::Digest;
 
 const DEFAULT_SOCKET_PATH: &str = "/run/posma-broker.sock";
 const DEFAULT_OWNER_UID_FILE: &str = "/etc/posma/broker-owner-uid";
@@ -339,6 +340,54 @@ fn native(source: PkgSource) -> Result<Manager, String> {
     }
 }
 
+/// Where a POSMA package waits between the checks and the install: under
+/// /var/cache, which only root can write, so the file checked is the file
+/// installed whatever happens to the user's copy meanwhile.
+const POSMA_UPDATE_DIR: &str = "/var/cache/posma-update";
+
+/// The command naming the package in `file`, and the one installing it, for
+/// this system's manager. A package of the other family is refused.
+fn posma_package_commands(manager: Manager, extension: &str, file: &str) -> Result<(Vec<String>, Vec<String>), String> {
+    let args = |parts: &[&str]| parts.iter().map(|p| p.to_string()).collect::<Vec<_>>();
+    let rpm_name = args(&["rpm", "-qp", "--queryformat", "%{NAME}", file]);
+    match (manager, extension) {
+        (Manager::Apt, "deb") => Ok((args(&["dpkg-deb", "-f", file, "Package"]), args(&["apt-get", "install", "-y", file]))),
+        (Manager::Dnf, "rpm") => Ok((rpm_name, args(&["dnf", "install", "-y", file]))),
+        (Manager::Zypper, "rpm") => Ok((rpm_name, args(&["zypper", "--non-interactive", "install", "--allow-unsigned-rpm", file]))),
+        (manager, extension) => Err(format!("{} nie instaluje paczek .{extension}", manager.id())),
+    }
+}
+
+fn install_posma_package(path: &Path, sha256: &str) -> Result<ExecResult, String> {
+    let extension = path.extension().and_then(|e| e.to_str()).unwrap_or_default();
+    let dir = Path::new(POSMA_UPDATE_DIR);
+    let copy = dir.join(format!("posma.{extension}"));
+    let file = copy.to_string_lossy().into_owned();
+    let (name_query, install) = posma_package_commands(distro::manager_preferring(None)?, extension, &file)?;
+
+    let _ = fs::remove_dir_all(dir);
+    fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(dir, fs::Permissions::from_mode(0o700)).map_err(|e| e.to_string())?;
+    }
+    fs::copy(path, &copy).map_err(|e| format!("nie udało się skopiować paczki: {e}"))?;
+    let result = (|| {
+        let bytes = fs::read(&copy).map_err(|e| e.to_string())?;
+        let actual: String = sha2::Sha256::digest(&bytes).iter().map(|b| format!("{b:02x}")).collect();
+        if actual != sha256 {
+            return Err("odmowa: paczka różni się od tej w podpisanym spisie wersji".to_string());
+        }
+        let name = run_capture(&name_query[0], &name_query[1..]);
+        if !name.success || name.output.trim() != "posma" {
+            return Err("odmowa: to nie jest paczka POSMA".to_string());
+        }
+        Ok(run_capture(&install[0], &install[1..]))
+    })();
+    let _ = fs::remove_dir_all(dir);
+    result
+}
+
 impl Broker for LinuxBroker {
     fn os_name(&self) -> &'static str {
         "linux"
@@ -354,6 +403,7 @@ impl Broker for LinuxBroker {
             "pkg_remove_revision",
             "pkg_cache_clean",
             "pkg_autoremove",
+            "install_posma_package",
             "remove_kernel",
             "trim_system_logs",
             "read_boot_entries",
@@ -494,6 +544,10 @@ impl Broker for LinuxBroker {
             PkgSource::Snap => run_capture("snap", &["remove".into(), id, format!("--revision={revision}")]),
             other => ExecResult::failed(format!("{other:?}: rewizje obsługuje tylko snap")),
         }
+    }
+
+    fn install_posma_package(&self, path: String, sha256: String) -> ExecResult {
+        install_posma_package(Path::new(&path), &sha256).unwrap_or_else(ExecResult::failed)
     }
 
     fn pkg_cache_clean(&self, source: PkgSource) -> ExecResult {
@@ -646,6 +700,16 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_posma_package_installs_only_with_the_manager_of_its_family() {
+        let (name, install) = super::posma_package_commands(Manager::Apt, "deb", "/var/cache/posma-update/posma.deb").unwrap();
+        assert_eq!(name[0], "dpkg-deb");
+        assert_eq!(install, ["apt-get", "install", "-y", "/var/cache/posma-update/posma.deb"]);
+        assert_eq!(super::posma_package_commands(Manager::Dnf, "rpm", "f").unwrap().1[0], "dnf");
+        assert!(super::posma_package_commands(Manager::Apt, "rpm", "f").is_err());
+        assert!(super::posma_package_commands(Manager::Pacman, "deb", "f").is_err());
+    }
+
     use super::*;
 
     /// Ubuntu 24.04's stock file, shortened. Its GRUB_DISTRIBUTOR runs a

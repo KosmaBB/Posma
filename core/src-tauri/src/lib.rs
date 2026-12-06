@@ -9,9 +9,11 @@ use tokio::sync::{mpsc::Receiver, Mutex};
 // (§6 step 3) that real elevated operations go through.
 mod broker;
 mod capabilities;
+mod index;
 mod install;
 mod permissions;
 mod profile;
+mod update;
 mod winsxs;
 
 use capabilities::CapabilityId;
@@ -117,13 +119,73 @@ async fn vault_start(app: tauri::AppHandle, state: tauri::State<'_, VaultState>)
 }
 
 #[tauri::command]
-fn module_files(app: tauri::AppHandle) -> std::collections::HashMap<&'static str, bool> {
+fn module_files(app: tauri::AppHandle) -> std::collections::HashMap<&'static str, Option<String>> {
     install::files(&app)
 }
 
+/// A debug build runs modules from binaries/ and never goes online for them.
+const DEV_BUILD: &str = "build deweloperski nie pobiera modułów ani aktualizacji, bierze moduły z binaries/ (npm --prefix core run sidecars)";
+
+/// Installs a module, or updates it to the newest version this core runs.
+/// A running vault is stopped first, as for removal: Windows cannot replace
+/// a running program.
 #[tauri::command]
-async fn module_install(app: tauri::AppHandle, id: String) -> Result<(), String> {
-    install::install(&app, &id).await
+async fn module_install(app: tauri::AppHandle, vault: tauri::State<'_, VaultState>, id: String) -> Result<String, String> {
+    if cfg!(debug_assertions) {
+        return Err(DEV_BUILD.into());
+    }
+    let index = index::fetch(&app).await?;
+    if id == "vault" && install::path(&app, "vault").is_some() {
+        vault_stop(vault).await?;
+    }
+    install::install(&app, &index, &id).await
+}
+
+/// What the update window shows; `skipped` maps an item to the version the user skipped.
+#[tauri::command]
+async fn update_check(
+    app: tauri::AppHandle,
+    skipped: std::collections::HashMap<String, String>,
+) -> Result<Vec<update::Item>, String> {
+    if cfg!(debug_assertions) {
+        return Ok(Vec::new());
+    }
+    let index = index::fetch(&app).await?;
+    let core = app.package_info().version.to_string();
+    Ok(update::items(&index, index::TARGET, &core, &install::installed(&app), &skipped))
+}
+
+/// Of the modules the user turned on, those to install at the first start
+/// after a core update: missing ones, ones the update window left waiting
+/// for this core, and ones below the minimum this core needs.
+#[tauri::command]
+async fn modules_due(app: tauri::AppHandle, enabled: Vec<String>, waiting: Vec<String>) -> Result<Vec<String>, String> {
+    if cfg!(debug_assertions) {
+        return Ok(Vec::new());
+    }
+    let index = index::fetch(&app).await?;
+    let core = app.package_info().version.to_string();
+    let installed = install::installed(&app);
+    let below = update::modules_below_minimum(&index, &core, &installed);
+    let files = install::files(&app);
+    Ok(enabled
+        .into_iter()
+        .filter(|id| files.contains_key(id.as_str()))
+        .filter(|id| !installed.contains_key(id) || waiting.contains(id) || below.contains(id))
+        .collect())
+}
+
+#[tauri::command]
+async fn update_install_core(app: tauri::AppHandle) -> Result<(), String> {
+    if cfg!(debug_assertions) {
+        return Err(DEV_BUILD.into());
+    }
+    update::install_core(&app).await
+}
+
+#[tauri::command]
+fn app_restart(app: tauri::AppHandle) {
+    app.restart()
 }
 
 /// Stops the vault first: Windows cannot delete a running program, and a
@@ -516,8 +578,10 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(VaultState::default())
         .setup(|app| {
+            install::migrate(app.handle());
             let permissions_path = app.path().app_data_dir()?.join("permissions.json");
             app.manage(PermissionRegistry::load(permissions_path));
             app.manage(ProfileStore::load(app.path().app_data_dir()?.join("system-profile.json")));
@@ -542,6 +606,10 @@ pub fn run() {
             module_files,
             module_install,
             module_remove,
+            update_check,
+            modules_due,
+            update_install_core,
+            app_restart,
             request_permission,
             full_disk_access,
             open_full_disk_access_settings,

@@ -1,0 +1,5 @@
+importance = "comfort"
+
+[notes]
+pl = "Pierwsze wydanie jako osobny moduł: POSMA pobiera go dopiero, gdy go włączysz."
+en = "First release as a module of its own: POSMA downloads it only when you turn it on."

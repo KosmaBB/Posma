@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { AppState } from '../state/appState'
 import { t } from '../i18n'
 import { applyOrder, catalogNumbers, folderNumber, folders, modulesForOs, riskLabel, type ModuleDef } from '../data/modules'
-import { installModule, removeModule } from '../data/moduleFiles'
+import { installError, installModule, removeModule } from '../data/moduleFiles'
 
 /**
  * Mind map: "Pełna lista dostępnych modułów, krytyczne i bardziej zagrażające
@@ -24,13 +24,13 @@ export function ModuleManager({ app }: { app: AppState }) {
     setFailure(null)
     try {
       if (installed) {
-        if (file === undefined || (await removeModule(m.id, m.name, file))) setModuleInstalled(m.id, false)
+        if (file === undefined || (await removeModule(m.id, m.name, file !== null))) setModuleInstalled(m.id, false)
       } else {
-        if (file === false) await installModule(m.id)
+        if (file === null) await installModule(m.id)
         setModuleInstalled(m.id, true)
       }
     } catch (e) {
-      setFailure({ id: m.id, error: String(e) })
+      setFailure({ id: m.id, error: installError(e) })
     } finally {
       setBusy(null)
       void refreshModuleFiles()
@@ -61,7 +61,7 @@ export function ModuleManager({ app }: { app: AppState }) {
                     ? t(installed ? 'manager.removing' : 'manager.downloading')
                     : failure?.id === m.id
                       ? t('manager.failed', { error: failure.error })
-                      : installed && moduleFiles?.[m.id] === false
+                      : installed && moduleFiles?.[m.id] === null
                         ? t('manager.not-downloaded')
                         : null
                 return (

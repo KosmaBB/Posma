@@ -971,6 +971,17 @@ input, select, textarea { font-family: inherit; caret-color: var(--accent); }
 .update-reminder .st-desc { font-size: 13px; color: var(--muted); }
 .update-reminder__actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
 
+/* ---------- okno aktualizacji ---------- */
+.updates-desc { margin: 0; font-size: 13px; color: var(--muted); }
+.updates-choices { display: grid; gap: 8px; }
+.updates-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.updates-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.updates-item { display: grid; gap: 8px; justify-items: start; padding-bottom: 14px; border-bottom: var(--hair) solid var(--border); }
+.updates-item__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.updates-item__name { font-size: 15px; font-weight: 500; }
+.updates-note { font-size: 13px; line-height: 1.5; }
+.updates-note__reason { margin: 4px 0 0; color: var(--critical); }
+
 /* ---------- WinSxS: z czego składa się magazyn ---------- */
 .sxs-summary { flex-wrap: wrap; gap: 18px 36px; }
 .sxs-date { font-size: 15px; }

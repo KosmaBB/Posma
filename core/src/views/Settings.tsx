@@ -5,11 +5,16 @@ import { open } from '@tauri-apps/plugin-dialog'
 import { detectOs, type AppState } from '../state/appState'
 import type { SettingsState } from '../state/settings'
 import { confirmAction } from '../components/confirm'
-import { openReleases } from '../components/UpdateReminder'
+import { openUrl } from '@tauri-apps/plugin-opener'
+import { CHECK_UPDATES_EVENT, UPDATE_MODES } from '../components/UpdateWindow'
 import { SettingRow as Row } from '../components/SettingRow'
 import { SystemProfileFields, profileSummary } from '../components/SystemProfile'
 import { AppearanceSection } from './Appearance'
 import { languages, t } from '../i18n'
+
+/** Watch → Custom → Releases on the repository; release news on the server. */
+const GITHUB_URL = 'https://github.com/KosmaBB/Posma'
+const DISCORD_URL = 'https://discord.gg/sUanwMhk4q'
 
 /**
  * macOS grants Full Disk Access only by hand, in System Settings. This can
@@ -161,19 +166,33 @@ export function Settings({ app, settings }: { app: AppState; settings: SettingsS
           </select>
         </Row>
 
-        <Row
-          name={t('settings.reminders')}
-          desc={t('settings.reminders.desc')}
-        >
-          <select value={s.reminders} onChange={(e) => set('reminders', e.target.value as typeof s.reminders)}>
-            <option value="off">{t('settings.reminders.off')}</option>
-            <option value="normal">{t('settings.reminders.normal')}</option>
-            <option value="aggressive">{t('settings.reminders.aggressive')}</option>
+        <Row name={t('settings.updates')} desc={t('settings.updates.desc')}>
+          <select value={s.updates} onChange={(e) => set('updates', e.target.value as typeof s.updates)}>
+            {UPDATE_MODES.map(({ mode, label }) => <option key={mode} value={mode}>{t(label)}</option>)}
           </select>
         </Row>
 
-        <Row name={t('settings.version', { version })} desc={t('settings.version.desc')}>
-          <button className="btn btn-ghost" onClick={() => openReleases().catch((e) => setUpdateError(String(e)))}>{t('update.check')}</button>
+        {s.updates === 'remind' && (
+          <Row name={t('settings.reminders')} desc={t('settings.reminders.desc')}>
+            <select value={s.reminders} onChange={(e) => set('reminders', e.target.value as typeof s.reminders)}>
+              <option value="normal">{t('settings.reminders.normal')}</option>
+              <option value="aggressive">{t('settings.reminders.aggressive')}</option>
+            </select>
+          </Row>
+        )}
+
+        <Row
+          name={t('settings.version', { version })}
+          desc={s.lastUpdateCheck ? t('settings.updates.last', { date: new Date(s.lastUpdateCheck).toLocaleString() }) : t('settings.updates.never')}
+        >
+          <button className="btn btn-ghost" onClick={() => window.dispatchEvent(new Event(CHECK_UPDATES_EVENT))}>{t('updates.check-now')}</button>
+        </Row>
+
+        <Row name={t('settings.updates.follow')} desc={t('settings.updates.follow.desc')}>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button className="btn btn-ghost" onClick={() => openUrl(GITHUB_URL).catch((e) => setUpdateError(String(e)))}>GitHub</button>
+            <button className="btn btn-ghost" onClick={() => openUrl(DISCORD_URL).catch((e) => setUpdateError(String(e)))}>Discord</button>
+          </div>
         </Row>
         {updateError && <div className="form-warning">{updateError}</div>}
 

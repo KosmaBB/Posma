@@ -65,9 +65,12 @@ scratch.
    an `operations` entry in the same catalog.
 3. **Build and sync**: `node scripts/sync-sidecars.mjs`
 4. **Nothing goes into `externalBin`.** The installer carries only
-   system-info and the broker, and a test holds it to that. The release
-   uploads your module's file and the app downloads it when the user turns
-   the module on; in development it runs from `core/src-tauri/binaries`.
+   system-info and the broker, and a test holds it to that. The app
+   downloads your module when the user turns it on; in development it runs
+   from `core/src-tauri/binaries`. To release it, set the same version in
+   its `Cargo.toml` and `module.json`, add `release-notes/<id>-vX.Y.Z.toml`
+   (importance and notes in Polish and English) and push the tag
+   `<id>-vX.Y.Z` ([Building](building.md#installers)).
 5. **Add a catalog entry** in `core/src/data/modules.ts` (folder, supported
    OSes, risk level, capabilities).
 6. **Add a view** in `core/src/views/modules/` and register it in

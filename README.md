@@ -45,15 +45,18 @@ You should never be made to install features you don't want. That is a design
 constraint, not a preference — it's why modules are separate executables
 rather than code compiled into one binary.
 
-> **How install and removal work:** the installer carries the core, the
-> system profile and the broker, nothing else. Turning a module on downloads
-> it from posma.pro, or from the GitHub release of the same version when
-> posma.pro does not answer; turning it off deletes it, and asks whether its
-> settings and data go too. Each version of the app has the SHA-256 of its
-> own modules compiled in and keeps a downloaded file only if it matches, so
-> the server is transport, not trust. A module chosen at first start, or one
-> an app update left behind, downloads the first time it is opened. This
-> arrives with the next release and has not yet run from a published one.
+> **How install, removal and updates work:** the installer carries the
+> core, the system profile and the broker, nothing else. Turning a module on
+> downloads its newest version that runs on your POSMA, from posma.pro, or
+> from GitHub when posma.pro does not answer; turning it off deletes it, and
+> asks whether its settings and data go too. Modules have versions of their
+> own, so one can get a fix without a new app. What exists is listed in one
+> index signed with the POSMA key, and the app keeps a file only if its size
+> and SHA-256 match it, so the server is transport, not trust. Updates are
+> checked at every start, only reminded of, or never, as set in Settings;
+> one window lists what is newer, the app for everyone and a module only
+> where installed. This arrives with the next release and has not yet run
+> from a published one.
 >
 > A module added in a newer version still does not appear by itself. The app remembers the choice made at
 > first run, so a new module sits switched off in the manager until you turn
@@ -339,7 +342,8 @@ written; what is left is running it on real Macs.
   makes that impossible on purpose.
 - CI builds and tests every macOS module on Apple silicon and on Intel. A
   version tag builds the installers — a universal `.dmg` for the Mac, `.deb`
-  and `.rpm` for Linux, an `.exe` for Windows — into a draft release.
+  and `.rpm` for Linux, an `.exe` for Windows — into a draft release; a
+  module's own tag builds that module.
 
 ### Then — Windows
 
@@ -369,7 +373,8 @@ Real install and removal needs somewhere to fetch modules *from*, so both
 land together at the 1.0 release:
 
 - **Distribution servers** that POSMA requests module files from — built:
-  posma.pro, with the GitHub release of the same version as the fallback.
+  posma.pro, with GitHub releases as the fallback, and a signed index of
+  every version that both serve.
 - **Real module install and removal** — built: the manager adds and deletes
   the files on disk, with the choice between removing the module alone or
   the module together with its settings and data. This is what turns the

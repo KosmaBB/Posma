@@ -73,9 +73,9 @@ export function useAppState() {
   const [linuxProfile, setLinuxProfile] = useState<LinuxProfile | null>(null)
   // Not persisted: a tour cut short by closing the app is restarted from 904.
   const [touring, setTouring] = useState(false)
-  // Every downloadable module and whether its file is on disk. Null until
+  // Every downloadable module and its installed version (null: not on disk). Null until
   // the core answers, and for good in a browser preview, which has no core.
-  const [moduleFiles, setModuleFiles] = useState<Record<string, boolean> | null>(null)
+  const [moduleFiles, setModuleFiles] = useState<Record<string, string | null> | null>(null)
 
   const refreshModuleFiles = useCallback(async () => {
     try {
