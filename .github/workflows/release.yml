@@ -4,11 +4,14 @@ name: Release
 #
 #   tag vX.Y.Z       builds the installers into a draft pre-release and puts
 #                    them on posma.pro under core/X.Y.Z/
-#   tag <id>-vX.Y.Z  builds that one module into a draft release and puts it
-#                    on posma.pro under <id>/X.Y.Z/
+#   tag <id>-vX.Y.Z  builds that one module into a draft release in
+#                    KosmaBB/posma-modules (so this repository's Releases page
+#                    lists only the app) and puts it on posma.pro under <id>/X.Y.Z/
 #   a release published (or this run by hand)
 #                    rebuilds the signed index of every published version,
 #                    the only thing the app reads to learn of a version.
+#                    Publishing in posma-modules runs this through that
+#                    repository's own workflow (secret POSMA_ACTIONS_TOKEN there).
 #
 # A draft is a waiting room: its files are on the servers, but no app sees
 # them until it is published and the index lists it. Discord announcements
@@ -194,20 +197,22 @@ jobs:
           mv ../SHA256SUMS .
           cat SHA256SUMS
       # Re-running the workflow for the same tag replaces the files in the
-      # draft it made the first time. Installers stay pre-releases until 1.0;
-      # a module is never Latest, which belongs to the installers.
+      # draft it made the first time. Installers stay pre-releases until 1.0.
+      # A module goes to posma-modules, with a token that can write only there
+      # (MODULES_RELEASE_TOKEN: fine-grained, Contents read and write); its tag
+      # is made there from master, as only this repository has the code.
       - name: Create the draft and attach the files
         env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ needs.check.outputs.id == 'core' && github.token || secrets.MODULES_RELEASE_TOKEN }}
+          GH_REPO: ${{ needs.check.outputs.id == 'core' && github.repository || 'KosmaBB/posma-modules' }}
         run: |
           python3 scripts/release.py notes "$GITHUB_REF_NAME" > notes.md
-          if [ "$ID" = core ]; then flags=(--prerelease --title "POSMA $GITHUB_REF_NAME"); else flags=(--latest=false --title "$GITHUB_REF_NAME"); fi
+          if [ "$ID" = core ]; then flags=(--prerelease --title "POSMA $GITHUB_REF_NAME"); else flags=(--target master --title "$GITHUB_REF_NAME"); fi
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
             gh release create "$GITHUB_REF_NAME" --draft "${flags[@]}" --notes-file notes.md
           gh release upload "$GITHUB_REF_NAME" out/* --clobber
-      # The app tries posma.pro/modules/<id>/<version>/ first and this release
-      # second. The key can only write into that one folder (rrsync -wo), so
+      # The app tries posma.pro/modules/<id>/<version>/ first and the GitHub
+      # release second. The key can only write into that one folder (rrsync -wo), so
       # the tree is put together here; the app checks every file against the
       # signed index, so the server is transport, not trust.
       - name: Upload the files to posma.pro

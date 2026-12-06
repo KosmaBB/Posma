@@ -19,6 +19,8 @@ const MAX_INDEX_BYTES: u64 = 4 * 1024 * 1024;
 /// Where index.json, its signature and the files live: posma.pro first, the `index` branch on GitHub second.
 const SOURCES: [&str; 2] = ["https://posma.pro/modules/", "https://raw.githubusercontent.com/KosmaBB/Posma/index/"];
 const GITHUB_RELEASES: &str = "https://github.com/KosmaBB/Posma/releases/download";
+// Modules are released in their own repository, so POSMA's Releases page lists only the app.
+const GITHUB_MODULES: &str = "https://github.com/KosmaBB/posma-modules/releases/download";
 
 /// The target this build runs as, e.g. x86_64-unknown-linux-gnu.
 pub const TARGET: &str = env!("POSMA_TARGET");
@@ -146,8 +148,8 @@ pub fn select<'a>(product: &'a Product, target: &str, core: &str) -> Result<&'a 
 
 /// Where a file of `id` (a module, or "core" for the installers) is served.
 pub fn urls(id: &str, version: &str, name: &str) -> Vec<String> {
-    let tag = if id == "core" { format!("v{version}") } else { format!("{id}-v{version}") };
-    vec![format!("{}{id}/{version}/{name}", SOURCES[0]), format!("{GITHUB_RELEASES}/{tag}/{name}")]
+    let github = if id == "core" { format!("{GITHUB_RELEASES}/v{version}") } else { format!("{GITHUB_MODULES}/{id}-v{version}") };
+    vec![format!("{}{id}/{version}/{name}", SOURCES[0]), format!("{github}/{name}")]
 }
 
 pub fn agent() -> ureq::Agent {
@@ -289,6 +291,12 @@ pub mod tests {
     #[test]
     fn the_configured_key_reads_as_a_minisign_public_key() {
         assert!(minisign_verify::PublicKey::decode(&base64_text(&pubkey().unwrap()).unwrap()).is_ok());
+    }
+
+    #[test]
+    fn modules_and_installers_come_from_their_own_repositories() {
+        assert_eq!(urls("vault", "0.1.0", "f")[1], "https://github.com/KosmaBB/posma-modules/releases/download/vault-v0.1.0/f");
+        assert_eq!(urls("core", "0.4.0", "f")[1], "https://github.com/KosmaBB/Posma/releases/download/v0.4.0/f");
     }
 
     /// After a release: the published index, from each source on its own, as the app reads it.

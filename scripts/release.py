@@ -25,6 +25,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = os.environ.get("GITHUB_REPOSITORY", "KosmaBB/Posma")
+# Module releases have their own repository, so POSMA's Releases page lists only the app.
+MODULES_REPO = "KosmaBB/posma-modules"
 POSMA = "https://posma.pro/modules"
 GITHUB = f"https://github.com/{REPO}/releases/download"
 VERSION = r"(\d+)\.(\d+)\.(\d+)"
@@ -190,10 +192,12 @@ def asset(release, name):
 
 
 def published_releases():
-    releases, page = [], 1
-    while batch := json.loads(get(f"https://api.github.com/repos/{REPO}/releases?per_page=100&page={page}")):
-        releases += [r for r in batch if not r["draft"]]
-        page += 1
+    releases = []
+    for repo in (REPO, MODULES_REPO):
+        page = 1
+        while batch := json.loads(get(f"https://api.github.com/repos/{repo}/releases?per_page=100&page={page}")):
+            releases += [r for r in batch if not r["draft"]]
+            page += 1
     return releases
 
 

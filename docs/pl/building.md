@@ -258,8 +258,11 @@ opcjonalnie `[min_modules]`.
   wydaniu testowym i na posma.pro.
 - **Tag `<id>-vX.Y.Z`** sprawdza wersję w `Cargo.toml` i `module.json`
   modułu, buduje tylko ten moduł na każdy system z jego `platforms` i
-  umieszcza go w roboczym wydaniu i na posma.pro.
-- **Opublikowanie wydania** albo uruchomienie workflow z zakładki Actions
+  umieszcza go w roboczym wydaniu w
+  [KosmaBB/posma-modules](https://github.com/KosmaBB/posma-modules), żeby
+  Releases tego repozytorium pokazywało tylko aplikację, i na posma.pro.
+- **Opublikowanie wydania** (modułu w posma-modules, którego własny workflow
+  uruchamia ten) albo uruchomienie workflow z zakładki Actions
   składa od nowa `index.json` ze wszystkich opublikowanych wydań, podpisuje
   go, zapisuje `updater.json` dla aktualizatora Tauri i wgrywa je na
   posma.pro i na gałąź `index`. Wcześniej nic nie dociera do aplikacji:

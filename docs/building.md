@@ -252,8 +252,11 @@ offers), its `[notes]` in `pl` and `en`, and for a module an optional
   pre-release and on posma.pro.
 - **A tag `<id>-vX.Y.Z`** checks the version in the module's `Cargo.toml`
   and `module.json`, builds that one module for each system in its
-  `platforms`, and puts it in a draft release and on posma.pro.
-- **Publishing a release**, or running the workflow from the Actions tab,
+  `platforms`, and puts it in a draft release in
+  [KosmaBB/posma-modules](https://github.com/KosmaBB/posma-modules), so this
+  repository's Releases page lists only the app, and on posma.pro.
+- **Publishing a release** (a module's in posma-modules, whose own workflow
+  starts this one), or running the workflow from the Actions tab,
   rebuilds `index.json` from every published release, signs it, writes
   `updater.json` for the Tauri updater, and uploads them to posma.pro and
   the `index` branch. Nothing reaches the app before this: a draft is not
