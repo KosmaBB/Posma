@@ -291,6 +291,19 @@ pub mod tests {
         assert!(minisign_verify::PublicKey::decode(&base64_text(&pubkey().unwrap()).unwrap()).is_ok());
     }
 
+    /// After a release: the published index, from each source on its own, as the app reads it.
+    /// cargo test -p core -- --ignored the_published_index
+    #[test]
+    #[ignore = "goes online"]
+    fn the_published_index_verifies_from_both_sources() {
+        for source in SOURCES {
+            let cache = std::env::temp_dir().join(format!("posma-live-index-{}", std::process::id()));
+            let index = fetch_from(&[source], &pubkey().unwrap(), &cache).unwrap_or_else(|e| panic!("{source}: {e}"));
+            let _ = std::fs::remove_file(&cache);
+            println!("{source}: core {} versions, {} modules", index.core.versions.len(), index.modules.len());
+        }
+    }
+
     #[test]
     fn an_index_older_than_the_last_one_seen_or_of_a_newer_schema_is_refused() {
         assert!(check(INDEX.as_bytes(), Some("2026-12-20T12:00:00.000Z")).is_ok());
