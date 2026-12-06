@@ -222,7 +222,12 @@ jobs:
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           mkdir -p "upload/$ID"
           mv out "upload/$ID/$VERSION"
-          rsync -r -e "ssh -i $HOME/.ssh/modules" upload/ "posma-deploy@$HOST:"
+          # rrsync lets one upload in at a time; several tags pushed together take turns.
+          for wait in 10 20 30 40 60 0; do
+            rsync -r -e "ssh -i $HOME/.ssh/modules" upload/ "posma-deploy@$HOST:" && exit 0
+            sleep "$wait"
+          done
+          exit 1
 
   index:
     name: Signed index
@@ -266,7 +271,11 @@ jobs:
           chmod 600 ~/.ssh/modules
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           # updater.json exists once an installer release is published.
-          rsync -e "ssh -i $HOME/.ssh/modules" out/*.json out/*.sig "posma-deploy@$HOST:"
+          for wait in 10 20 30 40 60 0; do
+            rsync -e "ssh -i $HOME/.ssh/modules" out/*.json out/*.sig "posma-deploy@$HOST:" && exit 0
+            sleep "$wait"
+          done
+          exit 1
       # The second source: the `index` branch, read through raw.githubusercontent.com.
       # One commit, replaced each time; the history lives in the releases.
       - name: Push the copy to the index branch
