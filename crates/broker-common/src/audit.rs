@@ -33,7 +33,7 @@ pub fn log_path() -> PathBuf {
 
 /// File contents rather than a description of the request: large, and
 /// nothing a record of who did what needs.
-const BULK_FIELDS: &[&str] = &["content", "activate_content"];
+const BULK_FIELDS: &[&str] = &["content", "activate_content", "index", "signature"];
 
 /// Appends one entry for `request` and the broker's `response`.
 pub fn record(caller: &str, request: &str, response: &str) {

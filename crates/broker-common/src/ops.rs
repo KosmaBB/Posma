@@ -76,10 +76,12 @@ pub enum Request {
     /// Apply pending updates for one package (or all, when `id` is None).
     PkgUpgrade { source: PkgSource, id: Option<String> },
     /// POSMA updating itself on Linux: install the downloaded .deb or .rpm
-    /// at `path` with the system's own package manager. The broker re-checks
-    /// the file against `sha256` (taken from the signed index) and refuses a
-    /// package not named posma, so this installs POSMA and nothing else.
-    InstallPosmaPackage { path: String, sha256: String },
+    /// at `path` with the system's own package manager. `index` and
+    /// `signature` are the signed index exactly as fetched: the broker checks
+    /// the signature itself and installs only a file that index lists as a
+    /// POSMA release not older than its own, so this installs POSMA and
+    /// nothing else — whatever the caller claims.
+    InstallPosmaPackage { path: String, index: String, signature: String },
 
     // ----------------------------------------------------------- services
     /// Switch a Windows service a profile lists off (disabled, stopped) or

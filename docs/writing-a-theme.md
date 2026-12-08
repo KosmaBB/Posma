@@ -217,7 +217,7 @@ uses `st-`) so they never meet another world's, and never style outside
 
 ## Less space: `data-fit`, never `@media`
 
-The window is at least 1600 × 900, and UI scaling (90–300 %) works through
+The window is at least 1280 × 720 (1600 × 900 by default), and UI scaling (90–300 %) works through
 `zoom`, which media queries cannot see: at 150 % a 1600 px window leaves
 about 1067 px, while `@media (max-width: …)` still measures 1600. So
 `state/settings.ts` puts the space left after scaling on the root as steps:

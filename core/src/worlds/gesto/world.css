@@ -320,6 +320,8 @@
 [data-world='gesto'] .g-a-cpu { grid-area: cpu; }
 [data-world='gesto'] .g-a-mem { grid-area: mem; }
 [data-world='gesto'] .g-a-tmp { grid-area: tmp; }
+/* No sensor: memory spans its own area and the temperature's, which sits right of or below it in every layout. */
+[data-world='gesto'] .g-mosaic[data-no-temp] .g-a-mem { grid-area: mem-start / mem-start / tmp-end / tmp-end; }
 [data-world='gesto'] .g-a-mch { grid-area: mch; }
 [data-world='gesto'] .g-a-rec { grid-area: rec; }
 [data-world='gesto'] .g-a-dsk { grid-area: dsk; }

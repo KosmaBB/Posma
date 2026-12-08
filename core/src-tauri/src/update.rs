@@ -132,7 +132,7 @@ pub async fn install_core(app: &AppHandle) -> Result<(), String> {
         Ok(distro::Manager::Dnf | distro::Manager::Zypper) => ".rpm",
         _ => return Err("manual".into()),
     };
-    let index = index::fetch(app).await?;
+    let (index, signed, signature) = index::fetch_signed(app).await?;
     let core = app.package_info().version.to_string();
     let newest = *pending(&index.core, index::TARGET, &core).first().ok_or("Masz już najnowszą wersję POSMA.")?;
     let file = newest.files_for(index::TARGET).iter().find(|f| f.name.ends_with(extension)).ok_or("manual")?.clone();
@@ -146,7 +146,9 @@ pub async fn install_core(app: &AppHandle) -> Result<(), String> {
     crate::install::write_module(&dir, &file.name, &bytes)?;
     let path = dir.join(&file.name);
 
-    let request = serde_json::json!({ "op": "install_posma_package", "path": path, "sha256": file.sha256 });
+    // The broker trusts no hash from here: it checks the signed index itself.
+    let index_text = String::from_utf8(signed).map_err(|e| e.to_string())?;
+    let request = serde_json::json!({ "op": "install_posma_package", "path": path, "index": index_text, "signature": signature });
     let answer = crate::broker::call_broker(request).await;
     let _ = std::fs::remove_dir_all(&dir);
     let answer = answer?;

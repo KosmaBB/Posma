@@ -61,11 +61,19 @@ fn powershell(script: String) -> ExecResult {
     run_capture_as("powershell.exe", &["-NoProfile".into(), "-NonInteractive".into(), "-Command".into(), script], utf8)
 }
 
+/// Printed when Windows made no point because one is under 24 hours old. It
+/// only warns then, so without this the call reads as a new point. The core
+/// matches the same text.
+const RECENT_POINT: &str = "POSMA-RECENT-RESTORE-POINT";
+
 /// Letters, digits, spaces and dashes only, so it can sit in quotes as is.
 fn restore_point_script(description: &str) -> String {
     let clean: String = description.chars().filter(|c| c.is_alphanumeric() || *c == ' ' || *c == '-').take(60).collect();
     let label = if clean.trim().is_empty() { "POSMA" } else { clean.trim() };
-    format!("Checkpoint-Computer -Description '{label}' -RestorePointType MODIFY_SETTINGS")
+    format!(
+        "$w = $null; Checkpoint-Computer -Description '{label}' -RestorePointType MODIFY_SETTINGS \
+         -WarningVariable w -WarningAction SilentlyContinue; if ($w) {{ '{RECENT_POINT}' }}"
+    )
 }
 
 /// smartctl's name for \\.\PhysicalDrive0–25, the drives the health
@@ -229,11 +237,10 @@ mod tests {
     /// the quotes — the separators a script needs are filtered out first.
     #[test]
     fn values_stay_inside_their_quotes() {
-        assert_eq!(
-            restore_point_script("Przed usunięciem; Remove-Item 'C:\\'"),
-            "Checkpoint-Computer -Description 'Przed usunięciem Remove-Item C' -RestorePointType MODIFY_SETTINGS"
-        );
-        assert_eq!(restore_point_script("';"), "Checkpoint-Computer -Description 'POSMA' -RestorePointType MODIFY_SETTINGS");
+        assert!(restore_point_script("Przed usunięciem; Remove-Item 'C:\\'")
+            .contains("Checkpoint-Computer -Description 'Przed usunięciem Remove-Item C' -RestorePointType MODIFY_SETTINGS"));
+        assert!(restore_point_script("';").contains("-Description 'POSMA' "));
+        assert!(restore_point_script("x").ends_with(&format!("if ($w) {{ '{RECENT_POINT}' }}")));
     }
 
     /// Only the names the health module lists reach smartctl: never a flag,

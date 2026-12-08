@@ -44,9 +44,14 @@ enum Response<T: Serialize> {
     Err { ok: bool, error: String },
 }
 
-/// Where each column begins: every word of the header that follows a space.
-fn column_starts(header: &[char]) -> Vec<usize> {
-    (0..header.len()).filter(|&i| header[i] != ' ' && (i == 0 || header[i - 1] == ' ')).collect()
+/// Where each column begins: every word of the header that follows a space
+/// and under which some row starts a value too. A translated header can take
+/// two words ("Versión disponible"); no value starts under the second one.
+fn column_starts(header: &[char], rows: &[Vec<char>]) -> Vec<usize> {
+    let word_at = |line: &[char], i: usize| line.get(i).is_some_and(|c| *c != ' ') && (i == 0 || line.get(i - 1) == Some(&' '));
+    let words: Vec<usize> = (0..header.len()).filter(|&i| word_at(header, i)).collect();
+    let used: Vec<usize> = words.iter().copied().filter(|&i| rows.iter().any(|r| word_at(r, i))).collect();
+    if used.len() >= 4 { used } else { words }
 }
 
 /// The first table winget prints — the one below its header and rule.
@@ -62,7 +67,8 @@ fn parse_upgrades(output: &str) -> Vec<Upgrade> {
         return Vec::new();
     };
     let Some(header) = rule.checked_sub(1).map(|i| lines[i].chars().collect::<Vec<_>>()) else { return Vec::new() };
-    let starts = column_starts(&header);
+    let rows: Vec<Vec<char>> = lines[rule + 1..].iter().take_while(|l| !l.trim().is_empty()).map(|l| l.chars().collect()).collect();
+    let starts = column_starts(&header, &rows);
     if starts.len() < 4 {
         return Vec::new();
     }
@@ -163,5 +169,18 @@ Pinned Pin.Me   1.0     2.0       winget\r\n";
 7-Zip          7zip.7zip       23.01  24.08    winget\n";
         let read = parse_upgrades(output);
         assert_eq!((read[0].id.as_str(), read[0].available.as_str(), read[0].source.as_str()), ("7zip.7zip", "24.08", "winget"));
+    }
+
+    /// A header word of two ("Versión disponible") is still one column.
+    #[test]
+    fn a_two_word_header_stays_one_column() {
+        let output = "Nombre         Id              Versión Versión disponible Origen\n\
+----------------------------------------------------------------\n\
+7-Zip          7zip.7zip       23.01   24.08              winget\n\
+Visual Studio  Microsoft.VS    17.1    17.12.3            winget\n";
+        let read = parse_upgrades(output);
+        assert_eq!(read.len(), 2);
+        assert_eq!((read[1].name.as_str(), read[1].id.as_str(), read[1].version.as_str()), ("Visual Studio", "Microsoft.VS", "17.1"));
+        assert_eq!((read[1].available.as_str(), read[1].source.as_str()), ("17.12.3", "winget"));
     }
 }

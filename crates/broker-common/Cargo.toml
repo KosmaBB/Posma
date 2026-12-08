@@ -9,6 +9,9 @@ serde_json = "1"
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
+# openat/O_NOFOLLOW for copy_dir_recursive: a copy made as root walks
+# directory handles, so a path swapped for a symlink mid-copy is never followed.
+rustix = { version = "1", features = ["fs"] }
 
 [target.'cfg(windows)'.dependencies]
 # GetSystemWindowsDirectoryW — see guards::windows_dir.

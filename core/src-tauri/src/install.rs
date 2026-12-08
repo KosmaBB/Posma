@@ -108,6 +108,10 @@ pub async fn install(app: &AppHandle, index: &Index, id: &str) -> Result<String,
 }
 
 pub fn remove(app: &AppHandle, id: &str) -> Result<(), String> {
+    // The id comes from the webview and becomes a path: "../.." would take the data folder or $HOME.
+    if !MODULES.contains(&id) {
+        return Err(NoVersion::Unavailable.code());
+    }
     match std::fs::remove_dir_all(modules_dir(app)?.join(id)) {
         Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.to_string()),
         _ => Ok(()),

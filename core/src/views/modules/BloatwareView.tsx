@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { Preparing } from '../../components/Preparing'
-import { confirmAction } from '../../components/confirm'
+import { confirmAction, withRestorePoint } from '../../components/confirm'
 import { callModule } from '../../data/callModule'
 import { t } from '../../i18n'
 
@@ -67,7 +67,8 @@ export function BloatwareView() {
     setResult(null)
     try {
       await invoke('request_permission', { capability: 'restore-point' })
-      const res = await invoke<ApiResponse<RemoveData>>('remove_bloatware', { packages })
+      const res = await withRestorePoint((allowRecent) => invoke<ApiResponse<RemoveData>>('remove_bloatware', { packages, allowRecent }))
+      if (!res) return
       setResult(res.ok ? res.data : { removed: [], errors: [res.error] })
       setPicked(new Set())
       await load()

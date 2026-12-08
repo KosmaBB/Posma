@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { Preparing } from '../../components/Preparing'
-import { confirmAction } from '../../components/confirm'
+import { confirmAction, withRestorePoint } from '../../components/confirm'
 import { callModule, type ApiResponse } from '../../data/callModule'
 import { t } from '../../i18n'
 
@@ -68,7 +68,9 @@ export function ServicesView() {
     try {
       await invoke('request_permission', { capability: 'restore-point' })
       await invoke('request_permission', { capability: 'svc' })
-      const res = await invoke<ApiResponse<SetData>>('set_services', { names: profile.services.map((s) => s.name), enabled: enable })
+      const names = profile.services.map((s) => s.name)
+      const res = await withRestorePoint((allowRecent) => invoke<ApiResponse<SetData>>('set_services', { names, enabled: enable, allowRecent }))
+      if (!res) return
       setResult(res.ok ? res.data : { changed: [], errors: [res.error] })
       await load()
     } catch (e) {

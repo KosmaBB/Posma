@@ -70,6 +70,7 @@ pub fn is_safe_name(name: &str) -> bool {
     !name.is_empty()
         && name.len() <= 120
         && !name.starts_with('-')
+        && name != "."
         && !name.contains("..")
         && !name.contains('/')
         && !name.contains('\\')
@@ -81,14 +82,25 @@ pub fn is_safe_name(name: &str) -> bool {
 /// equal path, so without it a request naming the root itself passes a
 /// "must be inside the whitelist" check and takes the entire tree.
 pub fn contained_in(candidate: &Path, root: &Path) -> bool {
-    let Ok(root_canon) = root.canonicalize() else { return false };
+    contained_path(candidate, root).is_some()
+}
+
+/// `contained_in`, answering with the path as resolved: the one to act on,
+/// so what is removed is what was checked. `None` when it is not inside.
+pub fn contained_path(candidate: &Path, root: &Path) -> Option<PathBuf> {
+    use std::path::Component;
+    // "<root>/x/.." has no file name: it would resolve to x and pass, and
+    // removing it would take the whole root. Only a plain last name counts.
+    if !matches!(candidate.components().next_back(), Some(Component::Normal(_))) {
+        return None;
+    }
+    let root_canon = root.canonicalize().ok()?;
     // Resolve the PARENT, not the path itself: the target may be a symlink
     // to be unlinked (resolving it would escape to its destination) or may
     // not exist yet.
-    let Some(parent) = candidate.parent() else { return false };
-    let Ok(parent_canon) = parent.canonicalize() else { return false };
-    let full = parent_canon.join(candidate.file_name().unwrap_or_default());
-    full.starts_with(&root_canon) && full != root_canon
+    let parent_canon = candidate.parent()?.canonicalize().ok()?;
+    let full = parent_canon.join(candidate.file_name()?);
+    (full.starts_with(&root_canon) && full != root_canon).then_some(full)
 }
 
 /// True when both paths resolve to the same file on disk. See the module
@@ -102,11 +114,88 @@ pub fn is_same_file(a: &Path, b: &Path) -> bool {
 
 /// Recursive copy that never follows symlinks and never self-copies.
 pub fn copy_dir_recursive(src: &Path, dst: &Path) -> io::Result<()> {
+    copy_dir_containing(src, dst, None)
+}
+
+/// `copy_dir_recursive`, refusing unless `marker` (e.g. `theme.txt`) is a
+/// plain file directly inside `src` — checked on the directory actually
+/// opened, not on a path that could be swapped between check and copy.
+pub fn copy_dir_containing(src: &Path, dst: &Path, marker: Option<&str>) -> io::Result<()> {
     if is_same_file(src, dst) {
         return Err(io::Error::new(
             io::ErrorKind::InvalidInput,
             "źródło i cel to ten sam folder",
         ));
+    }
+    copy_tree(src, dst, marker)
+}
+
+/// Unix: the walk goes by directory handles (openat + O_NOFOLLOW), so a
+/// directory swapped for a symlink while root copies it — into /root, say —
+/// is refused rather than followed. Links are skipped, never recreated.
+#[cfg(unix)]
+fn copy_tree(src: &Path, dst: &Path, marker: Option<&str>) -> io::Result<()> {
+    use rustix::fs::{open, Mode, OFlags};
+    let dir = open(src, OFlags::RDONLY | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC, Mode::empty())?;
+    if let Some(marker) = marker {
+        let st = rustix::fs::statat(&dir, marker, rustix::fs::AtFlags::SYMLINK_NOFOLLOW)?;
+        if rustix::fs::FileType::from_raw_mode(st.st_mode) != rustix::fs::FileType::RegularFile {
+            return Err(io::Error::new(io::ErrorKind::InvalidInput, format!("brak {marker} w podanym folderze")));
+        }
+    }
+    copy_dir_fd(&dir, dst)
+}
+
+#[cfg(unix)]
+fn copy_dir_fd(dir: &rustix::fd::OwnedFd, dst: &Path) -> io::Result<()> {
+    use rustix::fs::{fstat, openat, statat, AtFlags, Dir, FileType, Mode, OFlags};
+    use std::os::unix::ffi::OsStrExt;
+    use std::os::unix::fs::PermissionsExt;
+
+    fs::create_dir_all(dst)?;
+    for entry in Dir::read_from(dir)? {
+        let entry = entry?;
+        let name = entry.file_name();
+        if matches!(name.to_bytes(), b"." | b"..") {
+            continue;
+        }
+        let dest_path = dst.join(std::ffi::OsStr::from_bytes(name.to_bytes()));
+        let kind = FileType::from_raw_mode(statat(dir, name, AtFlags::SYMLINK_NOFOLLOW)?.st_mode);
+        // NOFOLLOW on every open: what was a directory or a file a moment
+        // ago and is a link now fails here instead of being read through.
+        let flags = OFlags::RDONLY | OFlags::NOFOLLOW | OFlags::CLOEXEC;
+        match kind {
+            FileType::Directory => {
+                let child = openat(dir, name, flags | OFlags::DIRECTORY, Mode::empty())?;
+                copy_dir_fd(&child, &dest_path)?;
+            }
+            FileType::RegularFile => {
+                // NONBLOCK: a file swapped for a FIFO must not hang the broker.
+                let fd = openat(dir, name, flags | OFlags::NONBLOCK, Mode::empty())?;
+                let st = fstat(&fd)?;
+                if FileType::from_raw_mode(st.st_mode) != FileType::RegularFile {
+                    continue;
+                }
+                let mut from = fs::File::from(fd);
+                let mut to = fs::File::create(&dest_path)?;
+                io::copy(&mut from, &mut to)?;
+                // Permission bits only: no setuid/setgid from a user's file onto root's.
+                to.set_permissions(fs::Permissions::from_mode(st.st_mode & 0o777))?;
+            }
+            _ => {}
+        }
+    }
+    Ok(())
+}
+
+// shortcut: path-based walk off Unix (no broker uses it there yet); move to
+// handle-based copying when a Windows/macOS broker installs directories.
+#[cfg(not(unix))]
+fn copy_tree(src: &Path, dst: &Path, marker: Option<&str>) -> io::Result<()> {
+    if let Some(marker) = marker {
+        if !fs::symlink_metadata(src.join(marker)).is_ok_and(|m| m.is_file()) {
+            return Err(io::Error::new(io::ErrorKind::InvalidInput, format!("brak {marker} w podanym folderze")));
+        }
     }
     fs::create_dir_all(dst)?;
     for entry in fs::read_dir(src)?.flatten() {
@@ -115,7 +204,7 @@ pub fn copy_dir_recursive(src: &Path, dst: &Path) -> io::Result<()> {
         if file_type.is_symlink() {
             continue;
         } else if file_type.is_dir() {
-            copy_dir_recursive(&entry.path(), &dest_path)?;
+            copy_tree(&entry.path(), &dest_path, None)?;
         } else if file_type.is_file() && !is_same_file(&entry.path(), &dest_path) {
             fs::copy(entry.path(), &dest_path)?;
         }
@@ -445,6 +534,32 @@ mod tests {
 
         assert!(target.join("theme.txt").exists());
         assert!(!target.join("link.txt").exists(), "symlink must not be followed or recreated");
+    }
+
+    /// A subdirectory that is a link — into /root, as a swap mid-copy
+    /// would make it — is neither entered nor recreated; a source that is
+    /// itself a link, or lacks the marker, is refused outright.
+    #[cfg(unix)]
+    #[test]
+    fn copy_never_enters_a_symlinked_directory() {
+        let outside = Scratch::new("copy-dirlink-outside");
+        outside.file("private/key", "secret");
+
+        let src = Scratch::new("copy-dirlink-src");
+        src.file("theme.txt", "top");
+        src.file("icons/a.png", "icon");
+        std::os::unix::fs::symlink(outside.path().join("private"), src.path().join("fonts")).expect("symlink");
+
+        let dst = Scratch::new("copy-dirlink-dst");
+        let target = dst.path().join("installed");
+        copy_dir_containing(src.path(), &target, Some("theme.txt")).expect("copy");
+        assert_eq!(fs::read_to_string(target.join("icons/a.png")).unwrap(), "icon");
+        assert!(!target.join("fonts").exists(), "a linked directory must not be followed");
+
+        let linked_src = dst.path().join("linked-src");
+        std::os::unix::fs::symlink(src.path(), &linked_src).expect("symlink");
+        assert!(copy_dir_containing(&linked_src, &dst.path().join("x"), Some("theme.txt")).is_err());
+        assert!(copy_dir_containing(outside.path(), &dst.path().join("y"), Some("theme.txt")).is_err());
     }
 
     // ---------------------------------------------------------- atomic write

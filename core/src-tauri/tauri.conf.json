@@ -14,14 +14,16 @@
     "windows": [
       {
         "title": "POSMA",
-        "minWidth": 1600,
-        "minHeight": 900,
+        "minWidth": 1280,
+        "minHeight": 720,
         "width": 1600,
         "height": 900
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'",
+      "devCsp": "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: ipc: http://ipc.localhost http://localhost:1420 ws://localhost:1420",
+      "dangerousDisableAssetCspModification": ["style-src"]
     }
   },
   "bundle": {

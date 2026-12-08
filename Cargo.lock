@@ -465,6 +465,7 @@ name = "broker-common"
 version = "0.1.0"
 dependencies = [
  "libc",
+ "rustix 1.1.4",
  "serde",
  "serde_json",
  "windows-sys 0.61.2",
@@ -2513,8 +2514,10 @@ dependencies = [
 name = "linux-broker"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "broker-common",
  "distro",
+ "minisign-verify",
  "serde",
  "serde_json",
  "sha2 0.10.9",

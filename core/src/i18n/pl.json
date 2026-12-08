@@ -1388,7 +1388,6 @@
   "world.gesto.home.memory.used": "zajęte",
   "world.gesto.home.memory.history": "zajęta pamięć w %",
   "world.gesto.home.temp": "Temperatury",
-  "world.gesto.home.temp.none": "Czujniki nie podają temperatury.",
   "world.gesto.home.temp.history": "{label} w °C, skala 0–100",
   "world.gesto.home.volumes": {
     "one": "{n} wolumin",
@@ -1848,7 +1847,6 @@
   "world.ksiazeczka.statement.no-reading": "brak odczytu",
   "world.ksiazeczka.statement.temperature": "Temperatura",
   "world.ksiazeczka.statement.cpu-fallback": "procesor",
-  "world.ksiazeczka.statement.no-sensor": "czujnik niedostępny",
   "world.ksiazeczka.statement.cpu": "Procesor",
   "world.ksiazeczka.statement.cores": {
     "one": "{n} rdzeń",
@@ -1949,5 +1947,16 @@
   "world.ksiazeczka.register.folder-fallback": "folder",
   "world.ksiazeczka.register.page": "rejestr {no}",
   "world.ksiazeczka.page.app": "s. {no}",
-  "dashboard.disk.fill": "{used} z {total} · {pct}%"
+  "dashboard.disk.fill": "{used} z {total} · {pct}%",
+  "restore-point.recent": "Windows tworzy najwyżej jeden punkt przywracania na dobę, a dziś już jeden powstał. Ta zmiana nie dostanie nowego punktu: cofnąć da się ją tylko razem ze wszystkim, co zmieniło się od tamtego. Kontynuować?",
+  "view.shredder.onedrive": "Część wybranych plików leży w OneDrive. Niszczarka nadpisze kopię na tym komputerze, ale nie kopię w chmurze ani jej poprzednich wersji: usuń je na onedrive.live.com (Kosz i historia wersji).",
+  "view.temp-clean.category.tmp": "Pliki tymczasowe (starsze niż 48h)",
+  "view.temp-clean.category.syslog": "Logi systemowe (wymaga uprawnień administratora)",
+  "view.temp-clean.category.wintemp": "Systemowe pliki tymczasowe (starsze niż 48h, wymaga uprawnień administratora)",
+  "view.temp-clean.category.winupdate": "Pobrane aktualizacje Windows Update (wymaga uprawnień administratora)",
+  "view.temp-clean.category.wincache": "Zrzuty awarii, raporty błędów i cache shaderów",
+  "view.temp-clean.category.recycle": "Kosz",
+  "view.temp-clean.category.thumbnails": "Miniatury",
+  "view.temp-clean.category.trash": "Kosz",
+  "view.temp-clean.category.appcache": "Cache aplikacji (wybierz świadomie)"
 }

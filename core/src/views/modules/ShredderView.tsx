@@ -19,6 +19,9 @@ type Phase =
 
 const PASSES = 3
 
+/** OneDrive's folder, "OneDrive" or "OneDrive - Company": a copy and its versions also live in the cloud. */
+const ONEDRIVE = /[\\/]OneDrive( - [^\\/]+)?([\\/]|$)/i
+
 export function ShredderView() {
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' })
   const [selected, setSelected] = useState<string[]>([])
@@ -92,6 +95,10 @@ export function ShredderView() {
             </div>
           ))}
         </div>
+      )}
+
+      {selected.some((path) => ONEDRIVE.test(path)) && (
+        <div className="glass empty-state" style={{ color: 'var(--critical)', marginTop: 12 }}>{t('view.shredder.onedrive')}</div>
       )}
 
       {selected.length > 0 && phase.kind !== 'done' && (

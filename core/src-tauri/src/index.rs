@@ -207,22 +207,25 @@ fn check(data: &[u8], last: Option<&str>) -> Result<Index, String> {
 
 /// The first source whose index is signed and current. The accepted one is
 /// kept in `cache`, which is what the next run compares `generated` against.
-fn fetch_from(sources: &[&str], pubkey: &str, cache: &Path) -> Result<Index, String> {
+/// Also hands back the index and its signature as fetched, for the broker,
+/// which checks the signature again itself.
+fn fetch_from(sources: &[&str], pubkey: &str, cache: &Path) -> Result<(Index, Vec<u8>, String), String> {
     let last = std::fs::read(cache).ok().and_then(|bytes| serde_json::from_slice::<Head>(&bytes).ok()).map(|h| h.generated);
     let agent = agent();
     let mut errors = Vec::new();
     for base in sources {
         let fetched = get(&agent, &format!("{base}index.json"), MAX_INDEX_BYTES).and_then(|data| {
             let signature = get(&agent, &format!("{base}index.json.sig"), 4096)?;
-            verify(&data, &String::from_utf8_lossy(&signature), pubkey)?;
-            Ok((check(&data, last.as_deref())?, data))
+            let signature = String::from_utf8_lossy(&signature).into_owned();
+            verify(&data, &signature, pubkey)?;
+            Ok((check(&data, last.as_deref())?, data, signature))
         });
         match fetched {
-            Ok((index, data)) => {
+            Ok((index, data, signature)) => {
                 // Best effort: without the copy the next run merely compares against an older one.
                 let _ = cache.parent().map(std::fs::create_dir_all);
-                let _ = std::fs::write(cache, data);
-                return Ok(index);
+                let _ = std::fs::write(cache, &data);
+                return Ok((index, data, signature));
             }
             Err(e) => errors.push(format!("{base}: {e}")),
         }
@@ -231,6 +234,11 @@ fn fetch_from(sources: &[&str], pubkey: &str, cache: &Path) -> Result<Index, Str
 }
 
 pub async fn fetch(app: &AppHandle) -> Result<Index, String> {
+    fetch_signed(app).await.map(|(index, _, _)| index)
+}
+
+/// `fetch`, plus the index text and signature exactly as they were verified.
+pub async fn fetch_signed(app: &AppHandle) -> Result<(Index, Vec<u8>, String), String> {
     let cache = app.path().app_local_data_dir().map_err(|e| e.to_string())?.join("index.json");
     let pubkey = pubkey()?;
     tauri::async_runtime::spawn_blocking(move || fetch_from(&SOURCES, &pubkey, &cache)).await.map_err(|e| e.to_string())?
@@ -306,7 +314,7 @@ pub mod tests {
     fn the_published_index_verifies_from_both_sources() {
         for source in SOURCES {
             let cache = std::env::temp_dir().join(format!("posma-live-index-{}", std::process::id()));
-            let index = fetch_from(&[source], &pubkey().unwrap(), &cache).unwrap_or_else(|e| panic!("{source}: {e}"));
+            let (index, _, _) = fetch_from(&[source], &pubkey().unwrap(), &cache).unwrap_or_else(|e| panic!("{source}: {e}"));
             let _ = std::fs::remove_file(&cache);
             println!("{source}: core {} versions, {} modules", index.core.versions.len(), index.modules.len());
         }

@@ -295,14 +295,22 @@ fn broker_failure(answer: &serde_json::Value) -> String {
     answer["data"]["error"].as_str().or(answer["error"].as_str()).unwrap_or("nieznany błąd").to_string()
 }
 
+/// Sent when Windows refused a new point because one is under 24 hours old;
+/// the interface asks the person and calls again with `allow_recent`. The
+/// Windows broker prints the same marker.
+const RECENT_POINT: &str = "POSMA-RECENT-RESTORE-POINT";
+
 /// A System Restore point before a critical Windows change, and without one
 /// no change: Access_plan.md makes it a condition, not an option. `operation`
 /// names the catalog entry of the module asking, so its grant is checked.
-async fn restore_point(state: &PermissionRegistry, operation: &str, description: &str) -> Result<(), String> {
+/// Windows makes at most one point a day, so a second change that day goes
+/// ahead on the earlier point only once the person said so (`allow_recent`).
+async fn restore_point(state: &PermissionRegistry, operation: &str, description: &str, allow_recent: bool) -> Result<(), String> {
     state.require_operation(operation).await?;
     let point = broker::call_broker(serde_json::json!({ "op": "create_restore_point", "description": description })).await?;
     if point["data"]["success"] == true {
-        return Ok(());
+        let recent = point["data"]["output"].as_str().is_some_and(|o| o.contains(RECENT_POINT));
+        return if recent && !allow_recent { Err(RECENT_POINT.into()) } else { Ok(()) };
     }
     Err(format!(
         "Nie udało się utworzyć punktu przywracania, więc nic nie zostało zmienione. Potrzebna jest włączona \
@@ -318,8 +326,9 @@ async fn remove_bloatware(
     app: tauri::AppHandle,
     state: tauri::State<'_, PermissionRegistry>,
     packages: Vec<String>,
+    allow_recent: Option<bool>,
 ) -> Result<serde_json::Value, String> {
-    restore_point(&state, "bloatware_restore_point", "POSMA przed usunieciem aplikacji").await?;
+    restore_point(&state, "bloatware_restore_point", "POSMA przed usunieciem aplikacji", allow_recent == Some(true)).await?;
     call_sidecar(&app, "bloatware", serde_json::json!({ "cmd": "remove", "packages": packages })).await
 }
 
@@ -331,9 +340,10 @@ async fn set_services(
     state: tauri::State<'_, PermissionRegistry>,
     names: Vec<String>,
     enabled: bool,
+    allow_recent: Option<bool>,
 ) -> Result<serde_json::Value, String> {
     state.require_operation("set_services").await?;
-    restore_point(&state, "services_restore_point", "POSMA przed zmiana uslug").await?;
+    restore_point(&state, "services_restore_point", "POSMA przed zmiana uslug", allow_recent == Some(true)).await?;
     let mut changed = Vec::new();
     let mut errors = Vec::new();
     for name in names {
@@ -360,9 +370,12 @@ async fn analyze_component_store(state: tauri::State<'_, PermissionRegistry>) ->
 }
 
 #[tauri::command]
-async fn clean_component_store(state: tauri::State<'_, PermissionRegistry>) -> Result<serde_json::Value, String> {
+async fn clean_component_store(
+    state: tauri::State<'_, PermissionRegistry>,
+    allow_recent: Option<bool>,
+) -> Result<serde_json::Value, String> {
     state.require_operation("clean_component_store").await?;
-    restore_point(&state, "winsxs_restore_point", "POSMA przed czyszczeniem WinSxS").await?;
+    restore_point(&state, "winsxs_restore_point", "POSMA przed czyszczeniem WinSxS", allow_recent == Some(true)).await?;
     broker::call_broker(serde_json::json!({ "op": "component_store_cleanup" })).await
 }
 

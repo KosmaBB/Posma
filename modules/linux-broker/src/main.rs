@@ -279,10 +279,22 @@ fn verify_loader(loader: &str) -> Result<String, String> {
 /// this process runs as root. Directories (journal/, apt/, ...) are never
 /// eligible: the journal has its own dedicated trim operation.
 fn is_allowed_var_log_file(path: &Path) -> bool {
+    if path.file_name().and_then(|n| n.to_str()).is_some_and(is_login_record) {
+        return false;
+    }
     let Some(parent) = path.parent().and_then(|p| p.canonicalize().ok()) else {
         return false;
     };
     parent == Path::new("/var/log") && path.is_file() && !path.is_symlink()
+}
+
+/// Who logged in, and who failed to: `last`, `lastb`, `lastlog` and
+/// `faillog` read these. With the daemon installed a cleanup needs no
+/// password, so without this it would wipe the trail of a break-in.
+/// Rotated copies (`wtmp.1`, `btmp-20261201`, `.gz`) count as well.
+fn is_login_record(name: &str) -> bool {
+    const RECORDS: [&str; 6] = ["wtmp", "btmp", "utmp", "lastlog", "faillog", "tallylog"];
+    RECORDS.iter().any(|r| name.strip_prefix(r).is_some_and(|rest| rest.is_empty() || rest.starts_with(['.', '-'])))
 }
 
 /// Rebuilds the boot menu with whichever tool this distribution ships —
@@ -358,7 +370,53 @@ fn posma_package_commands(manager: Manager, extension: &str, file: &str) -> Resu
     }
 }
 
-fn install_posma_package(path: &Path, sha256: &str) -> Result<ExecResult, String> {
+/// The app's config, which carries the public key the index is signed
+/// with and the version this broker shipped with. The broker is built in
+/// the same release as the core, so the two cannot disagree.
+const APP_CONFIG: &str = include_str!("../../../core/src-tauri/tauri.conf.json");
+
+fn base64_text(value: &str) -> Result<String, String> {
+    use base64::Engine;
+    let bytes = base64::engine::general_purpose::STANDARD.decode(value.trim()).map_err(|e| e.to_string())?;
+    String::from_utf8(bytes).map_err(|e| e.to_string())
+}
+
+/// "X.Y.Z" as numbers; anything else is not a release.
+fn release(version: &str) -> Option<(u64, u64, u64)> {
+    let mut parts = version.split('.').map(|n| n.parse::<u64>().ok());
+    let parsed = (parts.next()??, parts.next()??, parts.next()??);
+    parts.next().is_none().then_some(parsed)
+}
+
+/// Whether `index`, signed with `pubkey`, lists a core file of `sha256`
+/// ending in `.{extension}` in a release not older than `own`. The caller
+/// only carries the index: what counts is the signature, checked here.
+fn listed_in_signed_index(index: &str, signature: &str, pubkey: &str, own: &str, sha256: &str, extension: &str) -> Result<(), String> {
+    let key = minisign_verify::PublicKey::decode(&base64_text(pubkey)?).map_err(|e| format!("klucz publiczny: {e}"))?;
+    let sig = minisign_verify::Signature::decode(&base64_text(signature)?).map_err(|e| format!("podpis: {e}"))?;
+    key.verify(index.as_bytes(), &sig, true).map_err(|_| "odmowa: podpis spisu wersji się nie zgadza".to_string())?;
+    let own = release(own).ok_or("nieznana wersja brokera")?;
+    let index: serde_json::Value = serde_json::from_str(index).map_err(|e| format!("spis nieczytelny: {e}"))?;
+    let suffix = format!(".{extension}");
+    let listed = index["core"]["versions"].as_array().into_iter().flatten().any(|v| {
+        let current = v["version"].as_str().and_then(release).is_some_and(|r| r >= own);
+        let files = v["files"].as_object().into_iter().flat_map(|targets| targets.values());
+        current
+            && files.filter_map(|f| f.as_array()).flatten().any(|f| {
+                f["sha256"].as_str() == Some(sha256) && f["name"].as_str().is_some_and(|n| n.ends_with(&suffix))
+            })
+    });
+    if listed {
+        Ok(())
+    } else {
+        Err("odmowa: paczki nie ma w podpisanym spisie wersji POSMA (albo jest starsza od zainstalowanej)".into())
+    }
+}
+
+fn install_posma_package(path: &Path, index: &str, signature: &str) -> Result<ExecResult, String> {
+    let config: serde_json::Value = serde_json::from_str(APP_CONFIG).map_err(|e| e.to_string())?;
+    let pubkey = config["plugins"]["updater"]["pubkey"].as_str().ok_or("brak klucza do sprawdzania spisu wersji")?;
+    let own = config["version"].as_str().ok_or("brak wersji w konfiguracji")?;
     let extension = path.extension().and_then(|e| e.to_str()).unwrap_or_default();
     let dir = Path::new(POSMA_UPDATE_DIR);
     let copy = dir.join(format!("posma.{extension}"));
@@ -375,9 +433,7 @@ fn install_posma_package(path: &Path, sha256: &str) -> Result<ExecResult, String
     let result = (|| {
         let bytes = fs::read(&copy).map_err(|e| e.to_string())?;
         let actual: String = sha2::Sha256::digest(&bytes).iter().map(|b| format!("{b:02x}")).collect();
-        if actual != sha256 {
-            return Err("odmowa: paczka różni się od tej w podpisanym spisie wersji".to_string());
-        }
+        listed_in_signed_index(index, signature, pubkey, own, &actual, extension)?;
         let name = run_capture(&name_query[0], &name_query[1..]);
         if !name.success || name.output.trim() != "posma" {
             return Err("odmowa: to nie jest paczka POSMA".to_string());
@@ -501,7 +557,9 @@ impl Broker for LinuxBroker {
         if guards::is_same_file(&source, &dest) {
             return ExecResult::failed("źródło i cel to ten sam folder — pominięto, nic nie zostało zmienione");
         }
-        if let Err(e) = guards::copy_dir_recursive(&source, &dest) {
+        // theme.txt again, on the directory actually opened: the check above
+        // reads a path the caller could swap before the copy starts.
+        if let Err(e) = guards::copy_dir_containing(&source, &dest, Some("theme.txt")) {
             return ExecResult::failed(format!("nie udało się skopiować: {e}"));
         }
 
@@ -546,8 +604,8 @@ impl Broker for LinuxBroker {
         }
     }
 
-    fn install_posma_package(&self, path: String, sha256: String) -> ExecResult {
-        install_posma_package(Path::new(&path), &sha256).unwrap_or_else(ExecResult::failed)
+    fn install_posma_package(&self, path: String, index: String, signature: String) -> ExecResult {
+        install_posma_package(Path::new(&path), &index, &signature).unwrap_or_else(ExecResult::failed)
     }
 
     fn pkg_cache_clean(&self, source: PkgSource) -> ExecResult {
@@ -711,6 +769,43 @@ mod tests {
     }
 
     use super::*;
+
+    // The throwaway test key and signed index from core's index.rs tests.
+    const TEST_KEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDI3N0I2ODczOTY3Q0QzRUQKUldUdDAzeVdjMmg3Sis0WHk1OWNzUVNWbTkrQlBtaGdjSm9sZTByVnAyYitLMm1EdEc1ZnAveUcK";
+    const INDEX: &str = r#"{"schema":1,"generated":"2026-12-20T12:00:00.000Z","core":{"versions":[]},"modules":{}}"#;
+    const INDEX_SIG: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUdDAzeVdjMmg3SjFsTnBGREhzbFFqQnUvN2M4UU93Yzd1bmVjZ2QvcmVZczg4U2pXL01uMUR2MjBKVEVpTHV5L1kvVUY5MjBvSHJ0T2o1a0hLa1lqQnNQY2xqNlVYTGdRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NTIxNzc1CWZpbGU6aW5kZXguanNvbgpIR0lDZHZZRzRsQmRRcEIrbVM0bDFwYmtYcU5wY0ExTkdNVm5VTlBqWFlRVlpLMjRYa29GTUQzbkJuQU9BVS9JNWtCaEVJUzQyVTlNNUQ3YnB1OHZBdz09Cg==";
+
+    /// A caller once named the hash itself, so any package called "posma"
+    /// — maintainer scripts and all — installed as root. Now only a file a
+    /// genuinely signed index lists gets through.
+    #[test]
+    fn only_a_package_the_signed_index_lists_is_installed() {
+        let sha = "ab".repeat(32);
+        let unsigned = INDEX.replace(r#""versions":[]"#, &format!(r#""versions":[{{"version":"9.9.9","files":{{"t":[{{"name":"posma.deb","sha256":"{sha}"}}]}}}}]"#));
+        let err = listed_in_signed_index(&unsigned, INDEX_SIG, TEST_KEY, "0.4.0", &sha, "deb").unwrap_err();
+        assert!(err.contains("podpis"), "{err}");
+        let err = listed_in_signed_index(INDEX, INDEX_SIG, TEST_KEY, "0.4.0", &sha, "deb").unwrap_err();
+        assert!(err.contains("nie ma"), "{err}");
+        assert!(listed_in_signed_index(INDEX, "", TEST_KEY, "0.4.0", &sha, "deb").is_err());
+    }
+
+    #[test]
+    fn the_shipped_config_carries_a_key_and_a_version() {
+        let config: serde_json::Value = serde_json::from_str(APP_CONFIG).unwrap();
+        assert!(config["plugins"]["updater"]["pubkey"].as_str().is_some_and(|k| base64_text(k).is_ok()));
+        assert!(config["version"].as_str().and_then(release).is_some());
+    }
+
+    #[test]
+    fn login_records_are_never_cleaned() {
+        for name in ["wtmp", "btmp", "utmp", "lastlog", "faillog", "tallylog", "wtmp.1", "btmp-20261201", "btmp.1.gz"] {
+            assert!(is_login_record(name), "{name}");
+            assert!(!is_allowed_var_log_file(&Path::new("/var/log").join(name)), "{name}");
+        }
+        for name in ["Xorg.0.log", "pacman.log", "dpkg.log.1", "wtmpx-notes"] {
+            assert!(!is_login_record(name), "{name}");
+        }
+    }
 
     /// Ubuntu 24.04's stock file, shortened. Its GRUB_DISTRIBUTOR runs a
     /// command — as Debian's and Fedora's do.

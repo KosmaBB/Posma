@@ -98,7 +98,7 @@ pub trait Broker: Sync {
     fn pkg_autoremove(&self, source: PkgSource) -> ExecResult {
         ExecResult::not_supported("pkg_autoremove")
     }
-    fn install_posma_package(&self, path: String, sha256: String) -> ExecResult {
+    fn install_posma_package(&self, path: String, index: String, signature: String) -> ExecResult {
         ExecResult::not_supported("install_posma_package")
     }
     fn pkg_upgrade(&self, source: PkgSource, id: Option<String>) -> ExecResult {
@@ -178,14 +178,17 @@ fn tree_size(path: &Path) -> u64 {
 /// `clean_system_paths` for a broker whose rule is "anything inside one of
 /// these directories": each path is checked against `roots` here, as root,
 /// and a root itself is never accepted. A link is removed, not followed.
+// shortcut: path-based, so in a root anyone can write to (C:\Windows\Temp) a
+// folder swapped for a junction between check and removal is still raced;
+// move to handle-based removal once a Windows machine can test it.
 pub fn clean_within(paths: Vec<String>, roots: &[PathBuf]) -> CleanResult {
     let mut result = CleanResult::default();
     for raw in paths {
-        let path = PathBuf::from(&raw);
-        if !roots.iter().any(|root| guards::contained_in(&path, root)) {
+        // The resolved path, not the raw one: its parent is not looked up again.
+        let Some(path) = roots.iter().find_map(|root| guards::contained_path(Path::new(&raw), root)) else {
             result.errors.push(format!("{raw}: poza dozwolonymi lokalizacjami — pominięto"));
             continue;
-        }
+        };
         let size = tree_size(&path);
         let removed = match fs::symlink_metadata(&path) {
             Ok(meta) if meta.is_dir() => fs::remove_dir_all(&path),
@@ -229,7 +232,9 @@ pub fn handle_line<B: Broker + ?Sized>(broker: &B, input: &str) -> String {
         Request::PkgCacheClean { source } => line(&ok(broker.pkg_cache_clean(source))),
         Request::PkgAutoremove { source } => line(&ok(broker.pkg_autoremove(source))),
         Request::PkgUpgrade { source, id } => line(&ok(broker.pkg_upgrade(source, id))),
-        Request::InstallPosmaPackage { path, sha256 } => line(&ok(broker.install_posma_package(path, sha256))),
+        Request::InstallPosmaPackage { path, index, signature } => {
+            line(&ok(broker.install_posma_package(path, index, signature)))
+        }
 
         Request::ServiceSetEnabled { name, enabled } => line(&ok(broker.service_set_enabled(name, enabled))),
 
@@ -272,10 +277,13 @@ mod tests {
         fs::write(root.join("dir/a"), b"12345").unwrap();
         fs::write(base.join("outside"), b"x").unwrap();
 
-        let paths = [root.join("dir"), base.join("outside"), root.clone()].map(|p| p.to_string_lossy().into_owned());
+        fs::create_dir_all(root.join("keep")).unwrap();
+        // "<root>/keep/.." names the root itself and must not empty it.
+        let paths = [root.join("dir"), base.join("outside"), root.clone(), root.join("keep/..")].map(|p| p.to_string_lossy().into_owned());
         let result = clean_within(paths.to_vec(), std::slice::from_ref(&root));
 
-        assert_eq!((result.removed, result.freed_bytes, result.errors.len()), (1, 5, 2), "{:?}", result.errors);
+        assert_eq!((result.removed, result.freed_bytes, result.errors.len()), (1, 5, 3), "{:?}", result.errors);
+        assert!(root.join("keep").exists());
         assert!(!root.join("dir").exists() && root.exists() && base.join("outside").exists());
         let _ = fs::remove_dir_all(&base);
     }

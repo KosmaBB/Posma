@@ -99,7 +99,7 @@ export function autoScale(width: number, height: number): number {
   return Math.min(AUTO_MAX, Math.max(1, Math.floor(scale * 20) / 20))
 }
 
-/** The least space automatic scaling leaves: a little over the 1600 × 900 minimum window. */
+/** The least space automatic scaling leaves: a little over the 1600 × 900 default window. */
 const AUTO_SPACE_W = 1700
 const AUTO_SPACE_H = 950
 const AUTO_MAX = 3

@@ -321,10 +321,12 @@ export function Home({ app, settings, machine, reclaim }: HomeProps) {
               <dt className="ks-printed">{t('world.kaseta.memory')}</dt>
               <dd>{ram ? (ram.detail ?? `${ram.value.toFixed(0)}${NBSP}%`) : '—'}</dd>
             </div>
-            <div>
-              <dt className="ks-printed">{t('world.kaseta.temperature')}</dt>
-              <dd>{temp ? `${temp.value.toFixed(0)}${NBSP}°C` : '—'}</dd>
-            </div>
+            {(temp || !info) && (
+              <div>
+                <dt className="ks-printed">{t('world.kaseta.temperature')}</dt>
+                <dd>{temp ? `${temp.value.toFixed(0)}${NBSP}°C` : '—'}</dd>
+              </div>
+            )}
           </dl>
           <dl className="ks-fields">
             <div>

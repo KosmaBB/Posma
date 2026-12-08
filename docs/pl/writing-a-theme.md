@@ -221,7 +221,7 @@ klasy prefiksem (szablon używa `st-`), żeby nigdy nie spotkały klas innego
 
 ## Mniej miejsca: `data-fit`, nigdy `@media`
 
-Okno ma co najmniej 1600 × 900, a skalowanie interfejsu (90–300 %) działa
+Okno ma co najmniej 1280 × 720 (domyślnie 1600 × 900), a skalowanie interfejsu (90–300 %) działa
 przez `zoom`, którego zapytania media nie widzą: przy 150 % okno o
 szerokości 1600 px zostawia około 1067 px, a `@media (max-width: …)` wciąż
 mierzy 1600. Dlatego `state/settings.ts` wystawia na korzeniu miejsce

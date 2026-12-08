@@ -144,7 +144,7 @@ function Subaccounts({ disks: all, app }: { disks: DiskInfo[]; app: AppState }) 
 }
 
 function Statement({ machine }: { machine: Machine }) {
-  const { ram, temp, cpu, coreCount } = machine
+  const { ram, temp, cpu, coreCount, info } = machine
   return (
     <div className="kz-statement" aria-label={t('world.ksiazeczka.statement.aria')}>
       <div>
@@ -152,11 +152,14 @@ function Statement({ machine }: { machine: Machine }) {
         <span className="kz-mx kz-mx--l">{ram ? PCT(ram.value) : '—'}</span>
         <span className="kz-proof">{ram?.detail ?? t('world.ksiazeczka.statement.no-reading')}</span>
       </div>
-      <div>
-        <span className="kz-lbl">{t('world.ksiazeczka.statement.temperature')}</span>
-        <span className="kz-mx kz-mx--l">{temp ? `${temp.value.toFixed(0)} °C` : '—'}</span>
-        <span className="kz-proof">{temp ? temp.detail ?? t('world.ksiazeczka.statement.cpu-fallback') : t('world.ksiazeczka.statement.no-sensor')}</span>
-      </div>
+      {/* A reading without a sensor hides the column rather than showing a dash. */}
+      {(temp || !info) && (
+        <div>
+          <span className="kz-lbl">{t('world.ksiazeczka.statement.temperature')}</span>
+          <span className="kz-mx kz-mx--l">{temp ? `${temp.value.toFixed(0)} °C` : '—'}</span>
+          <span className="kz-proof">{temp ? temp.detail ?? t('world.ksiazeczka.statement.cpu-fallback') : t('world.ksiazeczka.statement.no-reading')}</span>
+        </div>
+      )}
       <div>
         <span className="kz-lbl">{t('world.ksiazeczka.statement.cpu')}</span>
         <span className="kz-mx kz-mx--l">{cpu ? PCT(cpu.value) : '—'}</span>

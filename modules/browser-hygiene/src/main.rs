@@ -136,13 +136,15 @@ fn browser_defs() -> Vec<BrowserDef> {
                 h.join(".config/mozilla/firefox"),
                 h.join("snap/firefox/common/.mozilla/firefox"),
                 h.join(".var/app/org.mozilla.firefox/.mozilla/firefox"),
+                // The cache, by the profile's own name.
+                h.join(".cache/mozilla/firefox"),
             ],
             process_names: &["firefox", "firefox-bin"],
         });
         defs.push(BrowserDef {
             name: "Google Chrome",
             kind: Kind::Chromium,
-            bases: vec![h.join(".config/google-chrome"), h.join(".var/app/com.google.Chrome/config/google-chrome")],
+            bases: vec![h.join(".config/google-chrome"), h.join(".var/app/com.google.Chrome/config/google-chrome"), h.join(".cache/google-chrome")],
             process_names: &["chrome", "google-chrome"],
         });
         defs.push(BrowserDef {
@@ -152,6 +154,7 @@ fn browser_defs() -> Vec<BrowserDef> {
                 h.join(".config/chromium"),
                 h.join("snap/chromium/current/.config/chromium"),
                 h.join(".var/app/org.chromium.Chromium/config/chromium"),
+                h.join(".cache/chromium"),
             ],
             process_names: &["chromium", "chromium-browser"],
         });
@@ -162,25 +165,32 @@ fn browser_defs() -> Vec<BrowserDef> {
                 h.join(".config/BraveSoftware/Brave-Browser"),
                 h.join("snap/brave/current/.config/BraveSoftware/Brave-Browser"),
                 h.join(".var/app/com.brave.Browser/config/BraveSoftware/Brave-Browser"),
+                h.join(".cache/BraveSoftware/Brave-Browser"),
             ],
             process_names: &["brave", "brave-browser"],
         });
         defs.push(BrowserDef {
+            name: "Brave Origin",
+            kind: Kind::Chromium,
+            bases: vec![h.join(".config/BraveSoftware/Brave-Origin"), h.join(".cache/BraveSoftware/Brave-Origin")],
+            process_names: &["brave-origin"],
+        });
+        defs.push(BrowserDef {
             name: "Microsoft Edge",
             kind: Kind::Chromium,
-            bases: vec![h.join(".config/microsoft-edge")],
+            bases: vec![h.join(".config/microsoft-edge"), h.join(".cache/microsoft-edge")],
             process_names: &["msedge", "microsoft-edge"],
         });
         defs.push(BrowserDef {
             name: "Opera",
             kind: Kind::Chromium,
-            bases: vec![h.join(".config/opera")],
+            bases: vec![h.join(".config/opera"), h.join(".cache/opera")],
             process_names: &["opera"],
         });
         defs.push(BrowserDef {
             name: "Vivaldi",
             kind: Kind::Chromium,
-            bases: vec![h.join(".config/vivaldi")],
+            bases: vec![h.join(".config/vivaldi"), h.join(".cache/vivaldi")],
             process_names: &["vivaldi", "vivaldi-bin"],
         });
     }
@@ -204,6 +214,12 @@ fn browser_defs() -> Vec<BrowserDef> {
             kind: Kind::Chromium,
             bases: vec![support.join("BraveSoftware/Brave-Browser")],
             process_names: &["Brave Browser"],
+        });
+        defs.push(BrowserDef {
+            name: "Opera",
+            kind: Kind::Chromium,
+            bases: vec![support.join("com.operasoftware.Opera"), h.join("Library/Caches/com.operasoftware.Opera")],
+            process_names: &["Opera"],
         });
     }
     if cfg!(target_os = "windows") {
@@ -250,6 +266,17 @@ fn browser_defs() -> Vec<BrowserDef> {
                 process_names: &["vivaldi.exe"],
             });
         }
+        if let (Ok(appdata), Ok(local)) = (env::var("APPDATA"), env::var("LOCALAPPDATA")) {
+            // Opera keeps the profile in Roaming and its cache in Local, under the same name.
+            for (name, dir) in [("Opera", "Opera Software/Opera Stable"), ("Opera GX", "Opera Software/Opera GX Stable")] {
+                defs.push(BrowserDef {
+                    name,
+                    kind: Kind::Chromium,
+                    bases: vec![PathBuf::from(&appdata).join(dir), PathBuf::from(&local).join(dir)],
+                    process_names: &["opera.exe"],
+                });
+            }
+        }
     }
 
     defs
@@ -271,9 +298,13 @@ fn firefox_profiles(base: &Path) -> Vec<(String, PathBuf)> {
     out
 }
 
-/// Chromium-family profile directories: "Default" or "Profile N".
+/// Chromium-family profile directories: "Default" or "Profile N", or the
+/// base itself when it holds the profile directly, as Opera's does.
 fn chromium_profiles(base: &Path) -> Vec<(String, PathBuf)> {
     let mut out = Vec::new();
+    if base.join("Preferences").is_file() {
+        out.push((base.file_name().unwrap_or_default().to_string_lossy().into_owned(), base.to_path_buf()));
+    }
     let Ok(read) = fs::read_dir(base) else { return out };
     for entry in read.flatten() {
         let path = entry.path();
@@ -367,8 +398,12 @@ fn scan() -> ScanResult {
             Kind::Chromium => {
                 for (profile_label, profile_dir) in chromium_profiles(base) {
                     let tag = format!("{} — {profile_label}", def.name);
-                    for sub in ["Cache", "Code Cache", "GPUCache"] {
-                        add_if_exists(&mut cache_entries, format!("{tag} — {sub}"), profile_dir.join(sub));
+                    // The profile, and the same place in any other base (Opera's cache sits in Local).
+                    let rel = profile_dir.strip_prefix(base).unwrap_or(Path::new(""));
+                    for dir in def.bases.iter().map(|b| b.join(rel)) {
+                        for sub in ["Cache", "Code Cache", "GPUCache"] {
+                            add_if_exists(&mut cache_entries, format!("{tag} — {sub}"), dir.join(sub));
+                        }
                     }
                     let network_cookies = profile_dir.join("Network/Cookies");
                     if network_cookies.exists() {
@@ -465,4 +500,30 @@ fn main() {
     };
     println!("{}", output.expect("response must serialize"));
     io::stdout().flush().ok();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Opera keeps its profile in the base itself; Chrome in Default and Profile N.
+    #[test]
+    fn finds_profiles_in_both_layouts() {
+        let root = env::temp_dir().join(format!("posma-bh-test-{}", std::process::id()));
+        let opera = root.join("opera");
+        let chrome = root.join("chrome");
+        for dir in [opera.clone(), chrome.join("Default"), chrome.join("Profile 2"), chrome.join("Crashpad")] {
+            fs::create_dir_all(&dir).unwrap();
+        }
+        fs::write(opera.join("Preferences"), "{}").unwrap();
+        let names = |base: &Path| {
+            let mut n: Vec<String> = chromium_profiles(base).into_iter().map(|(l, _)| l).collect();
+            n.sort();
+            n
+        };
+        let (o, c) = (names(&opera), names(&chrome));
+        let _ = fs::remove_dir_all(&root);
+        assert_eq!(o, ["opera"]);
+        assert_eq!(c, ["Default", "Profile 2"]);
+    }
 }

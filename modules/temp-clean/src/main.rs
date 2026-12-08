@@ -167,8 +167,31 @@ fn allowed_roots() -> Vec<PathBuf> {
             roots.push(PathBuf::from(tmp));
         }
         roots.extend(windows_caches());
+        roots.extend(windows_app_caches());
+        roots.extend(recycle_bins());
     }
     roots
+}
+
+/// Caches that rebuild themselves but hold something an application may
+/// want back sooner: the old web cache, Explorer's thumbnails, package
+/// managers' downloads. Offered under app caches, picked one by one.
+fn windows_app_caches() -> Vec<PathBuf> {
+    let Ok(local) = env::var("LOCALAPPDATA").map(PathBuf::from) else { return Vec::new() };
+    [r"Microsoft\Windows\INetCache", r"Microsoft\Windows\Explorer", "npm-cache", r"pip\Cache", r"NuGet\v3-cache", r"Yarn\Cache"]
+        .iter()
+        .map(|dir| local.join(dir))
+        .collect()
+}
+
+/// This account's Recycle Bin on every drive. Each drive keeps one folder per
+/// account, and only the account's own can be read, so that is what remains.
+fn recycle_bins() -> Vec<PathBuf> {
+    ('A'..='Z')
+        .filter_map(|drive| fs::read_dir(format!(r"{drive}:\$Recycle.Bin")).ok())
+        .flat_map(|read| read.flatten().map(|e| e.path()))
+        .filter(|dir| fs::read_dir(dir).is_ok())
+        .collect()
 }
 
 /// What Windows and the graphics drivers rebuild by themselves, from the
@@ -341,6 +364,15 @@ fn scan() -> ScanResult {
         let mut leftovers: Vec<Entry> = windows_caches().iter().flat_map(|dir| scan_user_cache(dir, &[])).collect();
         leftovers.sort_by_key(|e| std::cmp::Reverse(e.size_bytes));
         categories.push(category("wincache", "Zrzuty awarii, raporty błędów i cache shaderów", leftovers));
+        // Every item: a $R file with the content and a $I note naming it.
+        let binned: Vec<Entry> = recycle_bins()
+            .iter()
+            .filter_map(|bin| fs::read_dir(bin).ok())
+            .flat_map(|read| read.flatten())
+            .filter(|e| !e.file_name().eq_ignore_ascii_case("desktop.ini"))
+            .filter_map(|e| scan_single(&e.path()).pop())
+            .collect();
+        categories.push(category("recycle", "Kosz", binned));
     }
 
     categories.push(category(
@@ -358,11 +390,12 @@ fn scan() -> ScanResult {
     categories.push(category("trash", "Kosz", trashed));
 
     let cache_root = if cfg!(target_os = "macos") { h.join("Library/Caches") } else { h.join(".cache") };
-    categories.push(category(
-        "appcache",
-        "Cache aplikacji (wybierz świadomie)",
-        scan_user_cache(&cache_root, &["thumbnails"]),
-    ));
+    let mut app_cache = scan_user_cache(&cache_root, &["thumbnails"]);
+    if cfg!(target_os = "windows") {
+        app_cache.extend(windows_app_caches().iter().flat_map(|dir| scan_user_cache(dir, &[])));
+        app_cache.sort_by_key(|e| std::cmp::Reverse(e.size_bytes));
+    }
+    categories.push(category("appcache", "Cache aplikacji (wybierz świadomie)", app_cache));
 
     categories.retain(|c| !c.entries.is_empty());
     let total_bytes = categories.iter().map(|c| c.total_bytes).sum();

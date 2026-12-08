@@ -995,7 +995,7 @@ input, select, textarea { font-family: inherit; caret-color: var(--accent); }
 .sxs-legend i.sxs-seg { width: 10px; height: 10px; }
 
 /* ==========================================================================
-   Rozdzielczości: 1600×900 jako okno domyślne i najmniejsze, potem 1080p,
+   Rozdzielczości: 1600×900 domyślnie, 1280×720 najmniej, potem 1080p,
    2K i 4K. Skalę całości robi zoom z ustawień; tu zmienia się tylko
    szerokość kolumn i odstępy.
    ========================================================================== */

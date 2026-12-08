@@ -3,7 +3,7 @@ import { invoke } from '@tauri-apps/api/core'
 import { Icon } from '../../components/Icons'
 import { confirmAction } from '../../components/confirm'
 import { callModule } from '../../data/callModule'
-import { formatNumber, t } from '../../i18n'
+import { formatNumber, has, t } from '../../i18n'
 
 interface Entry {
   path: string
@@ -58,6 +58,12 @@ export function formatBytes(bytes: number): string {
  * system zapyta o zgodę administratora — obie domyślnie odznaczone, żeby
  * "zaznacz wszystko" nie robiło tego bez wyraźnej decyzji. Reszta bezpieczna.
  */
+/** The module names its categories in Polish; a known id reads in the chosen language. */
+const categoryName = (c: Category) => {
+  const key = `view.temp-clean.category.${c.id}`
+  return has(key) ? t(key) : c.name
+}
+
 const uncheckedByDefault = (c: Category) => c.privileged || c.id === 'appcache'
 
 export function TempCleanView() {
@@ -88,7 +94,7 @@ export function TempCleanView() {
     if (paths.length === 0) return
     const total = selectedBytes(scan)
     // "Everything" reaches the categories left unchecked on purpose; the question names them.
-    const risky = scan.categories.filter((c) => uncheckedByDefault(c) && c.entries.some((e) => checked.has(e.path))).map((c) => c.name)
+    const risky = scan.categories.filter((c) => uncheckedByDefault(c) && c.entries.some((e) => checked.has(e.path))).map(categoryName)
     const question = t('view.temp-clean.confirm', { n: paths.length, size: formatBytes(total) })
     if (!(await confirmAction(risky.length ? `${question} ${t('view.temp-clean.confirm.includes', { names: risky.join(', ') })}` : question))) {
       return
@@ -243,7 +249,7 @@ export function TempCleanView() {
                 disabled={phase.kind === 'cleaning'}
                 onClick={() => toggleCategory(cat)}
               >
-                {cat.name} <span className="mono">{formatBytes(cat.total_bytes)}</span>
+                {categoryName(cat)} <span className="mono">{formatBytes(cat.total_bytes)}</span>
               </button>
             ))}
           </div>
@@ -253,7 +259,7 @@ export function TempCleanView() {
             return (
               <div key={cat.id}>
                 <div className="section-head">
-                  <h2>{cat.name}</h2>
+                  <h2>{categoryName(cat)}</h2>
                   <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
                     <span className="count">{formatBytes(cat.total_bytes)}</span>
                     <button className="btn btn-ghost btn-mini" onClick={() => toggleCategory(cat)}>

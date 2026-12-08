@@ -1300,7 +1300,6 @@
   "world.gesto.home.memory.used": "in use",
   "world.gesto.home.memory.history": "memory in use, %",
   "world.gesto.home.temp": "Temperatures",
-  "world.gesto.home.temp.none": "The sensors report no temperature.",
   "world.gesto.home.temp.history": "{label} in °C, scale 0–100",
   "world.gesto.home.volumes": {
     "one": "{n} volume",
@@ -1716,7 +1715,6 @@
   "world.ksiazeczka.statement.no-reading": "no reading",
   "world.ksiazeczka.statement.temperature": "Temperature",
   "world.ksiazeczka.statement.cpu-fallback": "processor",
-  "world.ksiazeczka.statement.no-sensor": "sensor unavailable",
   "world.ksiazeczka.statement.cpu": "Processor",
   "world.ksiazeczka.statement.cores": {
     "one": "{n} core",
@@ -1813,5 +1811,16 @@
   "world.ksiazeczka.register.folder-fallback": "folder",
   "world.ksiazeczka.register.page": "register {no}",
   "world.ksiazeczka.page.app": "p. {no}",
-  "dashboard.disk.fill": "{used} of {total} · {pct}%"
+  "dashboard.disk.fill": "{used} of {total} · {pct}%",
+  "restore-point.recent": "Windows makes at most one restore point a day, and one was already made today. This change gets no new point: it can only be undone together with everything changed since that one. Continue?",
+  "view.shredder.onedrive": "Some of the chosen files are in OneDrive. The shredder overwrites the copy on this computer, but not the copy in the cloud or its earlier versions: delete those at onedrive.live.com (the recycle bin and version history).",
+  "view.temp-clean.category.tmp": "Temporary files (older than 48 h)",
+  "view.temp-clean.category.syslog": "System logs (needs administrator rights)",
+  "view.temp-clean.category.wintemp": "System temporary files (older than 48 h, needs administrator rights)",
+  "view.temp-clean.category.winupdate": "Downloaded Windows Update files (needs administrator rights)",
+  "view.temp-clean.category.wincache": "Crash dumps, error reports and shader caches",
+  "view.temp-clean.category.recycle": "Recycle Bin",
+  "view.temp-clean.category.thumbnails": "Thumbnails",
+  "view.temp-clean.category.trash": "Trash",
+  "view.temp-clean.category.appcache": "App caches (choose deliberately)"
 }

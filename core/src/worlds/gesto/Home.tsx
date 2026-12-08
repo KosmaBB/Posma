@@ -135,7 +135,7 @@ function MemoryBox({ ctx }: { ctx: Ctx }) {
 }
 
 function TempBox({ ctx }: { ctx: Ctx }) {
-  const { metrics, temp, info, record } = ctx.machine
+  const { metrics, temp, record } = ctx.machine
   const temps = metrics.filter((m) => m.kind === 'temperature')
   return (
     <Box no="003" title={t('world.gesto.home.temp')} className="g-a-tmp">
@@ -157,8 +157,6 @@ function TempBox({ ctx }: { ctx: Ctx }) {
               </li>
             ))}
         </ul>
-      ) : info ? (
-        <p className="g-quiet">{t('world.gesto.home.temp.none')}</p>
       ) : (
         <Waiting ctx={ctx} />
       )}
@@ -449,12 +447,14 @@ function FoldersBox({ ctx }: { ctx: Ctx }) {
 }
 
 export function Home({ ctx }: { ctx: Ctx }) {
+  const { info, metrics } = ctx.machine
+  const noTemp = info != null && !metrics.some((m) => m.kind === 'temperature')
   return (
     <div className="g-page g-home">
-      <div className="g-mosaic">
+      <div className="g-mosaic" data-no-temp={noTemp || undefined}>
         <CpuBox ctx={ctx} />
         <MemoryBox ctx={ctx} />
-        <TempBox ctx={ctx} />
+        {!noTemp && <TempBox ctx={ctx} />}
         <MachineBox ctx={ctx} />
         <ReclaimBox ctx={ctx} />
         <DisksBox ctx={ctx} />

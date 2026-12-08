@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
-import { confirmAction } from '../../components/confirm'
+import { confirmAction, withRestorePoint } from '../../components/confirm'
 import type { ApiResponse } from '../../data/callModule'
 import { formatBytes } from './TempCleanView'
 import { t, type Key } from '../../i18n'
@@ -139,7 +139,8 @@ export function WinsxsView() {
     try {
       await invoke('request_permission', { capability: 'fs-system' })
       await invoke('request_permission', { capability: 'restore-point' })
-      const res = await invoke<ApiResponse<ExecResult>>('clean_component_store')
+      const res = await withRestorePoint((allowRecent) => invoke<ApiResponse<ExecResult>>('clean_component_store', { allowRecent }))
+      if (!res) return
       const result = res.ok ? res.data : failed(res.error)
       setCleaned(result)
       // Even a failed cleanup may have removed part, so the chart is redrawn either way.

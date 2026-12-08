@@ -13,3 +13,18 @@ import { t } from '../i18n'
 export function confirmAction(message: string): Promise<boolean> {
   return confirm(message, { title: 'POSMA', kind: 'warning', okLabel: t('common.yes'), cancelLabel: t('common.cancel') })
 }
+
+/**
+ * Runs a Windows change that needs a restore point. Windows makes at most one
+ * a day; when one was already made, the core refuses until the person agrees
+ * to go ahead on that earlier point, and `null` means they did not.
+ */
+export async function withRestorePoint<T>(run: (allowRecent: boolean) => Promise<T>): Promise<T | null> {
+  try {
+    return await run(false)
+  } catch (e) {
+    if (!String(e).includes('POSMA-RECENT-RESTORE-POINT')) throw e
+    if (!(await confirmAction(t('restore-point.recent')))) return null
+    return run(true)
+  }
+}
