@@ -59,7 +59,9 @@ jobs:
           # A binary runs on a newer glibc, never an older one, so it is built
           # on the oldest system it supports (docs/distributions.md).
           - { system: Linux, os: ubuntu-22.04 }
-          - { system: macOS, os: macos-15 }
+          # Intel: the installer is universal either way, and arm64 runners were
+          # not handed out for hours on 2026-12-08 while Intel ones were.
+          - { system: macOS, os: macos-15-intel }
           - { system: Windows, os: windows-latest }
     runs-on: ${{ matrix.os }}
     steps:
