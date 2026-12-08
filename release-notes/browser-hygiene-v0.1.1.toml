@@ -1,0 +1,5 @@
+importance = "comfort"
+
+[notes]
+pl = "Znajduje Operę: jej profil leży bezpośrednio w folderze przeglądarki, a pamięć podręczna w osobnym miejscu."
+en = "Finds Opera: its profile sits directly in the browser's folder and its cache in a separate place."

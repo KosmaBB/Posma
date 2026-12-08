@@ -1,0 +1,5 @@
+importance = "comfort"
+
+[notes]
+pl = "Na Windows opróżnia też Kosz na każdym dysku i proponuje więcej pamięci podręcznych aplikacji (stara pamięć przeglądarki, miniatury Eksploratora, pobrane paczki menedżerów), każdą do zaznaczenia osobno."
+en = "On Windows it also empties the Recycle Bin on every drive and offers more application caches (the old web cache, Explorer's thumbnails, package managers' downloads), each picked on its own."

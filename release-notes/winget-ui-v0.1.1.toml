@@ -1,0 +1,5 @@
+importance = "important"
+
+[notes]
+pl = "Poprawnie czyta listę winget, gdy Windows jest w języku, w którym nagłówek kolumny ma dwa słowa (np. hiszpański). Wcześniej kolumny się rozjeżdżały."
+en = "Reads winget's list correctly when Windows is in a language whose column headers take two words (Spanish, for example). Before, the columns came apart."

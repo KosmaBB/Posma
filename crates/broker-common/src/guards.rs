@@ -180,7 +180,8 @@ fn copy_dir_fd(dir: &rustix::fd::OwnedFd, dst: &Path) -> io::Result<()> {
                 let mut to = fs::File::create(&dest_path)?;
                 io::copy(&mut from, &mut to)?;
                 // Permission bits only: no setuid/setgid from a user's file onto root's.
-                to.set_permissions(fs::Permissions::from_mode(st.st_mode & 0o777))?;
+                // From std, not st: st_mode is u16 on macOS and u32 on Linux.
+                to.set_permissions(fs::Permissions::from_mode(from.metadata()?.permissions().mode() & 0o777))?;
             }
             _ => {}
         }

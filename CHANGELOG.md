@@ -2,7 +2,9 @@
 
 *[Wersja polska →](CHANGELOG.pl.md)*
 
-## 0.4.0 — not released yet
+## 0.4.1 — 2026-12-08
+
+0.4.0 was not released: everything below comes in 0.4.1.
 
 ### Added
 
@@ -15,6 +17,19 @@
 
 - **POSMA connects to the internet only to check for updates, if you let it, and to download what you turn on.** The request fetches two static files and says nothing about you or your system.
 - **The first start after updating from 0.3** downloads the modules you had turned on, in one go.
+
+### Fixed
+
+- **The broker installs only POSMA.** Updating on Linux installs a package only if the broker itself finds it in the signed list of versions, at a version not older than its own. Before, the broker trusted a checksum handed to it, so any package named posma could have been installed as root.
+- **Copying as administrator cannot be redirected.** Installing a desktop or boot theme refuses a folder swapped for a link mid-copy, skips links, and never copies setuid bits. Cleaning a folder refuses paths ending in `..`, which could have emptied the whole folder.
+- **Removing a module deletes only that module.** Its name is checked against the fixed list; a name such as `../..` could have deleted the data folder or the home folder.
+- **The login history stays.** Cleaning system logs on Linux no longer deletes `wtmp`, `btmp`, `lastlog` or `faillog`, the trail of who logged in and who failed to.
+- **The app window has a content security policy** and loads nothing from outside the app.
+- **Restore points on Windows.** Windows makes at most one a day. A second change that day now says so and asks before going ahead on the earlier point.
+- **Shredder and OneDrive.** The shredder says when chosen files are in OneDrive: it overwrites the copy on this computer, not the one in the cloud or its versions.
+- **Temporary files.** Categories are named in the chosen language. On Windows the Recycle Bin and more app caches can be cleaned (module 0.1.1).
+- **Opera** is found by browser hygiene (module 0.1.1); **winget** reads its list in languages whose column headers take two words (module 0.1.1).
+- **Smaller windows.** The smallest window is 1280 × 720 (was 1600 × 900). Without a temperature sensor the home screens of Gęsto, Kaseta and Książeczka hide the temperature instead of showing a dash.
 
 ### Known issues
 

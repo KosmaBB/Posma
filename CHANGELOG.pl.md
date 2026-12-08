@@ -2,7 +2,9 @@
 
 *[English version →](CHANGELOG.md)*
 
-## 0.4.0 — jeszcze niewydana
+## 0.4.1 — 2026-12-08
+
+0.4.0 nie została wydana: wszystko poniżej wchodzi w 0.4.1.
 
 ### Nowe
 
@@ -15,6 +17,19 @@
 
 - **POSMA łączy się z internetem tylko po to, żeby sprawdzić aktualizacje, jeśli na to pozwolisz, i pobrać to, co włączysz.** Zapytanie pobiera dwa statyczne pliki i nie mówi nic o Tobie ani o Twoim systemie.
 - **Pierwsze uruchomienie po aktualizacji z 0.3** pobiera naraz moduły włączone przed aktualizacją.
+
+### Poprawki
+
+- **Broker instaluje tylko POSMA.** Aktualizacja na Linuksie instaluje paczkę tylko wtedy, gdy broker sam znajdzie ją w podpisanym spisie wersji, w wersji nie starszej niż jego własna. Wcześniej broker ufał podanej mu sumie, więc jako root mogła się zainstalować dowolna paczka o nazwie posma.
+- **Kopiowania z prawami administratora nie da się przekierować.** Instalacja motywu pulpitu albo rozruchu odrzuca folder podmieniony w trakcie na dowiązanie, pomija dowiązania i nigdy nie kopiuje bitów setuid. Czyszczenie folderu odrzuca ścieżki kończące się na `..`, które mogły opróżnić cały folder.
+- **Usunięcie modułu kasuje tylko ten moduł.** Jego nazwa jest sprawdzana ze stałą listą; nazwa w rodzaju `../..` mogła skasować folder danych albo folder domowy.
+- **Historia logowań zostaje.** Czyszczenie logów systemu na Linuksie nie kasuje już `wtmp`, `btmp`, `lastlog` ani `faillog`, czyli śladu, kto się logował i komu się nie udało.
+- **Okno aplikacji ma politykę bezpieczeństwa treści (CSP)** i nie ładuje niczego spoza aplikacji.
+- **Punkty przywracania na Windows.** Windows robi najwyżej jeden dziennie. Druga zmiana tego samego dnia mówi o tym i pyta, zanim pójdzie dalej na wcześniejszym punkcie.
+- **Niszczarka i OneDrive.** Niszczarka mówi, gdy wybrane pliki są w OneDrive: nadpisuje kopię na tym komputerze, a nie tę w chmurze ani jej wersje.
+- **Pliki tymczasowe.** Kategorie mają nazwy w wybranym języku. Na Windows da się wyczyścić Kosz i więcej pamięci podręcznych aplikacji (moduł 0.1.1).
+- **Higiena przeglądarek** znajduje Operę (moduł 0.1.1); **winget** czyta swoją listę w językach, w których nagłówek kolumny ma dwa słowa (moduł 0.1.1).
+- **Mniejsze okna.** Najmniejsze okno to 1280 × 720 (było 1600 × 900). Bez czujnika temperatury ekrany główne Gęsto, Kasety i Książeczki ukrywają temperaturę zamiast pokazywać kreskę.
 
 ### Znane problemy
 

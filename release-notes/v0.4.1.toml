@@ -1,0 +1,5 @@
+importance = "important"
+
+[notes]
+pl = "Aktualizacje w aplikacji: POSMA sprawdza nowe wersje (tak, jak ustawisz) i instaluje je sama. Moduły pobiera osobno, tylko te, które włączysz, a każdy plik sprawdza z podpisanym spisem wersji. Do tego poprawki bezpieczeństwa brokerów: instalują tylko paczkę POSMA z podpisanego spisu i nie dają się oszukać podmianą folderu w trakcie kopiowania."
+en = "In-app updates: POSMA checks for new versions (as you set it) and installs them itself. It downloads modules separately, only those you turn on, and checks every file against a signed list of versions. Plus security fixes in the brokers: they install only a POSMA package from the signed list and cannot be fooled by a folder swapped mid-copy."

@@ -2,7 +2,7 @@
   "id": "temp-clean",
   "name": "Czyszczenie Temp",
   "description": "Scans and removes temporary files and application caches after user confirmation",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "platforms": ["windows", "linux", "macos"],
   "binary": "temp-clean",
   "capabilities": ["fs-user", "fs-system"]
