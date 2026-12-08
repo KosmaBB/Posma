@@ -241,9 +241,10 @@ jobs:
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           mkdir -p "upload/$ID"
           mv out "upload/$ID/$VERSION"
-          # Only an installer release has updater files, and it must have all four.
+          # Only an installer release has updater files, and it must have all three:
+          # the .exe's signature (the .exe itself is in out/), the macOS bundle and its signature.
           if [ "$ID" = core ]; then
-            [ "$(ls updater | wc -l)" = 4 ] || { echo "expected 4 updater files, got: $(ls updater)"; exit 1; }
+            [ "$(ls updater | wc -l)" = 3 ] || { echo "expected 3 updater files, got: $(ls updater)"; exit 1; }
             mv updater/* "upload/$ID/$VERSION/"
           fi
           # rrsync lets one upload in at a time; several tags pushed together take turns.
