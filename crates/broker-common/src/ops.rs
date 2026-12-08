@@ -75,7 +75,7 @@ pub enum Request {
     PkgAutoremove { source: PkgSource },
     /// Apply pending updates for one package (or all, when `id` is None).
     PkgUpgrade { source: PkgSource, id: Option<String> },
-    /// POSMA updating itself on Linux: install the downloaded .deb or .rpm
+    /// POSMA updating itself on Linux: install the downloaded .deb, .rpm or .pkg.tar.zst
     /// at `path` with the system's own package manager. `index` and
     /// `signature` are the signed index exactly as fetched: the broker checks
     /// the signature itself and installs only a file that index lists as a

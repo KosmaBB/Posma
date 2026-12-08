@@ -16,7 +16,7 @@ Większość programów do konserwacji każe wybrać jedno albo drugie.
 > **Status: w budowie.** Linux jest kompletny względem zaplanowanego katalogu
 > modułów. Aplikacja uruchamia się na prawdziwym Macu i na Archu, ale jej
 > moduły nie zostały tam jeszcze sprawdzone po kolei; Windows nie działał
-> jeszcze na prawdziwym sprzęcie. Instalatory dla Linuksa (`.deb`, `.rpm`),
+> jeszcze na prawdziwym sprzęcie. Instalatory dla Linuksa (`.deb`, `.rpm`, `.pkg.tar.zst` dla Archa),
 > macOS (`.dmg`) i Windows (`.exe`) są na stronie
 > [Releases](https://github.com/KosmaBB/Posma/releases); obecna wersja to
 > wydanie testowe.
@@ -338,8 +338,8 @@ zaplanowano, jest napisane; zostało uruchomienie tego na prawdziwych Macach.
   jedyny panel, w którym się go nadaje. POSMA nigdy nie nadaje go sama —
   macOS celowo to uniemożliwia.
 - CI buduje i testuje każdy moduł macOS na Apple silicon i na Intelu. Tag
-  wersji buduje instalatory — uniwersalny `.dmg` dla Maca, `.deb` i `.rpm`
-  dla Linuksa, `.exe` dla Windows — do szkicu wydania; własny tag modułu
+  wersji buduje instalatory — uniwersalny `.dmg` dla Maca, `.deb`, `.rpm`
+  i `.pkg.tar.zst` (Arch) dla Linuksa, `.exe` dla Windows — do szkicu wydania; własny tag modułu
   buduje ten moduł.
 
 ### Potem — Windows
@@ -440,7 +440,7 @@ to nie są rzeczy, które dokleja się do projektu jednoosobowego.
 - **Moduły własne** — instalacja modułu napisanego przez Ciebie lub kogoś
   innego, z ekranem zgody pokazującym dokładnie, o jakie uprzywilejowane
   możliwości prosi.
-- **Instalatory** — `.deb`, `.rpm`, uniwersalny `.dmg` i `.exe` dla Windows
+- **Instalatory** — `.deb`, `.rpm`, `.pkg.tar.zst` dla Archa, uniwersalny `.dmg` i `.exe` dla Windows
   buduje [workflow wydań](docs/pl/building.md#instalatory), bez podpisu, dopóki
   nie ma certyfikatów. Bez AppImage: z jego wnętrza nie da się uruchomić
   brokera jako root.

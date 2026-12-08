@@ -366,6 +366,7 @@ fn posma_package_commands(manager: Manager, extension: &str, file: &str) -> Resu
         (Manager::Apt, "deb") => Ok((args(&["dpkg-deb", "-f", file, "Package"]), args(&["apt-get", "install", "-y", file]))),
         (Manager::Dnf, "rpm") => Ok((rpm_name, args(&["dnf", "install", "-y", file]))),
         (Manager::Zypper, "rpm") => Ok((rpm_name, args(&["zypper", "--non-interactive", "install", "--allow-unsigned-rpm", file]))),
+        (Manager::Pacman, "pkg.tar.zst") => Ok((args(&["pacman", "-Qqp", file]), args(&["pacman", "-U", "--noconfirm", file]))),
         (manager, extension) => Err(format!("{} nie instaluje paczek .{extension}", manager.id())),
     }
 }
@@ -417,7 +418,9 @@ fn install_posma_package(path: &Path, index: &str, signature: &str) -> Result<Ex
     let config: serde_json::Value = serde_json::from_str(APP_CONFIG).map_err(|e| e.to_string())?;
     let pubkey = config["plugins"]["updater"]["pubkey"].as_str().ok_or("brak klucza do sprawdzania spisu wersji")?;
     let own = config["version"].as_str().ok_or("brak wersji w konfiguracji")?;
-    let extension = path.extension().and_then(|e| e.to_str()).unwrap_or_default();
+    // pkg.tar.zst has two dots more than Path::extension sees.
+    let name = path.file_name().and_then(|n| n.to_str()).unwrap_or_default();
+    let extension = if name.ends_with(".pkg.tar.zst") { "pkg.tar.zst" } else { path.extension().and_then(|e| e.to_str()).unwrap_or_default() };
     let dir = Path::new(POSMA_UPDATE_DIR);
     let copy = dir.join(format!("posma.{extension}"));
     let file = copy.to_string_lossy().into_owned();
@@ -766,6 +769,8 @@ mod tests {
         assert_eq!(super::posma_package_commands(Manager::Dnf, "rpm", "f").unwrap().1[0], "dnf");
         assert!(super::posma_package_commands(Manager::Apt, "rpm", "f").is_err());
         assert!(super::posma_package_commands(Manager::Pacman, "deb", "f").is_err());
+        assert_eq!(super::posma_package_commands(Manager::Pacman, "pkg.tar.zst", "f").unwrap(), (vec!["pacman".into(), "-Qqp".into(), "f".into()], vec!["pacman".into(), "-U".into(), "--noconfirm".into(), "f".into()]));
+        assert!(super::posma_package_commands(Manager::Apt, "pkg.tar.zst", "f").is_err());
     }
 
     use super::*;

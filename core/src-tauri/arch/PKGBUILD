@@ -1,0 +1,20 @@
+# The Arch package (Arch, CachyOS, Manjaro, EndeavourOS…): the same files as
+# the .deb Tauri builds, repackaged for pacman. CI (release.yml) puts that
+# .deb next to this file as posma.deb and sets POSMA_VERSION.
+pkgname=posma
+pkgver=${POSMA_VERSION:?POSMA_VERSION is not set}
+pkgrel=1
+pkgdesc="POSMA, the Personal Operating System Maintenance App"
+arch=('x86_64')
+url="https://posma.pro"
+license=('LicenseRef-POSMA')
+# polkit: the broker asks for the password through pkexec.
+depends=('webkit2gtk-4.1' 'gtk3' 'polkit')
+options=('!strip' '!debug')
+# Built in the same CI job; the finished package is listed in the signed index.
+source=("posma.deb")
+sha256sums=('SKIP')
+
+package() {
+  bsdtar -xf data.tar.gz -C "$pkgdir"
+}

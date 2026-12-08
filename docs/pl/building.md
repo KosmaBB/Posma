@@ -273,7 +273,7 @@ Sprawdzanie i składanie spisu robi `scripts/release.py`, a testuje go
 
 | System | Pliki | Budowane na |
 |---|---|---|
-| Linux | `.deb` (rodzina apt), `.rpm` (dnf, zypper) | Ubuntu 22.04, najstarsza obsługiwana glibc |
+| Linux | `.deb` (rodzina apt), `.rpm` (dnf, zypper), `.pkg.tar.zst` (pacman: `.deb` przepakowany przez `core/src-tauri/arch/PKGBUILD`) | Ubuntu 22.04, najstarsza obsługiwana glibc |
 | macOS | jeden uniwersalny `.dmg` dla Apple silicon i Intela | macOS 15 |
 | Windows | `.exe` (NSIS) | `windows-latest` na GitHubie |
 

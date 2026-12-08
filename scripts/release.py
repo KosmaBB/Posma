@@ -39,10 +39,16 @@ RUNNERS = {
     "windows": [("windows-latest", WINDOWS)],
     "macos": [("macos-15", t) for t in MACOS],
 }
-# Which targets an installer serves; the .dmg and the updater's .app.tar.gz are universal.
-INSTALLERS = {".deb": [LINUX], ".rpm": [LINUX], ".exe": [WINDOWS], ".dmg": list(MACOS), ".app.tar.gz": list(MACOS)}
-# The Tauri updater's names for the systems it updates (Linux updates through the broker).
-UPDATER = {".exe": ["windows-x86_64"], ".app.tar.gz": ["darwin-x86_64", "darwin-aarch64"]}
+# Which targets an installer serves; the .dmg is universal.
+INSTALLERS = {".deb": [LINUX], ".rpm": [LINUX], ".pkg.tar.zst": [LINUX], ".exe": [WINDOWS], ".dmg": list(MACOS)}
+# The file the Tauri updater installs on each system it updates (Linux updates
+# through the broker). The macOS bundle and every .sig live only on posma.pro,
+# so the release on GitHub shows nothing but installers.
+UPDATER = {
+    "windows-x86_64": "Posma-Windows-{}.exe",
+    "darwin-x86_64": "Posma-macOS-{}.app.tar.gz",
+    "darwin-aarch64": "Posma-macOS-{}.app.tar.gz",
+}
 
 
 def fail(message):
@@ -144,16 +150,23 @@ def targets(product, name):
     return [m[1]] if m else []
 
 
-def entry(release, notes, sums):
-    """One version of the index, from a published release, its notes and its SHA256SUMS."""
+def served(release):
+    """The release's files the app downloads, by name; None when GitHub gave one of them no SHA-256."""
+    product, _ = parse_tag(release["tag_name"])
+    assets = sorted((a for a in release["assets"] if targets(product, a["name"])), key=lambda a: a["name"])
+    if not all((a.get("digest") or "").startswith("sha256:") for a in assets):
+        return None
+    return assets
+
+
+def entry(release, notes):
+    """One version of the index, from a published release and its notes. GitHub
+    hashes every file it holds, so the release needs no list of sums."""
     product, version = parse_tag(release["tag_name"])
-    sizes = {a["name"]: a["size"] for a in release["assets"]}
     files = {}
-    for line in sums.splitlines():
-        sha, name = line.split(maxsplit=1)
-        name = name.lstrip("*")
-        for target in targets(product, name):
-            files.setdefault(target, []).append({"name": name, "sha256": sha, "size": sizes[name]})
+    for a in served(release):
+        for target in targets(product, a["name"]):
+            files.setdefault(target, []).append({"name": a["name"], "sha256": a["digest"].removeprefix("sha256:"), "size": a["size"]})
     out = {
         "version": version,
         "date": release["published_at"],
@@ -167,14 +180,16 @@ def entry(release, notes, sums):
     return product, out
 
 
-def updater(release, signatures, base):
-    """The Tauri updater's latest.json for this core release, its files under `base`."""
+def updater(release, signatures, on_github=False):
+    """The Tauri updater's latest.json for this core release. The copy on GitHub
+    points at the release's own files where it holds them, else at posma.pro."""
     _, version = parse_tag(release["tag_name"])
+    held = {a["name"] for a in release["assets"]}
     platforms = {}
-    for name, signature in signatures.items():
-        for ext, systems in UPDATER.items():
-            if name.endswith(ext):
-                platforms.update({system: {"signature": signature, "url": f"{base}/{name}"} for system in systems})
+    for system, pattern in UPDATER.items():
+        name = pattern.format(version)
+        base = f"{GITHUB}/{release['tag_name']}" if on_github and name in held else f"{POSMA}/core/{version}"
+        platforms[system] = {"signature": signatures[name], "url": f"{base}/{name}"}
     return {"version": version, "pub_date": release["published_at"], "platforms": platforms}
 
 
@@ -184,11 +199,6 @@ def get(url):
         request.add_header("Authorization", f"Bearer {token}")
     with urllib.request.urlopen(request, timeout=60) as response:
         return response.read()
-
-
-def asset(release, name):
-    url = next((a["browser_download_url"] for a in release["assets"] if a["name"] == name), None)
-    return get(url).decode() if url else None
 
 
 def published_releases():
@@ -207,16 +217,16 @@ def tag_notes(tag):
     return read_notes(tag, shown.stdout) if shown.returncode == 0 else None
 
 
-def build_index(releases, notes_of, sums_of):
+def build_index(releases, notes_of):
     """index.json's content, and the newest non-beta core release for the updater."""
     core, modules, newest = [], {}, None
     for release in releases:
         tag = release["tag_name"]
-        notes, sums = notes_of(tag), sums_of(release)
-        if notes is None or sums is None or validate_notes(notes, parse_tag(tag)[0]):
-            print(f"skipping {tag}: no valid release-notes/{tag}.toml or no SHA256SUMS", file=sys.stderr)
+        notes = notes_of(tag)
+        if notes is None or served(release) is None or validate_notes(notes, parse_tag(tag)[0]):
+            print(f"skipping {tag}: no valid release-notes/{tag}.toml or a file without a SHA-256", file=sys.stderr)
             continue
-        product, version = entry(release, notes, sums)
+        product, version = entry(release, notes)
         if product != "core":
             modules.setdefault(product, []).append(version)
             continue
@@ -236,13 +246,14 @@ def build_index(releases, notes_of, sums_of):
 def index(out):
     out = Path(out)
     (out / "github").mkdir(parents=True, exist_ok=True)
-    data, newest = build_index(published_releases(), tag_notes, lambda r: asset(r, "SHA256SUMS"))
+    data, newest = build_index(published_releases(), tag_notes)
     (out / "index.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     if newest:
         version = parse_tag(newest["tag_name"])[1]
-        signatures = {a["name"].removesuffix(".sig"): asset(newest, a["name"]) for a in newest["assets"] if a["name"].endswith(".sig")}
-        for folder, base in ((out, f"{POSMA}/core/{version}"), (out / "github", f"{GITHUB}/{newest['tag_name']}")):
-            (folder / "updater.json").write_text(json.dumps(updater(newest, signatures, base), indent=1) + "\n")
+        # The draft job put the signatures on posma.pro beside the installers; a missing one fails here.
+        signatures = {name: get(f"{POSMA}/core/{version}/{name}.sig").decode() for name in {p.format(version) for p in UPDATER.values()}}
+        for folder, on_github in ((out, False), (out / "github", True)):
+            (folder / "updater.json").write_text(json.dumps(updater(newest, signatures, on_github), indent=1) + "\n")
     print(f"index: {len(data['core']['versions'])} core versions, {len(data['modules'])} modules", file=sys.stderr)
 
 

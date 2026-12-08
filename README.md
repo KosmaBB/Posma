@@ -15,7 +15,7 @@ maintenance software makes you pick one or the other.
 > **Status: work in progress.** Linux is feature-complete against the planned
 > module catalog. The app starts on a real Mac and on Arch, but its modules
 > have not been tried there one by one yet; Windows has not run on real
-> hardware at all. Installers for Linux (`.deb`, `.rpm`), macOS (`.dmg`) and
+> hardware at all. Installers for Linux (`.deb`, `.rpm`, `.pkg.tar.zst` for Arch), macOS (`.dmg`) and
 > Windows (`.exe`) are on the [Releases](https://github.com/KosmaBB/Posma/releases)
 > page; the current version is a test release.
 
@@ -341,8 +341,8 @@ written; what is left is running it on real Macs.
   the one pane where it is granted. POSMA never grants it itself — macOS
   makes that impossible on purpose.
 - CI builds and tests every macOS module on Apple silicon and on Intel. A
-  version tag builds the installers — a universal `.dmg` for the Mac, `.deb`
-  and `.rpm` for Linux, an `.exe` for Windows — into a draft release; a
+  version tag builds the installers — a universal `.dmg` for the Mac, `.deb`,
+  `.rpm` and an Arch `.pkg.tar.zst` for Linux, an `.exe` for Windows — into a draft release; a
   module's own tag builds that module.
 
 ### Then — Windows
@@ -436,7 +436,7 @@ are not something to bolt onto a single-user design.
   wired to real helper installation instead of recording a preference.
 - **Custom modules** — install a module you or someone else wrote, with a
   consent screen showing exactly which privileged capabilities it declares.
-- **Installers** — `.deb`, `.rpm`, a universal `.dmg` and a Windows `.exe`
+- **Installers** — `.deb`, `.rpm`, an Arch `.pkg.tar.zst`, a universal `.dmg` and a Windows `.exe`
   are built by [the release workflow](docs/building.md#installers), unsigned
   until there are certificates to sign with. No AppImage: the broker cannot
   be started as root from inside one.

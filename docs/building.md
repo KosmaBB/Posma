@@ -267,7 +267,7 @@ offers), its `[notes]` in `pl` and `en`, and for a module an optional
 
 | System | Files | Built on |
 |---|---|---|
-| Linux | `.deb` (apt family), `.rpm` (dnf, zypper) | Ubuntu 22.04, the oldest glibc supported |
+| Linux | `.deb` (apt family), `.rpm` (dnf, zypper), `.pkg.tar.zst` (pacman: the `.deb` repackaged by `core/src-tauri/arch/PKGBUILD`) | Ubuntu 22.04, the oldest glibc supported |
 | macOS | one universal `.dmg` for Apple silicon and Intel | macOS 15 |
 | Windows | `.exe` (NSIS) | GitHub's `windows-latest` |
 

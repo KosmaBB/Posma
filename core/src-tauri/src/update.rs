@@ -122,15 +122,16 @@ pub async fn install_core(app: &AppHandle) -> Result<(), String> {
 /// Linux: the updater handles only AppImage, so POSMA downloads its own
 /// package, checks it against the signed index and installs it through the
 /// broker with the system's package manager (one password prompt). The
-/// caller restarts POSMA. "manual" means this system takes neither .deb
-/// nor .rpm, and the user installs from the releases page.
+/// caller restarts POSMA. "manual" means this system takes no .deb, .rpm
+/// or pacman package, and the user installs from the releases page.
 #[cfg(target_os = "linux")]
 pub async fn install_core(app: &AppHandle) -> Result<(), String> {
     use tauri::Manager;
     let extension = match distro::manager_preferring(None) {
         Ok(distro::Manager::Apt) => ".deb",
         Ok(distro::Manager::Dnf | distro::Manager::Zypper) => ".rpm",
-        _ => return Err("manual".into()),
+        Ok(distro::Manager::Pacman) => ".pkg.tar.zst",
+        Err(_) => return Err("manual".into()),
     };
     let (index, signed, signature) = index::fetch_signed(app).await?;
     let core = app.package_info().version.to_string();

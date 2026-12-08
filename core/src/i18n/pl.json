@@ -152,7 +152,7 @@
   "updates.failed": "Aktualizacja się nie powiodła: {error}",
   "updates.modules.failed": "Nie wszystkie moduły się zaktualizowały: {errors}",
   "updates.critical.confirm": "To krytyczna aktualizacja. {reason} Na pewno odłożyć ją na później? Okno wróci przy następnym uruchomieniu.",
-  "updates.manual": "Ten system nie instaluje paczek .deb ani .rpm, więc POSMA nie zaktualizuje się sama. Strona wydań otwarła się w przeglądarce: pobierz stamtąd nową wersję.",
+  "updates.manual": "Ten system nie instaluje paczek .deb, .rpm ani paczek pacmana, więc POSMA nie zaktualizuje się sama. Strona wydań otwarła się w przeglądarce: pobierz stamtąd nową wersję.",
   "updates.check-now": "Sprawdź teraz",
   "module.needs-core": "Ten moduł wymaga nowszej wersji POSMA. Zaktualizuj aplikację, a moduł pobierze się sam.",
   "module.unavailable": "Tego modułu nie da się jeszcze pobrać na ten system.",

@@ -3,7 +3,8 @@ name: Release
 # Three runs, one per kind of event (scripts/release.py does the checking):
 #
 #   tag vX.Y.Z       builds the installers into a draft pre-release and puts
-#                    them on posma.pro under core/X.Y.Z/
+#                    them on posma.pro under core/X.Y.Z/, with the Tauri
+#                    updater's files (.sig, the macOS .app.tar.gz) there only
 #   tag <id>-vX.Y.Z  builds that one module into a draft release in
 #                    KosmaBB/posma-modules (so this repository's Releases page
 #                    lists only the app) and puts it on posma.pro under <id>/X.Y.Z/
@@ -96,6 +97,19 @@ jobs:
             Windows) npm --prefix core run tauri build -- --config "$GITHUB_WORKSPACE/core/src-tauri/tauri.release.conf.json" ;;
             macOS) npm --prefix core run tauri build -- --target universal-apple-darwin --config "$GITHUB_WORKSPACE/core/src-tauri/tauri.release.conf.json" ;;
           esac
+      # Arch and its family (CachyOS, Manjaro, EndeavourOS) take neither .deb
+      # nor .rpm: the same files, repackaged by makepkg (core/src-tauri/arch/PKGBUILD).
+      - if: runner.os == 'Linux'
+        name: Arch package
+        run: |
+          mkdir arch
+          cp core/src-tauri/arch/PKGBUILD arch/
+          cp target/release/bundle/deb/*.deb arch/posma.deb
+          version=$(jq -r .version core/src-tauri/tauri.conf.json)
+          # makepkg refuses root, so it runs as a throwaway user inside the container.
+          docker run --rm -v "$PWD/arch:/pkg" -e POSMA_VERSION="$version" archlinux:base-devel bash -euc \
+            'useradd -m build && chown -R build /pkg && su build -c "cd /pkg && POSMA_VERSION=$POSMA_VERSION makepkg --nodeps --noconfirm"'
+          ls arch/*.pkg.tar.zst
       - uses: actions/upload-artifact@v4
         with:
           name: build-${{ matrix.system }}
@@ -103,6 +117,7 @@ jobs:
           path: |
             target/release/bundle/deb/*.deb
             target/release/bundle/rpm/*.rpm
+            arch/*.pkg.tar.zst
             target/release/bundle/nsis/*.exe
             target/release/bundle/nsis/*.exe.sig
             target/universal-apple-darwin/release/bundle/dmg/*.dmg
@@ -171,31 +186,30 @@ jobs:
           path: build
           merge-multiple: true
       # Installers become Posma-<system>-<version>, whatever the bundler
-      # called them; modules already carry their final name.
-      - name: Name the files and sum them
+      # called them; modules already carry their final name. The updater's
+      # files go to updater/, which only posma.pro gets: the release on GitHub
+      # shows installers alone, and GitHub hashes each file itself (release.py).
+      - name: Name the files
         run: |
-          mkdir out
+          mkdir out updater
           find build -type f | while read -r file; do
             name=$(basename "$file")
             if [ "$ID" = core ]; then
               case "$name" in
                 *.exe) name="Posma-Windows-$VERSION.exe" ;;
-                *.exe.sig) name="Posma-Windows-$VERSION.exe.sig" ;;
+                *.exe.sig) mv -n "$file" "updater/Posma-Windows-$VERSION.exe.sig"; continue ;;
                 *.dmg) name="Posma-macOS-$VERSION.dmg" ;;
-                *.app.tar.gz) name="Posma-macOS-$VERSION.app.tar.gz" ;;
-                *.app.tar.gz.sig) name="Posma-macOS-$VERSION.app.tar.gz.sig" ;;
+                *.app.tar.gz) mv -n "$file" "updater/Posma-macOS-$VERSION.app.tar.gz"; continue ;;
+                *.app.tar.gz.sig) mv -n "$file" "updater/Posma-macOS-$VERSION.app.tar.gz.sig"; continue ;;
                 *.deb) name="Posma-Linux-$VERSION.deb" ;;
                 *.rpm) name="Posma-Linux-$VERSION.rpm" ;;
+                *.pkg.tar.zst) name="Posma-Linux-$VERSION.pkg.tar.zst" ;;
                 *) continue ;;
               esac
             fi
             mv -n "$file" "out/$name"
           done
-          cd out
-          # Written outside the folder first, or the list would hash itself, still empty.
-          find . -type f ! -name '*.sig' -printf '%f\n' | sort | xargs sha256sum > ../SHA256SUMS
-          mv ../SHA256SUMS .
-          cat SHA256SUMS
+          ls -l out updater
       # Re-running the workflow for the same tag replaces the files in the
       # draft it made the first time. Installers stay pre-releases until 1.0.
       # A module goes to posma-modules, with a token that can write only there
@@ -227,6 +241,11 @@ jobs:
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           mkdir -p "upload/$ID"
           mv out "upload/$ID/$VERSION"
+          # Only an installer release has updater files, and it must have all four.
+          if [ "$ID" = core ]; then
+            [ "$(ls updater | wc -l)" = 4 ] || { echo "expected 4 updater files, got: $(ls updater)"; exit 1; }
+            mv updater/* "upload/$ID/$VERSION/"
+          fi
           # rrsync lets one upload in at a time; several tags pushed together take turns.
           for wait in 10 20 30 40 60 0; do
             rsync -r -e "ssh -i $HOME/.ssh/modules" upload/ "posma-deploy@$HOST:" && exit 0

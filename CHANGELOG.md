@@ -11,7 +11,8 @@
 - **Updates inside the app.** Settings → Updates: check at every start, only remind (as before) or never; POSMA asks once which. "Check now" works in every mode. One window lists what is newer: POSMA itself for everyone, a module only if you have it installed. Each item shows how important the update is (Comfort, Performance, Important, Critical) and the notes of every version you do not have yet. "Update now" updates the modules first and then POSMA, which restarts. A version can be skipped until a newer one comes out, except a critical one, which comes back at every start.
 - **Modules are downloaded.** The installer holds only the core, the system profile and the broker. Turning a module on downloads its newest version that runs on your POSMA; turning it off deletes it from the disk. The password manager, the disk map and the boot editor first ask whether their data and settings go too.
 - **Modules have versions of their own.** A module can get a fix without a new version of the app. A module that needs a newer POSMA says so and installs after the app update.
-- **Everything downloaded is checked.** POSMA reads a list of versions signed with the POSMA key and keeps a file only if its size and SHA-256 match that list. Files come from posma.pro, or from GitHub when posma.pro does not answer. On Windows and macOS the new app is also checked by its signature; on Linux it is installed by your package manager (apt, dnf or zypper) after one password prompt.
+- **A package for Arch and its family** (CachyOS, Manjaro, EndeavourOS): `Posma-Linux-<version>.pkg.tar.zst`, installed and updated through pacman.
+- **Everything downloaded is checked.** POSMA reads a list of versions signed with the POSMA key and keeps a file only if its size and SHA-256 match that list. Files come from posma.pro, or from GitHub when posma.pro does not answer. On Windows and macOS the new app is also checked by its signature; on Linux it is installed by your package manager (apt, dnf, zypper or pacman) after one password prompt.
 
 ### Changed
 
@@ -33,7 +34,7 @@
 
 ### Known issues
 
-- On Linux without apt, dnf or zypper (Arch and its family), POSMA opens the releases page instead of updating itself.
+- On Linux without apt, dnf, zypper or pacman (Void, Gentoo, NixOS and others), POSMA opens the releases page instead of updating itself.
 - The installers are not signed, so Windows SmartScreen and macOS Gatekeeper warn before the first start.
 - Windows features, and updating on Windows and macOS, have not yet run on real hardware.
 
