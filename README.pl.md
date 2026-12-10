@@ -287,7 +287,7 @@ na tyle mały i łatwy w odczycie, że realnie da się go przejrzeć. Dlatego:
   jest na podstawie zweryfikowanego identyfikatora użytkownika, a nie
   uprawnień pliku.
 
-Pełny opis projektu: [`Access_plan.md`](Access_plan.md). Wspólna implementacja:
+Pełny opis projektu: [`Access_plan.md`](docs/pl/Access_plan.md). Wspólna implementacja:
 [`crates/broker-common`](crates/broker-common).
 
 ## Plany
@@ -550,7 +550,7 @@ jedynego autora i jedynego właściciela praw autorskich.
 Wszelkie prawa do projektu, jego nazwy i jego źródła są zastrzeżone przez
 autora. Wkład społeczności jest mile widziany na warunkach opisanych w sekcji
 [Współpraca](#współpraca), a licencje komercyjne ustalane są bezpośrednio z
-autorem — patrz [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
+autorem — patrz [COMMERCIAL-LICENSE.md](docs/COMMERCIAL-LICENSE.md).
 
 ## Strona
 
@@ -578,14 +578,14 @@ dokumentacja i odnośnik z powrotem tutaj.
 | [Pisanie tłumaczenia](https://kosmabb.github.io/Posma/pl/writing-a-translation.html) | POSMA w twoim języku — format pliku, formy liczby mnogiej, wzór, sprawdzanie |
 | [Budowanie i praca z kodem](https://kosmabb.github.io/Posma/pl/building.html) | Wymagania, kolejność budowania, krok synchronizacji modułów, testowanie |
 | [Dystrybucje Linuksa](https://kosmabb.github.io/Posma/pl/distributions.html) | Na których dystrybucjach POSMA działa, co każdy moduł tam robi i co faktycznie uruchomiono, żeby to ustalić |
-| [`Access_plan.md`](Access_plan.md) | Pierwotny projekt systemu uprawnień (po polsku) |
+| [`Access_plan.md`](docs/pl/Access_plan.md) | Pierwotny projekt systemu uprawnień (po polsku) |
 
 | | |
 |---|---|
-| [SECURITY.pl.md](SECURITY.pl.md) · [English](SECURITY.md) | Zgłaszanie podatności oraz co jest i co nie jest w zakresie |
-| [CONTRIBUTING.pl.md](CONTRIBUTING.pl.md) · [English](CONTRIBUTING.md) | Zasady, oczekiwania i tryb pracy z kodem |
+| [SECURITY.pl.md](docs/pl/SECURITY.md) · [English](docs/SECURITY.md) | Zgłaszanie podatności oraz co jest i co nie jest w zakresie |
+| [CONTRIBUTING.pl.md](docs/pl/CONTRIBUTING.md) · [English](docs/CONTRIBUTING.md) | Zasady, oczekiwania i tryb pracy z kodem |
 | [LICENSE.md](LICENSE.md) | Wiążące warunki niekomercyjne (tekst angielski) |
-| [COMMERCIAL-LICENSE.pl.md](COMMERCIAL-LICENSE.pl.md) · [English](COMMERCIAL-LICENSE.md) | Kto płaci, kto nie i jak to uzgodnić |
+| [COMMERCIAL-LICENSE.pl.md](docs/pl/COMMERCIAL-LICENSE.md) · [English](docs/COMMERCIAL-LICENSE.md) | Kto płaci, kto nie i jak to uzgodnić |
 
 Dokumentacja istnieje po polsku i po
 [angielsku](https://kosmabb.github.io/Posma/), tak samo jak wszystko, czego
@@ -602,7 +602,7 @@ modelu spopularyzowanym przez WinRAR:
   charytatywnych i instytucji publicznych — na warunkach
   [PolyForm Noncommercial 1.0.0](LICENSE.md).
 - **Odpłatnie** dla firm i zastosowań komercyjnych — patrz
-  [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
+  [COMMERCIAL-LICENSE.md](docs/COMMERCIAL-LICENSE.md).
 
 **Darmowe licencje komercyjne przyznawane są uznaniowo przez autora.** Firmy
 oraz podmioty publiczne i państwowe mogą uzyskać bezpłatny dostęp do wersji
@@ -620,8 +620,8 @@ komercyjny.
 ## Współpraca
 
 Zgłoszenia i pull requesty są mile widziane — pełny przewodnik w
-[CONTRIBUTING.md](CONTRIBUTING.md), a zgłaszanie podatności prywatnie opisuje
-[SECURITY.md](SECURITY.md). Dwie zasady, obie nienegocjowalne ze względu na
+[CONTRIBUTING.md](docs/CONTRIBUTING.md), a zgłaszanie podatności prywatnie opisuje
+[SECURITY.md](docs/SECURITY.md). Dwie zasady, obie nienegocjowalne ze względu na
 to, co ten program robi:
 
 1. **Żadnych nowych uprzywilejowanych zachowań poza katalogiem brokera** —

@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         For anything exploitable, please use the private route in
-        [SECURITY.md](../blob/master/SECURITY.md) instead of this form.
+        [SECURITY.md](../blob/master/docs/SECURITY.md) instead of this form.
   - type: textarea
     id: what
     attributes:

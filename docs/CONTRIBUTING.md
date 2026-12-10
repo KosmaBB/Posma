@@ -1,9 +1,9 @@
 # Contributing to POSMA
 
-*[Wersja polska →](CONTRIBUTING.pl.md)*
+*[Wersja polska →](pl/CONTRIBUTING.md)*
 
 Issues and pull requests are welcome. This file covers the rules that are
-specific to this project; [docs/](docs/) covers how everything works.
+specific to this project; [docs/](./) covers how everything works.
 
 ## Before you start
 
@@ -54,7 +54,7 @@ treated as a bug here.
 
 ## Development
 
-See [docs/building.md](docs/building.md) for the toolchain and the build
+See [docs/building.md](building.md) for the toolchain and the build
 order. The short version:
 
 ```bash
@@ -87,7 +87,7 @@ disposable VM.
 
 ## Licensing of contributions
 
-POSMA is dual-licensed (see [LICENSE.md](LICENSE.md) and
+POSMA is dual-licensed (see [LICENSE.md](https://github.com/KosmaBB/Posma/blob/master/LICENSE.md) and
 [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md)). By submitting a
 contribution you agree it is licensed under those same terms, including the
 commercial one, so that the project can keep being offered on both.

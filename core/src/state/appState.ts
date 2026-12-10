@@ -15,7 +15,7 @@ export interface OnboardingResult {
   os: Os
   accessLevel: AccessLevel
   installedModules: string[]
-  /** True when the last onboarding step asked for the tour; it starts right after. */
+  /** True when the last onboarding step asked for the tour; it starts once the update window is done. */
   tutorialDone: boolean
 }
 
@@ -73,6 +73,8 @@ export function useAppState() {
   const [linuxProfile, setLinuxProfile] = useState<LinuxProfile | null>(null)
   // Not persisted: a tour cut short by closing the app is restarted from 904.
   const [touring, setTouring] = useState(false)
+  // The onboarding tour waits here until the update window has asked its question.
+  const [tourQueued, setTourQueued] = useState(false)
   // Every downloadable module and its installed version (null: not on disk). Null until
   // the core answers, and for good in a browser preview, which has no core.
   const [moduleFiles, setModuleFiles] = useState<Record<string, string | null> | null>(null)
@@ -113,8 +115,14 @@ export function useAppState() {
   const completeOnboarding = useCallback((result: OnboardingResult) => {
     setOnboarding(result)
     setView({ kind: 'dashboard' })
-    setTouring(result.tutorialDone)
+    setTourQueued(result.tutorialDone)
   }, [])
+
+  const runQueuedTour = useCallback(() => {
+    if (!tourQueued) return
+    setTourQueued(false)
+    setTouring(true)
+  }, [tourQueued])
 
   const startTour = useCallback(() => setTouring(true), [])
   const endTour = useCallback(() => setTouring(false), [])
@@ -159,6 +167,7 @@ export function useAppState() {
     linuxProfile,
     saveLinuxProfile,
     touring,
+    runQueuedTour,
     startTour,
     endTour,
   }

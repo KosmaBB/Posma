@@ -12,6 +12,13 @@
 - [Building and development](building.md)
 - [Linux distributions](distributions.md)
 
+---
+
+- [Changelog](CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+- [Commercial licence](COMMERCIAL-LICENSE.md)
+
 # Po polsku
 
 - [Dokumentacja POSMA](pl/README.md)
@@ -22,3 +29,8 @@
   - [Pisanie tłumaczenia](pl/writing-a-translation.md)
   - [Budowanie i praca z kodem](pl/building.md)
   - [Dystrybucje Linuksa](pl/distributions.md)
+  - [Lista zmian](pl/CHANGELOG.md)
+  - [Współtworzenie](pl/CONTRIBUTING.md)
+  - [Polityka bezpieczeństwa](pl/SECURITY.md)
+  - [Licencja komercyjna](pl/COMMERCIAL-LICENSE.md)
+  - [Plan uprawnień (Access_plan)](pl/Access_plan.md)

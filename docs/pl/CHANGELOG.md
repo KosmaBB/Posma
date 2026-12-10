@@ -1,6 +1,16 @@
 # Lista zmian
 
-*[English version →](CHANGELOG.md)*
+*[English version →](../CHANGELOG.md)*
+
+## 0.4.2 — 2026-12-10
+
+### Poprawki
+
+- **Pierwsze uruchomienie pyta o jedno naraz.** Pytanie o sprawdzanie aktualizacji i przewodnik po aplikacji nie otwierają się już razem: POSMA najpierw pyta o aktualizacje, a przewodnik rusza po zamknięciu tego okna.
+
+### Zmiany
+
+- **Lista zmian, polityka bezpieczeństwa, przewodnik dla współtwórców i opis licencji są teraz w `docs/`**, obok reszty dokumentacji, i wchodzą do strony z dokumentacją.
 
 ## 0.4.1 — 2026-12-08
 

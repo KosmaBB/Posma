@@ -1,6 +1,6 @@
 # Security policy
 
-*[Wersja polska →](SECURITY.pl.md)*
+*[Wersja polska →](pl/SECURITY.md)*
 
 POSMA performs system maintenance and asks for administrator rights to do
 parts of it. Security reports are taken seriously and are welcome.
@@ -47,7 +47,7 @@ Anything that lets code or a person do more than they should:
 - **Missing hardening in code that is documented as unfinished** — the macOS
   and Windows brokers have never run on real hardware, and Windows has no
   daemon mode at all. Reports that they are unverified are correct but
-  already known; see [docs/security-model.md](docs/security-model.md).
+  already known; see [docs/security-model.md](security-model.md).
 
 ## Supported versions
 
@@ -57,7 +57,7 @@ versions receive fixes.
 
 ## Design context
 
-[docs/security-model.md](docs/security-model.md) describes the privilege
+[docs/security-model.md](security-model.md) describes the privilege
 model in full — what can reach root, what stops it, and an explicit list of
 what is *not* protected. Reading it first will tell you whether something is
 a bug or a documented limit.

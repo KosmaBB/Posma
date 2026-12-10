@@ -25,21 +25,22 @@ README dla użytkowników też jest w obu językach:
 
 ## Dokumenty projektowe
 
-W katalogu głównym repozytorium leży jeden dłuższy dokument, z którego
-wywodzi się wiele z tego, co tu opisano:
+Jest jeden dłuższy dokument, z którego wywodzi się wiele z tego, co tu
+opisano:
 
-- [`Access_plan.md`](https://github.com/KosmaBB/Posma/blob/master/Access_plan.md) — projekt systemu
+- [`Access_plan.md`](Access_plan.md) — projekt systemu
   uprawnień. Sekcja §3 zawiera macierz moduł × uprawnienie × system, §4
   projekt brokera, §6 kolejność wdrażania. Kod odwołuje się do niego z nazwy
   w wielu miejscach.
 
 ## Zasady projektu
 
-Leżą w katalogu głównym repozytorium i istnieją po polsku i po angielsku:
+Istnieją po polsku i po angielsku; w katalogu głównym repozytorium zostaje tylko wiążący tekst licencji:
 
-- Polityka bezpieczeństwa — [polski](https://github.com/KosmaBB/Posma/blob/master/SECURITY.pl.md) · [English](https://github.com/KosmaBB/Posma/blob/master/SECURITY.md)
-- Przewodnik dla współtwórców — [polski](https://github.com/KosmaBB/Posma/blob/master/CONTRIBUTING.pl.md) · [English](https://github.com/KosmaBB/Posma/blob/master/CONTRIBUTING.md)
-- Licencja — [tekst wiążący](https://github.com/KosmaBB/Posma/blob/master/LICENSE.md) (po angielsku), wyjaśniony po [polsku](https://github.com/KosmaBB/Posma/blob/master/COMMERCIAL-LICENSE.pl.md) i po [angielsku](https://github.com/KosmaBB/Posma/blob/master/COMMERCIAL-LICENSE.md)
+- Lista zmian — [polski](CHANGELOG.md) · [English](../CHANGELOG.md)
+- Polityka bezpieczeństwa — [polski](SECURITY.md) · [English](../SECURITY.md)
+- Przewodnik dla współtwórców — [polski](CONTRIBUTING.md) · [English](../CONTRIBUTING.md)
+- Licencja — [tekst wiążący](https://github.com/KosmaBB/Posma/blob/master/LICENSE.md) (po angielsku), wyjaśniony po [polsku](COMMERCIAL-LICENSE.md) i po [angielsku](../COMMERCIAL-LICENSE.md)
 
 ## O dokładności
 

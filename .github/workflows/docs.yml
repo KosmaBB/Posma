@@ -48,7 +48,7 @@ jobs:
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: book
+          path: dev/book
 
   deploy:
     needs: build

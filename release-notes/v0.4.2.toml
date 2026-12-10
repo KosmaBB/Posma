@@ -1,0 +1,5 @@
+importance = "comfort"
+
+[notes]
+pl = "Pierwsze uruchomienie pyta o jedno naraz: najpierw o sprawdzanie aktualizacji, a przewodnik po aplikacji rusza dopiero po zamknięciu tego okna."
+en = "The first start asks one thing at a time: first about checking for updates, and the guided tour starts only once that window is closed."

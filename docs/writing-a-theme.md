@@ -307,6 +307,6 @@ Every theme meets these, in both modes:
 - A module scan runs inside your frame — Czyszczenie Temp is a safe one,
   since scanning only reads.
 
-Then follow [CONTRIBUTING.md](https://github.com/KosmaBB/Posma/blob/master/CONTRIBUTING.md),
+Then follow [CONTRIBUTING.md](CONTRIBUTING.md),
 with screenshots of both modes in the pull request. Contributions are
 accepted under the project's dual-licence terms.

@@ -24,21 +24,21 @@ any other bug. The user-facing README exists in both too:
 
 ## Design documents
 
-One longer-form document lives at the repository root and is the origin of
-much of what's described here:
+One longer-form document is the origin of much of what's described here:
 
-- [`Access_plan.md`](https://github.com/KosmaBB/Posma/blob/master/Access_plan.md) — the permission/capability
+- [`Access_plan.md`](pl/Access_plan.md) — the permission/capability
   system design (Polish). Section §3 holds the module × capability × OS
   matrix, §4 the broker design, §6 the implementation order. Referenced by
   name throughout the source.
 
 ## Policy documents
 
-These live at the repository root and exist in both English and Polish:
+They exist in both English and Polish; only the binding licence stays at the repository root:
 
-- Security policy — [English](https://github.com/KosmaBB/Posma/blob/master/SECURITY.md) · [polski](https://github.com/KosmaBB/Posma/blob/master/SECURITY.pl.md)
-- Contributing guide — [English](https://github.com/KosmaBB/Posma/blob/master/CONTRIBUTING.md) · [polski](https://github.com/KosmaBB/Posma/blob/master/CONTRIBUTING.pl.md)
-- Licence — [binding text](https://github.com/KosmaBB/Posma/blob/master/LICENSE.md), explained in [English](https://github.com/KosmaBB/Posma/blob/master/COMMERCIAL-LICENSE.md) and [polski](https://github.com/KosmaBB/Posma/blob/master/COMMERCIAL-LICENSE.pl.md)
+- Changelog — [English](CHANGELOG.md) · [polski](pl/CHANGELOG.md)
+- Security policy — [English](SECURITY.md) · [polski](pl/SECURITY.md)
+- Contributing guide — [English](CONTRIBUTING.md) · [polski](pl/CONTRIBUTING.md)
+- Licence — [binding text](https://github.com/KosmaBB/Posma/blob/master/LICENSE.md), explained in [English](COMMERCIAL-LICENSE.md) and [polski](pl/COMMERCIAL-LICENSE.md)
 
 ## A note on accuracy
 

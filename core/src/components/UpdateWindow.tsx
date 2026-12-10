@@ -70,8 +70,10 @@ interface Props {
 
 export function UpdateWindow({ app, settings }: Props) {
   const { settings: s, set } = settings
-  const { refreshModuleFiles, linuxProfile } = app
+  const { refreshModuleFiles, linuxProfile, runQueuedTour } = app
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' })
+  // True once the start (question, module installs, check) has run.
+  const [settled, setSettled] = useState(false)
   const lang = s.language === 'pl' ? 'pl' : 'en'
   const text = (value: Text) => value[lang] || value.pl
   const name = useCallback(
@@ -137,6 +139,7 @@ export function UpdateWindow({ app, settings }: Props) {
   const start = useRef(async (mode: UpdateMode) => {
     await modulesForNewCore().catch(() => setPhase({ kind: 'idle' }))
     if (mode === 'startup') await check(false)
+    setSettled(true)
   })
 
   useEffect(() => {
@@ -144,6 +147,11 @@ export function UpdateWindow({ app, settings }: Props) {
     else void start.current(s.updates)
     // Once per start, with the settings it began with.
   }, [])
+
+  // The tour asked for in onboarding opens only once this window has nothing more to show.
+  useEffect(() => {
+    if (settled && phase.kind === 'idle') runQueuedTour()
+  }, [settled, phase.kind, runQueuedTour])
 
   useEffect(() => {
     const manual = () => void check(true)

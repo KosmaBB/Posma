@@ -1,14 +1,14 @@
 # Commercial License — POSMA
 
-*[Wersja polska →](COMMERCIAL-LICENSE.pl.md)*
+*[Wersja polska →](pl/COMMERCIAL-LICENSE.md)*
 
 POSMA is **dual-licensed**:
 
 | Who you are | What applies | Cost |
 |---|---|---|
-| Private individual, home user, hobbyist | [PolyForm Noncommercial 1.0.0](LICENSE.md) | **Free** |
-| Student, teacher, academic researcher | [PolyForm Noncommercial 1.0.0](LICENSE.md) | **Free** |
-| Registered charity, public research, health, safety, environmental or government body | [PolyForm Noncommercial 1.0.0](LICENSE.md) | **Free** |
+| Private individual, home user, hobbyist | [PolyForm Noncommercial 1.0.0](https://github.com/KosmaBB/Posma/blob/master/LICENSE.md) | **Free** |
+| Student, teacher, academic researcher | [PolyForm Noncommercial 1.0.0](https://github.com/KosmaBB/Posma/blob/master/LICENSE.md) | **Free** |
+| Registered charity, public research, health, safety, environmental or government body | [PolyForm Noncommercial 1.0.0](https://github.com/KosmaBB/Posma/blob/master/LICENSE.md) | **Free** |
 | A company, or anyone using POSMA *for* a company | **This commercial license** | **Paid** |
 | A company or public/state institution with a prior arrangement | **This commercial license** | **Free — see below** |
 
@@ -59,7 +59,7 @@ for the business.
 
 > **Not legal advice.** This file summarises the licensing intent in plain
 > language. The binding noncommercial terms are the verbatim PolyForm text
-> in [LICENSE.md](LICENSE.md). Before selling commercial licenses or
+> in [LICENSE.md](https://github.com/KosmaBB/Posma/blob/master/LICENSE.md). Before selling commercial licenses or
 > relying on this arrangement in a dispute, have a qualified lawyer in your
 > jurisdiction review it — it was assembled by the project author, not by
 > counsel.

@@ -318,6 +318,6 @@ Każdy motyw spełnia to w obu trybach:
   skanowanie tylko czyta.
 
 Potem postępuj według
-[CONTRIBUTING.pl.md](https://github.com/KosmaBB/Posma/blob/master/CONTRIBUTING.pl.md),
+[CONTRIBUTING.md](CONTRIBUTING.md),
 ze zrzutami obu trybów w pull requeście. Wkład jest przyjmowany na
 warunkach podwójnej licencji projektu.

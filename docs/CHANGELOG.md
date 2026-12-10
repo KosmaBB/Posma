@@ -1,6 +1,16 @@
 # Changelog
 
-*[Wersja polska →](CHANGELOG.pl.md)*
+*[Wersja polska →](pl/CHANGELOG.md)*
+
+## 0.4.2 — 2026-12-10
+
+### Fixed
+
+- **The first start asks one thing at a time.** The question about checking for updates and the guided tour no longer open together: POSMA asks about updates first, and the tour starts once that window is closed.
+
+### Changed
+
+- **The changelog, security policy, contributing guide and licence explanation moved into `docs/`**, next to the rest of the documentation, and are part of the documentation site.
 
 ## 0.4.1 — 2026-12-08
 

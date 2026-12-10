@@ -1,6 +1,6 @@
 # Współtworzenie POSMA
 
-*[English version →](CONTRIBUTING.md)*
+*[English version →](../CONTRIBUTING.md)*
 
 Zgłoszenia i pull requesty są mile widziane. Ten plik opisuje zasady
 specyficzne dla tego projektu; jak wszystko działa, wyjaśnia
@@ -13,7 +13,7 @@ specyficzne dla tego projektu; jak wszystko działa, wyjaśnia
   rozmowy z nim wprost:
   `echo '{"cmd":"scan"}' | ./target/debug/<moduł>`.
 - **Kwestie bezpieczeństwa** — nie zakładaj publicznego zgłoszenia. Patrz
-  [SECURITY.pl.md](SECURITY.pl.md).
+  [SECURITY.md](SECURITY.md).
 - **Większe zmiany** — najpierw załóż zgłoszenie. Nowy moduł albo nowa
   operacja uprzywilejowana to rozmowa o projekcie, nie sama łatka.
 
@@ -60,7 +60,7 @@ robi kod, traktowana jest tutaj jak błąd.
 ## Praca z kodem
 
 Wymagania i kolejność budowania opisuje
-[docs/pl/building.md](docs/pl/building.md). W skrócie:
+[docs/pl/building.md](building.md). W skrócie:
 
 ```bash
 npm --prefix core install
@@ -92,7 +92,7 @@ maszynie wirtualnej, której nie szkoda.
 
 ## Licencja wkładu
 
-POSMA objęty jest podwójną licencją (patrz [LICENSE.md](LICENSE.md) oraz
-[COMMERCIAL-LICENSE.pl.md](COMMERCIAL-LICENSE.pl.md)). Przesyłając wkład,
+POSMA objęty jest podwójną licencją (patrz [LICENSE.md](https://github.com/KosmaBB/Posma/blob/master/LICENSE.md) oraz
+[COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md)). Przesyłając wkład,
 zgadzasz się, że jest on objęty tymi samymi warunkami, łącznie z komercyjnymi,
 żeby projekt mógł nadal być oferowany na obu.

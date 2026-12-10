@@ -1,14 +1,14 @@
 # Licencja komercyjna — POSMA
 
-*[English version →](COMMERCIAL-LICENSE.md)*
+*[English version →](../COMMERCIAL-LICENSE.md)*
 
 POSMA jest objęty **podwójną licencją**:
 
 | Kim jesteś | Co obowiązuje | Koszt |
 |---|---|---|
-| Osoba prywatna, użytkownik domowy, hobbysta | [PolyForm Noncommercial 1.0.0](LICENSE.md) | **Bezpłatnie** |
-| Uczeń, student, nauczyciel, pracownik naukowy | [PolyForm Noncommercial 1.0.0](LICENSE.md) | **Bezpłatnie** |
-| Organizacja charytatywna, instytucja badawcza, zdrowia, bezpieczeństwa, ochrony środowiska lub organ publiczny | [PolyForm Noncommercial 1.0.0](LICENSE.md) | **Bezpłatnie** |
+| Osoba prywatna, użytkownik domowy, hobbysta | [PolyForm Noncommercial 1.0.0](https://github.com/KosmaBB/Posma/blob/master/LICENSE.md) | **Bezpłatnie** |
+| Uczeń, student, nauczyciel, pracownik naukowy | [PolyForm Noncommercial 1.0.0](https://github.com/KosmaBB/Posma/blob/master/LICENSE.md) | **Bezpłatnie** |
+| Organizacja charytatywna, instytucja badawcza, zdrowia, bezpieczeństwa, ochrony środowiska lub organ publiczny | [PolyForm Noncommercial 1.0.0](https://github.com/KosmaBB/Posma/blob/master/LICENSE.md) | **Bezpłatnie** |
 | Firma lub ktokolwiek używający POSMA *na rzecz* firmy | **Ta licencja komercyjna** | **Odpłatnie** |
 | Firma lub podmiot publiczny po wcześniejszym uzgodnieniu | **Ta licencja komercyjna** | **Bezpłatnie — patrz niżej** |
 
@@ -61,7 +61,7 @@ licencjonowanie dla działalności gospodarczej.
 
 > **Wersja wiążąca.** Ten dokument jest wyjaśnieniem w języku polskim.
 > Wiążące warunki niekomercyjne to **anglojęzyczny tekst PolyForm** w pliku
-> [LICENSE.md](LICENSE.md) — tłumaczenie licencji nie zastępuje jej
+> [LICENSE.md](https://github.com/KosmaBB/Posma/blob/master/LICENSE.md) — tłumaczenie licencji nie zastępuje jej
 > oryginału.
 >
 > **To nie jest porada prawna.** Przed sprzedażą licencji komercyjnych lub

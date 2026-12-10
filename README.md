@@ -291,7 +291,7 @@ enough — and readable enough — to actually audit. So:
   for prompt-free use, where access is granted by the caller's verified user
   ID rather than by file permissions.
 
-Full design: [`Access_plan.md`](Access_plan.md). Shared implementation:
+Full design: [`Access_plan.md`](docs/pl/Access_plan.md). Shared implementation:
 [`crates/broker-common`](crates/broker-common).
 
 ## Roadmap
@@ -544,7 +544,7 @@ and sole copyright holder.
 All rights to the project, its name and its source are reserved by the
 author. Contributions are welcome under the terms in
 [Contributing](#contributing), and commercial licensing is arranged directly
-with the author — see [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
+with the author — see [COMMERCIAL-LICENSE.md](docs/COMMERCIAL-LICENSE.md).
 
 ## Website
 
@@ -572,14 +572,14 @@ a link back here.
 | [Writing a translation](https://kosmabb.github.io/Posma/writing-a-translation.html) | POSMA in your language — the file format, plural forms, the template, the check |
 | [Building and development](https://kosmabb.github.io/Posma/building.html) | Toolchain, build order, the sidecar sync step, testing |
 | [Linux distributions](https://kosmabb.github.io/Posma/distributions.html) | Which distributions POSMA runs on, what each module does there, and what was actually run to find out |
-| [`Access_plan.md`](Access_plan.md) | The original permission and capability design (Polish) |
+| [`Access_plan.md`](docs/pl/Access_plan.md) | The original permission and capability design (Polish) |
 
 | | |
 |---|---|
-| [SECURITY.md](SECURITY.md) · [po polsku](SECURITY.pl.md) | Reporting a vulnerability, and what is in and out of scope |
-| [CONTRIBUTING.md](CONTRIBUTING.md) · [po polsku](CONTRIBUTING.pl.md) | Ground rules, expectations and the development loop |
+| [SECURITY.md](docs/SECURITY.md) · [po polsku](docs/pl/SECURITY.md) | Reporting a vulnerability, and what is in and out of scope |
+| [CONTRIBUTING.md](docs/CONTRIBUTING.md) · [po polsku](docs/pl/CONTRIBUTING.md) | Ground rules, expectations and the development loop |
 | [LICENSE.md](LICENSE.md) | The binding noncommercial terms |
-| [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md) · [po polsku](COMMERCIAL-LICENSE.pl.md) | Who pays, who doesn't, and how to arrange it |
+| [COMMERCIAL-LICENSE.md](docs/COMMERCIAL-LICENSE.md) · [po polsku](docs/pl/COMMERCIAL-LICENSE.md) | Who pays, who doesn't, and how to arrange it |
 
 The documentation exists in English and in
 [Polish](https://kosmabb.github.io/Posma/pl/), as does everything a *user*
@@ -594,7 +594,7 @@ popularised:
 - **Free** for private individuals, research, education, charities and public
   bodies — under [PolyForm Noncommercial 1.0.0](LICENSE.md).
 - **Paid** for companies and commercial use — see
-  [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
+  [COMMERCIAL-LICENSE.md](docs/COMMERCIAL-LICENSE.md).
 
 **Free commercial licences are granted at the author's discretion.** Companies
 and public or state institutions can arrange free use of the paid tier by
@@ -609,8 +609,8 @@ companies are simply expected to pay for commercial use.
 
 ## Contributing
 
-Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md)
-for the full guide, and [SECURITY.md](SECURITY.md) for reporting anything
+Issues and pull requests are welcome — see [CONTRIBUTING.md](docs/CONTRIBUTING.md)
+for the full guide, and [SECURITY.md](docs/SECURITY.md) for reporting anything
 exploitable privately. Two ground rules, both non-negotiable because of what
 this software does:
 

@@ -1,6 +1,6 @@
 # Polityka bezpieczeństwa
 
-*[English version →](SECURITY.md)*
+*[English version →](../SECURITY.md)*
 
 POSMA wykonuje konserwację systemu i do części zadań prosi o uprawnienia
 administratora. Zgłoszenia dotyczące bezpieczeństwa traktowane są poważnie i
@@ -52,7 +52,7 @@ Wszystko, co pozwala komuś lub czemuś zrobić więcej, niż powinno:
 - **Brak zabezpieczeń w kodzie opisanym jako nieukończony** — brokery macOS i
   Windows nigdy nie działały na prawdziwym sprzęcie, a Windows nie ma w ogóle
   trybu demona. Zgłoszenia, że są niezweryfikowane, są słuszne, ale już znane;
-  patrz [docs/pl/security-model.md](docs/pl/security-model.md).
+  patrz [docs/pl/security-model.md](security-model.md).
 
 ## Wspierane wersje
 
@@ -62,7 +62,7 @@ wskazywać, które wersje otrzymują poprawki.
 
 ## Kontekst projektowy
 
-[docs/pl/security-model.md](docs/pl/security-model.md) opisuje model uprawnień w
+[docs/pl/security-model.md](security-model.md) opisuje model uprawnień w
 całości — co może sięgnąć do roota, co go przed tym powstrzymuje oraz jawną
 listę tego, co **nie** jest chronione. Przeczytanie go najpierw pozwoli
 stwierdzić, czy coś jest błędem, czy udokumentowanym ograniczeniem.

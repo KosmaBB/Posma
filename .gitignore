@@ -1,51 +1,17 @@
-# ---------------------------------------------------------------- builds
-# Rust workspace build output (~10 GB locally). Fully reproducible from
-# source with `cargo build`.
+/dev/
+
 /target/
 **/target/
-
-# Compiled sidecar binaries copied here by scripts/sync-sidecars.mjs.
-# Regenerate with that script — never commit binaries to the repo.
 /core/src-tauri/binaries/
 /core/src-tauri/gen/schemas/
-
-# Documentation site output (mdBook) — rebuilt by CI on every push.
-/book/
-
-# Frontend build output and dependencies
 node_modules/
 /core/dist/
 *.tsbuildinfo
+__pycache__/
 
-# ------------------------------------------------------- not part of the app
-# The marketing website lives in its own track and is not published here.
-/website/
-/frontend_plan.txt
-Project_plan.txt
-
-# The Discord bot is a separate project that happens to be developed in this
-# tree. It is not part of POSMA and is not published here — the whole
-# directory stays out, source included.
-/Discord/
-
-# Bot credentials. A Discord token is a full account takeover for the bot:
-# anyone holding it can act as it, in every server it has joined.
 token.txt
 *token*.json
 bot-config.json
-
-# Design/planning artefacts kept locally (hand-drawn mind map etc.).
-# Both spellings: the file predates the POSAM->POSMA rename.
-/POSMAv1.jpg
-/POSAMv1.jpg
-
-# ------------------------------------------------------------- security
-# Local editor and tooling state. Can hold absolute paths to unrelated
-# private projects on this machine.
-.vscode/
-.idea/
-
-# Anything holding real credentials or machine-specific config
 .env
 .env.*
 *.local
@@ -55,26 +21,18 @@ secrets.*
 *.p12
 *.pfx
 *.keystore
-
-# Signing / release material for Tauri updater — publishing the private
-# key would let anyone ship a signed "update" to POSMA users.
 *.jks
 tauri-private.key
 *.tauri-key
 
-# ------------------------------------------------ user data produced at runtime
-# POSMA's own state, written into the OS app-data dir in normal use, but
-# easy to end up in the tree while testing. The vault is an encrypted
-# password database — it must never be committed.
 vault.db
 vault.db-*
 permissions.json
 posma-*.log
 
-# --------------------------------------------------------------- OS noise
+.idea/
 .DS_Store
 Thumbs.db
 desktop.ini
 *~
 *.swp
-__pycache__/
