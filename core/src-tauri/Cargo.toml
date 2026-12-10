@@ -31,7 +31,7 @@ sha2 = "0.10"
 ureq = { version = "2", default-features = false, features = ["tls"] }
 # The signed index of versions (index.rs): minisign, as the Tauri updater uses.
 minisign-verify = "0.2"
-base64 = "0.22"
+base64 = "0.23"
 # Without its "zip" feature: that unpacks only zipped Windows installers (the
 # old v1 format) and AppImages, neither of which POSMA ships, and pulls in a
 # zip crate with known advisories. macOS's .app.tar.gz unpacks without it.
