@@ -1,0 +1,912 @@
+{
+ "schema": 1,
+ "generated": "2026-12-10T02:19:49.676Z",
+ "core": {
+  "versions": [
+   {
+    "version": "0.4.2",
+    "date": "2026-12-10T02:19:34Z",
+    "importance": "comfort",
+    "notes": {
+     "pl": "Pierwsze uruchomienie pyta o jedno naraz: najpierw o sprawdzanie aktualizacji, a przewodnik po aplikacji rusza dopiero po zamknięciu tego okna.",
+     "en": "The first start asks one thing at a time: first about checking for updates, and the guided tour starts only once that window is closed."
+    },
+    "files": {
+     "x86_64-unknown-linux-gnu": [
+      {
+       "name": "Posma-Linux-0.4.2.deb",
+       "sha256": "affff96ee1cf8076cc18a01e12696307b066cef7744c8dc665cc42c30e22967a",
+       "size": 8891086
+      },
+      {
+       "name": "Posma-Linux-0.4.2.pkg.tar.zst",
+       "sha256": "bb37b171423216c3a6a0ad5c6c431c62692a518c17f991a49a042f369bbc3dad",
+       "size": 8432986
+      },
+      {
+       "name": "Posma-Linux-0.4.2.rpm",
+       "sha256": "b2534133d01797fd499bbd472f10d94b9c8ca27142b223e3c8c47d361919831a",
+       "size": 8891689
+      }
+     ],
+     "x86_64-pc-windows-msvc": [
+      {
+       "name": "Posma-Windows-0.4.2.exe",
+       "sha256": "715b517799e340eaddc69d3cfeebf0e9952b326b9cfbca8c5bdebd0c6eb40d34",
+       "size": 6722772
+      }
+     ],
+     "x86_64-apple-darwin": [
+      {
+       "name": "Posma-macOS-0.4.2.dmg",
+       "sha256": "c1573a894fbc02be2dcfedc30e03430b1e440f7fdca5c7b285e3d487d35bc99c",
+       "size": 15798475
+      }
+     ],
+     "aarch64-apple-darwin": [
+      {
+       "name": "Posma-macOS-0.4.2.dmg",
+       "sha256": "c1573a894fbc02be2dcfedc30e03430b1e440f7fdca5c7b285e3d487d35bc99c",
+       "size": 15798475
+      }
+     ]
+    }
+   },
+   {
+    "version": "0.4.1",
+    "date": "2026-12-08T20:08:11Z",
+    "importance": "important",
+    "notes": {
+     "pl": "Aktualizacje w aplikacji: POSMA sprawdza nowe wersje (tak, jak ustawisz) i instaluje je sama. Moduły pobiera osobno, tylko te, które włączysz, a każdy plik sprawdza z podpisanym spisem wersji. Do tego poprawki bezpieczeństwa brokerów: instalują tylko paczkę POSMA z podpisanego spisu i nie dają się oszukać podmianą folderu w trakcie kopiowania.",
+     "en": "In-app updates: POSMA checks for new versions (as you set it) and installs them itself. It downloads modules separately, only those you turn on, and checks every file against a signed list of versions. Plus security fixes in the brokers: they install only a POSMA package from the signed list and cannot be fooled by a folder swapped mid-copy."
+    },
+    "files": {
+     "x86_64-unknown-linux-gnu": [
+      {
+       "name": "Posma-Linux-0.4.1.deb",
+       "sha256": "e48662357d00daa3aebc0d830db496e5f5091615d11dd86cc846720d0e83b6cd",
+       "size": 8890692
+      },
+      {
+       "name": "Posma-Linux-0.4.1.pkg.tar.zst",
+       "sha256": "d5fd8286e8b7bfb19ce13dd8e19f784aa9cca7bb0a7e1370c31542e61002ca13",
+       "size": 8433894
+      },
+      {
+       "name": "Posma-Linux-0.4.1.rpm",
+       "sha256": "65055ce36852da6cea6a9655a9ce792888396ec03805c345bfd89a5b6dc8368f",
+       "size": 8891610
+      }
+     ],
+     "x86_64-pc-windows-msvc": [
+      {
+       "name": "Posma-Windows-0.4.1.exe",
+       "sha256": "8bf376818bfc50208c5e31e0bb444ff62296c749cc5794853946fd24a923419b",
+       "size": 6725213
+      }
+     ],
+     "x86_64-apple-darwin": [
+      {
+       "name": "Posma-macOS-0.4.1.dmg",
+       "sha256": "f2e4cd039ecb86be030e29868e3b0e4cca4ddf3b0b95dd280d017164d4c1b94e",
+       "size": 15802958
+      }
+     ],
+     "aarch64-apple-darwin": [
+      {
+       "name": "Posma-macOS-0.4.1.dmg",
+       "sha256": "f2e4cd039ecb86be030e29868e3b0e4cca4ddf3b0b95dd280d017164d4c1b94e",
+       "size": 15802958
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "modules": {
+  "autostart": {
+   "versions": [
+    {
+     "version": "0.1.0",
+     "date": "2026-12-06T03:53:40Z",
+     "importance": "comfort",
+     "notes": {
+      "pl": "Pierwsze wydanie jako osobny moduł: POSMA pobiera go dopiero, gdy go włączysz.",
+      "en": "First release as a module of its own: POSMA downloads it only when you turn it on."
+     },
+     "files": {
+      "x86_64-pc-windows-msvc": [
+       {
+        "name": "posma-autostart-x86_64-pc-windows-msvc.exe",
+        "sha256": "2a0f63d48111bbdf733529e6f499507f9e6d7c155538c29e7ec5471bbd096035",
+        "size": 416256
+       }
+      ],
+      "x86_64-unknown-linux-gnu": [
+       {
+        "name": "posma-autostart-x86_64-unknown-linux-gnu",
+        "sha256": "406e35ebaf2b681f8600532c5330b35fbbd24256219acc6dc1479416a0aabf62",
+        "size": 460008
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "big-files": {
+   "versions": [
+    {
+     "version": "0.1.0",
+     "date": "2026-12-06T03:53:46Z",
+     "importance": "comfort",
+     "notes": {
+      "pl": "Pierwsze wydanie jako osobny moduł: POSMA pobiera go dopiero, gdy go włączysz.",
+      "en": "First release as a module of its own: POSMA downloads it only when you turn it on."
+     },
+     "files": {
+      "aarch64-apple-darwin": [
+       {
+        "name": "posma-big-files-aarch64-apple-darwin",
+        "sha256": "d2c8c5e2f03962d6d346bd3cec91b2a770d9e5241a17552e3a12fce0288086d0",
+        "size": 418880
+       }
+      ],
+      "x86_64-apple-darwin": [
+       {
+        "name": "posma-big-files-x86_64-apple-darwin",
+        "sha256": "c3ae9ee133fcc2390851070ca42e40d1030835b6d0be37f433613a55ee95ad13",
+        "size": 419720
+       }
+      ],
+      "x86_64-pc-windows-msvc": [
+       {
+        "name": "posma-big-files-x86_64-pc-windows-msvc.exe",
+        "sha256": "9208f89253fb740698f5e887e540ca40ffaab68ca1d20d4098a52868d1bc589b",
+        "size": 295936
+       }
+      ],
+      "x86_64-unknown-linux-gnu": [
+       {
+        "name": "posma-big-files-x86_64-unknown-linux-gnu",
+        "sha256": "cb673227bc586e82e1ec7fbfba6f9d61e4d74c8663948d786b4dc6f439ee7dc3",
+        "size": 438160
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "bloatware": {
+   "versions": [
+    {
+     "version": "0.1.0",
+     "date": "2026-12-06T03:53:52Z",
+     "importance": "comfort",
+     "notes": {
+      "pl": "Pierwsze wydanie jako osobny moduł: POSMA pobiera go dopiero, gdy go włączysz.",
+      "en": "First release as a module of its own: POSMA downloads it only when you turn it on."
+     },
+     "files": {
+      "x86_64-pc-windows-msvc": [
+       {
+        "name": "posma-bloatware-x86_64-pc-windows-msvc.exe",
+        "sha256": "c78ca3ad4896e597412fd689158365df95cfef7c8e450b5d90511442ead4569d",
+        "size": 375296
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "browser-hygiene": {
+   "versions": [
+    {
+     "version": "0.1.1",
+     "date": "2026-12-08T19:11:57Z",
+     "importance": "comfort",
+     "notes": {
+      "pl": "Znajduje Operę: jej profil leży bezpośrednio w folderze przeglądarki, a pamięć podręczna w osobnym miejscu.",
+      "en": "Finds Opera: its profile sits directly in the browser's folder and its cache in a separate place."
+     },
+     "files": {
+      "aarch64-apple-darwin": [
+       {
+        "name": "posma-browser-hygiene-aarch64-apple-darwin",
+        "sha256": "48582758b3df21e861c705e7ed3b96868ccc6c32c0813f830f2286dc11230794",
+        "size": 453744
+       }
+      ],
+      "x86_64-apple-darwin": [
+       {
+        "name": "posma-browser-hygiene-x86_64-apple-darwin",
+        "sha256": "df29b25b4db1415fa9fb5d891a6c31285f5e10b3da47e176659e673d39146441",
+        "size": 458424
+       }
+      ],
+      "x86_64-pc-windows-msvc": [
+       {
+        "name": "posma-browser-hygiene-x86_64-pc-windows-msvc.exe",
+        "sha256": "790f9331e2d017388b6a02d1d535b837e54900bffcddbb1c7f4083012f478a62",
+        "size": 403968
+       }
+      ],
+      "x86_64-unknown-linux-gnu": [
+       {
+        "name": "posma-browser-hygiene-x86_64-unknown-linux-gnu",
+        "sha256": "38d6985cff4ce5d7b1e4fef2c65f4ca16ed14492d1cca9064dba870c836134eb",
+        "size": 445304
+       }
+      ]
+     }
+    },
+    {
+     "version": "0.1.0",
+     "date": "2026-12-06T03:53:59Z",
+     "importance": "comfort",
+     "notes": {
+      "pl": "Pierwsze wydanie jako osobny moduł: POSMA pobiera go dopiero, gdy go włączysz.",
+      "en": "First release as a module of its own: POSMA downloads it only when you turn it on."
+     },
+     "files": {
+      "aarch64-apple-darwin": [
+       {
+        "name": "posma-browser-hygiene-aarch64-apple-darwin",
+        "sha256": "a692dd000aed9b1b41dc85047c76a9aaf27ba69be175f2a045f3c746982c7f90",
+        "size": 453728
+       }
+      ],
+      "x86_64-apple-darwin": [
+       {
+        "name": "posma-browser-hygiene-x86_64-apple-darwin",
+        "sha256": "3b26fd0e3978c3e98b1be662d779492788d41f92850611c8b3e323e8a5b6114e",
+        "size": 450232
+       }
+      ],
+      "x86_64-pc-windows-msvc": [
+       {
+        "name": "posma-browser-hygiene-x86_64-pc-windows-msvc.exe",
+        "sha256": "fd3533d2cd98121875412fc42fdca7af3af0b342d98283346cdbe37bc4d95874",
+        "size": 398848
+       }
+      ],
+      "x86_64-unknown-linux-gnu": [
+       {
+        "name": "posma-browser-hygiene-x86_64-unknown-linux-gnu",
+        "sha256": "dd0f4f650d8460033eaf79331d0956c365a23060ad5b8469e84a679bc78cdb7b",
+        "size": 440760
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "desktop-theme": {
+   "versions": [
+    {
+     "version": "0.1.0",
+     "date": "2026-12-06T03:54:04Z",
+     "importance": "comfort",
+     "notes": {
+      "pl": "Pierwsze wydanie jako osobny moduł: POSMA pobiera go dopiero, gdy go włączysz.",
+      "en": "First release as a module of its own: POSMA downloads it only when you turn it on."
+     },
+     "files": {
+      "x86_64-unknown-linux-gnu": [
+       {
+        "name": "posma-desktop-theme-x86_64-unknown-linux-gnu",
+        "sha256": "7a35040d71b533fbff6689b862bd9410c1d63f027d163ffbbd9e3801fa8b4563",
+        "size": 569944
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "disk-map": {
+   "versions": [
+    {
+     "version": "0.1.0",
+     "date": "2026-12-06T03:54:10Z",
+     "importance": "comfort",
+     "notes": {
+      "pl": "Pierwsze wydanie jako osobny moduł: POSMA pobiera go dopiero, gdy go włączysz.",
+      "en": "First release as a module of its own: POSMA downloads it only when you turn it on."
+     },
+     "files": {
+      "aarch64-apple-darwin": [
+       {
+        "name": "posma-disk-map-aarch64-apple-darwin",
+        "sha256": "e04b06c9e9eda7e4febb2fca72d6976d29562605746f0b58e10e3a6f100a3f68",
+        "size": 402480
+       }
+      ],
+      "x86_64-apple-darwin": [
+       {
+        "name": "posma-disk-map-x86_64-apple-darwin",
+        "sha256": "7bba7eb88ba1fd7de8b931019573a580ded3d882f183b04bfac7dd4cb7ddec22",
+        "size": 403440
+       }
+      ],
+      "x86_64-pc-windows-msvc": [
+       {
+        "name": "posma-disk-map-x86_64-pc-windows-msvc.exe",
+        "sha256": "163d131ef51f14b8a7a72504c9cbda947d0e1562a868ea66881c52d88a7de52f",
+        "size": 272896
+       }
+      ],
+      "x86_64-unknown-linux-gnu": [
+       {
+        "name": "posma-disk-map-x86_64-unknown-linux-gnu",
+        "sha256": "6736f65bf4a1ce12a05a181d1d52ab773470bbc8152f3b9e4586bd6fe0fb202b",
+        "size": 421296
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "duplicates": {
+   "versions": [
+    {
+     "version": "0.1.0",
+     "date": "2026-12-06T03:54:16Z",
+     "importance": "comfort",
+     "notes": {
+      "pl": "Pierwsze wydanie jako osobny moduł: POSMA pobiera go dopiero, gdy go włączysz.",
+      "en": "First release as a module of its own: POSMA downloads it only when you turn it on."
+     },
+     "files": {
+      "aarch64-apple-darwin": [
+       {
+        "name": "posma-duplicates-aarch64-apple-darwin",
+        "sha256": "004e1fdd165fae67eef93c08a378556de08e7caacc6291c3ca56591205c1ffa6",
+        "size": 534944
+       }
+      ],
+      "x86_64-apple-darwin": [
+       {
+        "name": "posma-duplicates-x86_64-apple-darwin",
+        "sha256": "00be2bcccea058485125760337f256c19a1c6ae684cd976afe4ccefea0648a38",
+        "size": 551256
+       }
+      ],
+      "x86_64-pc-windows-msvc": [
+       {
+        "name": "posma-duplicates-x86_64-pc-windows-msvc.exe",
+        "sha256": "9d860b43057cec3138bb717cdae21412b4c05cbf3c70b46cb7657548411e7176",
+        "size": 458752
+       }
+      ],
+      "x86_64-unknown-linux-gnu": [
+       {
+        "name": "posma-duplicates-x86_64-unknown-linux-gnu",
+        "sha256": "f4c4164703c250a497094903193a0a444913473708af2a5b784144fa9ea993d8",
+        "size": 583032
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "grub-editor": {
+   "versions": [
+    {
+     "version": "0.1.0",
+     "date": "2026-12-06T03:54:22Z",
+     "importance": "comfort",
+     "notes": {
+      "pl": "Pierwsze wydanie jako osobny moduł: POSMA pobiera go dopiero, gdy go włączysz.",
+      "en": "First release as a module of its own: POSMA downloads it only when you turn it on."
+     },
+     "files": {
+      "x86_64-unknown-linux-gnu": [
+       {
+        "name": "posma-grub-editor-x86_64-unknown-linux-gnu",
+        "sha256": "89f717d485e0e6222077e2eb1d367de7581551232f8804e19e76fd09cd8ba0f9",
+        "size": 482856
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "health-monitor": {
+   "versions": [
+    {
+     "version": "0.1.0",
+     "date": "2026-12-06T03:54:29Z",
+     "importance": "comfort",
+     "notes": {
+      "pl": "Pierwsze wydanie jako osobny moduł: POSMA pobiera go dopiero, gdy go włączysz.",
+      "en": "First release as a module of its own: POSMA downloads it only when you turn it on."
+     },
+     "files": {
+      "aarch64-apple-darwin": [
+       {
+        "name": "posma-health-monitor-aarch64-apple-darwin",
+        "sha256": "eca559fc3c79a9511b408e53044016545d5949331cab4c0bf5844ca5bc69a3d7",
+        "size": 573696
+       }
+      ],
+      "x86_64-apple-darwin": [
+       {
+        "name": "posma-health-monitor-x86_64-apple-darwin",
+        "sha256": "e379181ed8288f3d52754b1fe62bc48bf280eaf747d77fb7abc5c83c61ab26c0",
+        "size": 585568
+       }
+      ],
+      "x86_64-pc-windows-msvc": [
+       {
+        "name": "posma-health-monitor-x86_64-pc-windows-msvc.exe",
+        "sha256": "b8763d0f7962dd6d31ac02cb1a0216a7f5aadcc87502aac50aad94a80a865fc7",
+        "size": 554496
+       }
+      ],
+      "x86_64-unknown-linux-gnu": [
+       {
+        "name": "posma-health-monitor-x86_64-unknown-linux-gnu",
+        "sha256": "bdb3d77f71fccdefffe1f53e2960d456cdf4a261ae2c1e0204983de9ff6844cb",
+        "size": 724336
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "journald-trim": {
+   "versions": [
+    {
+     "version": "0.1.0",
+     "date": "2026-12-06T03:54:35Z",
+     "importance": "comfort",
+     "notes": {
+      "pl": "Pierwsze wydanie jako osobny moduł: POSMA pobiera go dopiero, gdy go włączysz.",
+      "en": "First release as a module of its own: POSMA downloads it only when you turn it on."
+     },
+     "files": {
+      "x86_64-unknown-linux-gnu": [
+       {
+        "name": "posma-journald-trim-x86_64-unknown-linux-gnu",
+        "sha256": "8df475fe66db8525f13aeadc141a3c7dfbf3013d67126f1928c8090ecfd6d22d",
+        "size": 377480
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "kernel-mgr": {
+   "versions": [
+    {
+     "version": "0.1.0",
+     "date": "2026-12-06T03:54:40Z",
+     "importance": "comfort",
+     "notes": {
+      "pl": "Pierwsze wydanie jako osobny moduł: POSMA pobiera go dopiero, gdy go włączysz.",
+      "en": "First release as a module of its own: POSMA downloads it only when you turn it on."
+     },
+     "files": {
+      "x86_64-unknown-linux-gnu": [
+       {
+        "name": "posma-kernel-mgr-x86_64-unknown-linux-gnu",
+        "sha256": "94fd2edb0b5a35b435ef205bfeade97e9bb121cb307a271505ba9cd41d922935",
+        "size": 478616
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "macos-slim": {
+   "versions": [
+    {
+     "version": "0.1.0",
+     "date": "2026-12-06T03:54:46Z",
+     "importance": "comfort",
+     "notes": {
+      "pl": "Pierwsze wydanie jako osobny moduł: POSMA pobiera go dopiero, gdy go włączysz.",
+      "en": "First release as a module of its own: POSMA downloads it only when you turn it on."
+     },
+     "files": {
+      "aarch64-apple-darwin": [
+       {
+        "name": "posma-macos-slim-aarch64-apple-darwin",
+        "sha256": "5902d79046e13ecf5e7eed493ccf09099d950d64a15b61e8967da5e2caa8c38f",
+        "size": 402480
+       }
+      ],
+      "x86_64-apple-darwin": [
+       {
+        "name": "posma-macos-slim-x86_64-apple-darwin",
+        "sha256": "c55ff9ead373fb6ef21b74dd7996e7f1f66afd9523b3638d4bc8fecfc15219b0",
+        "size": 399360
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "metadata": {
+   "versions": [
+    {
+     "version": "0.1.0",
+     "date": "2026-12-06T03:54:51Z",
+     "importance": "comfort",
+     "notes": {
+      "pl": "Pierwsze wydanie jako osobny moduł: POSMA pobiera go dopiero, gdy go włączysz.",
+      "en": "First release as a module of its own: POSMA downloads it only when you turn it on."
+     },
+     "files": {
+      "aarch64-apple-darwin": [
+       {
+        "name": "posma-metadata-aarch64-apple-darwin",
+        "sha256": "cda29e2b17ac79607068138159744b570c6693eb1e3605f4e2e40abaad34c250",
+        "size": 485152
+       }
+      ],
+      "x86_64-apple-darwin": [
+       {
+        "name": "posma-metadata-x86_64-apple-darwin",
+        "sha256": "80630f4c515623ad6fbd16859e5cb12c15d9bba153fd60604a8a372843156fa9",
+        "size": 489496
+       }
+      ],
+      "x86_64-pc-windows-msvc": [
+       {
+        "name": "posma-metadata-x86_64-pc-windows-msvc.exe",
+        "sha256": "c46bba5f40d3492e0727074f0e9aa1939966f137e2058f10c922dd6499aa1bcb",
+        "size": 374784
+       }
+      ],
+      "x86_64-unknown-linux-gnu": [
+       {
+        "name": "posma-metadata-x86_64-unknown-linux-gnu",
+        "sha256": "e04544eed86dfe9d76ec7aabc6b4d78964221e3a86afe805f14d74dfc4b56f7a",
+        "size": 512672
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "pkg-cache": {
+   "versions": [
+    {
+     "version": "0.1.0",
+     "date": "2026-12-06T03:54:57Z",
+     "importance": "comfort",
+     "notes": {
+      "pl": "Pierwsze wydanie jako osobny moduł: POSMA pobiera go dopiero, gdy go włączysz.",
+      "en": "First release as a module of its own: POSMA downloads it only when you turn it on."
+     },
+     "files": {
+      "x86_64-unknown-linux-gnu": [
+       {
+        "name": "posma-pkg-cache-x86_64-unknown-linux-gnu",
+        "sha256": "656b00e305a7ec75c1131eb6224805a9f4c682851905e849b54bce00a92f6fca",
+        "size": 475072
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "services": {
+   "versions": [
+    {
+     "version": "0.1.0",
+     "date": "2026-12-06T03:55:03Z",
+     "importance": "comfort",
+     "notes": {
+      "pl": "Pierwsze wydanie jako osobny moduł: POSMA pobiera go dopiero, gdy go włączysz.",
+      "en": "First release as a module of its own: POSMA downloads it only when you turn it on."
+     },
+     "files": {
+      "x86_64-pc-windows-msvc": [
+       {
+        "name": "posma-services-x86_64-pc-windows-msvc.exe",
+        "sha256": "40ea3e45311bdca3f0e2b53fef943503e8ce4a49f7dfd89e4b9e9cc2b29d23d8",
+        "size": 333824
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "shredder": {
+   "versions": [
+    {
+     "version": "0.1.0",
+     "date": "2026-12-06T03:55:08Z",
+     "importance": "comfort",
+     "notes": {
+      "pl": "Pierwsze wydanie jako osobny moduł: POSMA pobiera go dopiero, gdy go włączysz.",
+      "en": "First release as a module of its own: POSMA downloads it only when you turn it on."
+     },
+     "files": {
+      "aarch64-apple-darwin": [
+       {
+        "name": "posma-shredder-aarch64-apple-darwin",
+        "sha256": "adba563858f1d87a065eea3bbcab05f929a94794db0604de73898d009bfde7cb",
+        "size": 402640
+       }
+      ],
+      "x86_64-apple-darwin": [
+       {
+        "name": "posma-shredder-x86_64-apple-darwin",
+        "sha256": "7e2777839dae9d9c286ca3c74ca3fdbd06fd33cf4c5f08e76d8a13f78c63b3a8",
+        "size": 391320
+       }
+      ],
+      "x86_64-pc-windows-msvc": [
+       {
+        "name": "posma-shredder-x86_64-pc-windows-msvc.exe",
+        "sha256": "4c4cff419c265829443ab1bb2480eb6d62d81a4a36118c1e5c5f6e64b1f22d26",
+        "size": 263168
+       }
+      ],
+      "x86_64-unknown-linux-gnu": [
+       {
+        "name": "posma-shredder-x86_64-unknown-linux-gnu",
+        "sha256": "108a1c9c6b410d32c0494746eed5b317ff43a2ac2f0fbf1de66ce4108c62eee0",
+        "size": 420064
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "temp-clean": {
+   "versions": [
+    {
+     "version": "0.1.1",
+     "date": "2026-12-08T19:12:04Z",
+     "importance": "comfort",
+     "notes": {
+      "pl": "Na Windows opróżnia też Kosz na każdym dysku i proponuje więcej pamięci podręcznych aplikacji (stara pamięć przeglądarki, miniatury Eksploratora, pobrane paczki menedżerów), każdą do zaznaczenia osobno.",
+      "en": "On Windows it also empties the Recycle Bin on every drive and offers more application caches (the old web cache, Explorer's thumbnails, package managers' downloads), each picked on its own."
+     },
+     "files": {
+      "aarch64-apple-darwin": [
+       {
+        "name": "posma-temp-clean-aarch64-apple-darwin",
+        "sha256": "0d16fdc88377b94b4f4e95f0aa646255fd64bb470dc9e13db23f218494ee8950",
+        "size": 435712
+       }
+      ],
+      "x86_64-apple-darwin": [
+       {
+        "name": "posma-temp-clean-x86_64-apple-darwin",
+        "sha256": "a48a4ac88b7d4d8b983c9222e069e9bd9df1f0beb629dd6d5d2607b4a114e90d",
+        "size": 432352
+       }
+      ],
+      "x86_64-pc-windows-msvc": [
+       {
+        "name": "posma-temp-clean-x86_64-pc-windows-msvc.exe",
+        "sha256": "2956099aa55a04c8a4be5da0c8caa3d0c188ab7ad75b96fd472112e11de289f4",
+        "size": 326144
+       }
+      ],
+      "x86_64-unknown-linux-gnu": [
+       {
+        "name": "posma-temp-clean-x86_64-unknown-linux-gnu",
+        "sha256": "f6a3a560f7dbcdcecb1f6637a5617891c2ae66eba898fd291ba1c2d6bed7362d",
+        "size": 458416
+       }
+      ]
+     }
+    },
+    {
+     "version": "0.1.0",
+     "date": "2026-12-06T03:55:14Z",
+     "importance": "comfort",
+     "notes": {
+      "pl": "Pierwsze wydanie jako osobny moduł: POSMA pobiera go dopiero, gdy go włączysz.",
+      "en": "First release as a module of its own: POSMA downloads it only when you turn it on."
+     },
+     "files": {
+      "aarch64-apple-darwin": [
+       {
+        "name": "posma-temp-clean-aarch64-apple-darwin",
+        "sha256": "5bf2b830b697280b1e0daf2c7a0362b4291a3cc81c18602fe96242990c5b791e",
+        "size": 435712
+       }
+      ],
+      "x86_64-apple-darwin": [
+       {
+        "name": "posma-temp-clean-x86_64-apple-darwin",
+        "sha256": "1a604fc6fff7f5ce656068ead4a36109d34823d753d4700650102c353cc5a6df",
+        "size": 432352
+       }
+      ],
+      "x86_64-pc-windows-msvc": [
+       {
+        "name": "posma-temp-clean-x86_64-pc-windows-msvc.exe",
+        "sha256": "284a1293384b23cbca5a387a31b11ebfbf9b708f4fb6bd9a4b4ad366a16d6b28",
+        "size": 313344
+       }
+      ],
+      "x86_64-unknown-linux-gnu": [
+       {
+        "name": "posma-temp-clean-x86_64-unknown-linux-gnu",
+        "sha256": "990b3dfdab73dee7b71ca74d788d79dd60d18aa8c81e3d852012152e4d8fc19f",
+        "size": 458400
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "time-machine": {
+   "versions": [
+    {
+     "version": "0.1.0",
+     "date": "2026-12-06T03:55:21Z",
+     "importance": "comfort",
+     "notes": {
+      "pl": "Pierwsze wydanie jako osobny moduł: POSMA pobiera go dopiero, gdy go włączysz.",
+      "en": "First release as a module of its own: POSMA downloads it only when you turn it on."
+     },
+     "files": {
+      "aarch64-apple-darwin": [
+       {
+        "name": "posma-time-machine-aarch64-apple-darwin",
+        "sha256": "d6fa8a74721d96c14d120c0b2972ce232da79ca557b655887481e8697f6c5aad",
+        "size": 403712
+       }
+      ],
+      "x86_64-apple-darwin": [
+       {
+        "name": "posma-time-machine-x86_64-apple-darwin",
+        "sha256": "50e99003b6051cbac82ac518bcaecddd9a7d7ff8a54236fcf86b45ad121267d7",
+        "size": 404640
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "uninstaller": {
+   "versions": [
+    {
+     "version": "0.1.0",
+     "date": "2026-12-06T03:55:26Z",
+     "importance": "comfort",
+     "notes": {
+      "pl": "Pierwsze wydanie jako osobny moduł: POSMA pobiera go dopiero, gdy go włączysz.",
+      "en": "First release as a module of its own: POSMA downloads it only when you turn it on."
+     },
+     "files": {
+      "x86_64-pc-windows-msvc": [
+       {
+        "name": "posma-uninstaller-x86_64-pc-windows-msvc.exe",
+        "sha256": "714f1e4ff10005c72905da71d5315cb19aae7e6f0f9ab61e26601ac3b5cee034",
+        "size": 505856
+       }
+      ],
+      "x86_64-unknown-linux-gnu": [
+       {
+        "name": "posma-uninstaller-x86_64-unknown-linux-gnu",
+        "sha256": "a2d8ab6da948ac0c83b8ce05901da52032993778edc33cb8011b8b9444ceed81",
+        "size": 663024
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "vault": {
+   "versions": [
+    {
+     "version": "0.1.0",
+     "date": "2026-12-06T03:55:36Z",
+     "importance": "comfort",
+     "notes": {
+      "pl": "Pierwsze wydanie jako osobny moduł: POSMA pobiera go dopiero, gdy go włączysz.",
+      "en": "First release as a module of its own: POSMA downloads it only when you turn it on."
+     },
+     "files": {
+      "aarch64-apple-darwin": [
+       {
+        "name": "posma-vault-aarch64-apple-darwin",
+        "sha256": "11c4823e057649f7bbaa56eee2229d596dfda57e9afe26cf0389e7a0d3a2751c",
+        "size": 2348752
+       }
+      ],
+      "x86_64-apple-darwin": [
+       {
+        "name": "posma-vault-x86_64-apple-darwin",
+        "sha256": "6648138adcda1b7b12c8f139b772d30e842cb0b2bc113ec1047ec1cedd204075",
+        "size": 2408512
+       }
+      ],
+      "x86_64-pc-windows-msvc": [
+       {
+        "name": "posma-vault-x86_64-pc-windows-msvc.exe",
+        "sha256": "d8097526b55274f89d18e2a98e79b914230c27804ac96b99e9dba7df022715d6",
+        "size": 2277376
+       }
+      ],
+      "x86_64-unknown-linux-gnu": [
+       {
+        "name": "posma-vault-x86_64-unknown-linux-gnu",
+        "sha256": "de3070d074c3733163b0692f71d053dc25b8622af57b0553dedb3b2b9813c452",
+        "size": 4684408
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "winget-ui": {
+   "versions": [
+    {
+     "version": "0.1.1",
+     "date": "2026-12-08T19:12:12Z",
+     "importance": "important",
+     "notes": {
+      "pl": "Poprawnie czyta listę winget, gdy Windows jest w języku, w którym nagłówek kolumny ma dwa słowa (np. hiszpański). Wcześniej kolumny się rozjeżdżały.",
+      "en": "Reads winget's list correctly when Windows is in a language whose column headers take two words (Spanish, for example). Before, the columns came apart."
+     },
+     "files": {
+      "x86_64-pc-windows-msvc": [
+       {
+        "name": "posma-winget-ui-x86_64-pc-windows-msvc.exe",
+        "sha256": "6a6519d06a87b245534ea6c10d74375855cb9f3f8f42e7ed6d08832b09a56b3c",
+        "size": 317440
+       }
+      ]
+     }
+    },
+    {
+     "version": "0.1.0",
+     "date": "2026-12-06T03:55:41Z",
+     "importance": "comfort",
+     "notes": {
+      "pl": "Pierwsze wydanie jako osobny moduł: POSMA pobiera go dopiero, gdy go włączysz.",
+      "en": "First release as a module of its own: POSMA downloads it only when you turn it on."
+     },
+     "files": {
+      "x86_64-pc-windows-msvc": [
+       {
+        "name": "posma-winget-ui-x86_64-pc-windows-msvc.exe",
+        "sha256": "a4baadd5219ac4439ffa1f06720ee59b1c6c9c5c7f57cab820b90602f55dcb64",
+        "size": 314368
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "xcode-cache": {
+   "versions": [
+    {
+     "version": "0.1.0",
+     "date": "2026-12-06T03:55:47Z",
+     "importance": "comfort",
+     "notes": {
+      "pl": "Pierwsze wydanie jako osobny moduł: POSMA pobiera go dopiero, gdy go włączysz.",
+      "en": "First release as a module of its own: POSMA downloads it only when you turn it on."
+     },
+     "files": {
+      "aarch64-apple-darwin": [
+       {
+        "name": "posma-xcode-cache-aarch64-apple-darwin",
+        "sha256": "ba70f8a93fb2cc5fb43e9ac8f967b403328602e8e97e67035416083c977ee288",
+        "size": 402480
+       }
+      ],
+      "x86_64-apple-darwin": [
+       {
+        "name": "posma-xcode-cache-x86_64-apple-darwin",
+        "sha256": "41ce539914710f83f76f4254b29c9ec412675aecfe7b1d94dd820e5cc64dc3e0",
+        "size": 399360
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}
