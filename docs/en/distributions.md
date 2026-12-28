@@ -1,6 +1,6 @@
 # Linux distributions
 
-*[Polska wersja →](pl/distributions.md)*
+*[Polska wersja →](../pl/distributions.md)*
 
 POSMA was written on Ubuntu, and for a long time that showed: four of the
 seven Linux modules assumed apt and dpkg, `update-grub` and a

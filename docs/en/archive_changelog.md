@@ -1,16 +1,18 @@
-# Changelog
+# Changelog archive
 
-*[Wersja polska →](pl/CHANGELOG.md)*
+*[Wersja polska →](../pl/archive_changelog.md) · [Current version →](CHANGELOG.md)*
+
+Earlier versions, newest first. With each release the previous version moves here from the [changelog](CHANGELOG.md).
 
 ## 0.4.2 — 2026-12-10
 
 ### Fixed
 
-- **The first start asks one thing at a time.** The question about checking for updates and the guided tour no longer open together: POSMA asks about updates first, and the tour starts once that window is closed.
+- Small fix for a bug that made the tutorial and the update question appear at the same time. Now the update question comes before the tutorial, so everything the tutorial needs is installed first.
 
 ### Changed
 
-- **The changelog, security policy, contributing guide and licence explanation moved into `docs/`**, next to the rest of the documentation, and are part of the documentation site.
+- The changelog, the security policy, the contributing guide and the licence explanation cluttered the main folder of the repository. They now sit in `docs/` with the rest of the documentation and are part of the documentation site.
 
 ## 0.4.1 — 2026-12-08
 

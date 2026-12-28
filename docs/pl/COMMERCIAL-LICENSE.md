@@ -1,6 +1,6 @@
 # Licencja komercyjna — POSMA
 
-*[English version →](../COMMERCIAL-LICENSE.md)*
+*[English version →](../en/COMMERCIAL-LICENSE.md)*
 
 POSMA jest objęty **podwójną licencją**:
 

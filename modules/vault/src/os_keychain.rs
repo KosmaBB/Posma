@@ -37,8 +37,20 @@ fn decode_key(encoded: &str) -> Result<[u8; KEY_LEN], String> {
     bytes.try_into().map_err(|_| "klucz w magazynie systemowym ma nieprawidłową długość".to_string())
 }
 
+/// The error when no credential store answers on Linux: no Secret Service
+/// is running (a bare i3 or sway has none). The UI recognises it by this
+/// text and says what to start, instead of showing D-Bus's words.
+pub const NO_KEYSTORE: &str = "no_keystore";
+
+fn failed(what: &str, e: keyring::Error) -> String {
+    match e {
+        keyring::Error::PlatformFailure(_) if cfg!(target_os = "linux") => NO_KEYSTORE.into(),
+        e => format!("{what}: {e}"),
+    }
+}
+
 fn store_key_at(service: &str, account: &str, key: &[u8; KEY_LEN]) -> Result<(), String> {
-    entry_for(service, account)?.set_password(&encode_key(key)).map_err(|e| format!("nie udało się zapisać klucza w magazynie systemowym: {e}"))
+    entry_for(service, account)?.set_password(&encode_key(key)).map_err(|e| failed("nie udało się zapisać klucza w magazynie systemowym", e))
 }
 
 /// `None` only when the store answers that it holds no such key — after a
@@ -48,7 +60,7 @@ fn load_key_at(service: &str, account: &str) -> Result<Option<[u8; KEY_LEN]>, St
     match entry_for(service, account)?.get_password() {
         Ok(encoded) => decode_key(&encoded).map(Some),
         Err(keyring::Error::NoEntry) => Ok(None),
-        Err(e) => Err(format!("nie udało się odczytać klucza z magazynu systemowego: {e}")),
+        Err(e) => Err(failed("nie udało się odczytać klucza z magazynu systemowego", e)),
     }
 }
 
@@ -61,11 +73,35 @@ pub fn load_key() -> Result<Option<[u8; KEY_LEN]>, String> {
 }
 
 /// A key that is already gone counts as deleted.
-pub fn delete_key() -> Result<(), String> {
-    match entry_for(SERVICE, &account_name())?.delete_password() {
+fn delete_key_at(service: &str, account: &str) -> Result<(), String> {
+    match entry_for(service, account)?.delete_password() {
         Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
-        Err(e) => Err(format!("nie udało się usunąć klucza z magazynu systemowego: {e}")),
+        Err(e) => Err(failed("nie udało się usunąć klucza z magazynu systemowego", e)),
     }
+}
+
+/// The vault's key and any key a change left parked.
+pub fn delete_key() -> Result<(), String> {
+    delete_key_at(SERVICE, &account_name())?;
+    delete_next()
+}
+
+/// Where a key change parks the new key until every row is under it, so a
+/// crash halfway still leaves a key that opens the vault (Vault::current_key).
+fn next_account() -> String {
+    format!("{}-next", account_name())
+}
+
+pub fn store_next(key: &[u8; KEY_LEN]) -> Result<(), String> {
+    store_key_at(SERVICE, &next_account(), key)
+}
+
+pub fn load_next() -> Result<Option<[u8; KEY_LEN]>, String> {
+    load_key_at(SERVICE, &next_account())
+}
+
+pub fn delete_next() -> Result<(), String> {
+    delete_key_at(SERVICE, &next_account())
 }
 
 #[cfg(test)]
@@ -92,6 +128,18 @@ mod tests {
     }
 
     #[test]
+    fn a_store_that_is_not_there_is_named_and_a_refusal_keeps_its_words() {
+        let absent = failed("zapis", keyring::Error::PlatformFailure("org.freedesktop.secrets was not provided".into()));
+        if cfg!(target_os = "linux") {
+            assert_eq!(absent, NO_KEYSTORE);
+        } else {
+            assert!(absent.starts_with("zapis: "), "{absent}");
+        }
+        let closed = failed("zapis", keyring::Error::NoStorageAccess("prompt dismissed".into()));
+        assert!(closed.starts_with("zapis: ") && closed.contains("prompt dismissed"), "{closed}");
+    }
+
+    #[test]
     fn malformed_base64_is_rejected() {
         assert!(decode_key("this is not base64!!").is_err());
         assert!(decode_key("").is_err());
@@ -104,9 +152,9 @@ mod tests {
     /// a real vault's key. Cleans up after itself either way.
     ///
     /// Ignored by default: it needs a running credential store (Secret
-    /// Service, Keychain, Credential Manager), which a headless CI runner
-    /// does not have. Run it on a desktop session with
-    /// `cargo test -p vault -- --ignored`.
+    /// Service, Keychain, Credential Manager), which the Linux CI runner
+    /// does not have; CI runs it on Windows and macOS. Run it on a desktop
+    /// session with `cargo test -p vault -- --ignored`.
     #[test]
     #[ignore = "requires a real OS credential store; run on a desktop session"]
     fn store_and_load_roundtrip_via_real_os_keychain() {

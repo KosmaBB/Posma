@@ -1,71 +1,45 @@
 # Lista zmian
 
-*[English version →](../CHANGELOG.md)*
+*[English version →](../en/CHANGELOG.md) · [Starsze wersje →](archive_changelog.md)*
 
-## 0.4.2 — 2026-12-10
-
-### Poprawki
-
-- **Pierwsze uruchomienie pyta o jedno naraz.** Pytanie o sprawdzanie aktualizacji i przewodnik po aplikacji nie otwierają się już razem: POSMA najpierw pyta o aktualizacje, a przewodnik rusza po zamknięciu tego okna.
-
-### Zmiany
-
-- **Lista zmian, polityka bezpieczeństwa, przewodnik dla współtwórców i opis licencji są teraz w `docs/`**, obok reszty dokumentacji, i wchodzą do strony z dokumentacją.
-
-## 0.4.1 — 2026-12-08
-
-0.4.0 nie została wydana: wszystko poniżej wchodzi w 0.4.1.
+## 0.4.3 — 2026-12-10
 
 ### Nowe
 
-- **Aktualizacje w aplikacji.** Ustawienia → Aktualizacje: sprawdzaj przy każdym uruchomieniu, tylko przypominaj (jak dotąd) albo nie sprawdzaj; POSMA raz pyta, co wybierasz. „Sprawdź teraz” działa w każdym trybie. Jedno okno pokazuje, co jest nowsze: samą POSMA każdemu, moduł tylko temu, kto go ma. Przy każdej pozycji widać, jak ważna jest aktualizacja (Udogodnienia, Wydajność, Ważna, Krytyczna), i notki każdej wersji, której jeszcze nie masz. „Zaktualizuj teraz” aktualizuje najpierw moduły, potem POSMA, która uruchamia się ponownie. Wersję można pominąć do wyjścia nowszej, poza Krytyczną, która wraca przy każdym uruchomieniu.
-- **Moduły są pobierane.** Instalator zawiera już tylko rdzeń, profil systemu i brokera. Włączenie modułu pobiera jego najnowszą wersję, która działa z Twoją POSMA, wyłączenie kasuje go z dysku. Menedżer haseł, mapa dysków i edytor rozruchu najpierw pytają, czy usunąć też ich dane i ustawienia.
-- **Moduły mają własne wersje.** Moduł może dostać poprawkę bez nowej wersji aplikacji. Moduł, który wymaga nowszej POSMA, mówi o tym i instaluje się po aktualizacji aplikacji.
-- **Paczka dla Archa i pochodnych** (CachyOS, Manjaro, EndeavourOS): `Posma-Linux-<wersja>.pkg.tar.zst`, instalowana i aktualizowana przez pacmana.
-- **Wszystko, co pobrane, jest sprawdzane.** POSMA czyta spis wersji podpisany kluczem POSMA i zatrzymuje plik tylko wtedy, gdy jego rozmiar i SHA-256 zgadzają się ze spisem. Pliki pochodzą z posma.pro, a gdy posma.pro nie odpowiada, z GitHuba. Na Windows i macOS nowa aplikacja jest dodatkowo sprawdzana podpisem; na Linuksie instaluje ją Twój menedżer pakietów (apt, dnf, zypper albo pacman) po jednym pytaniu o hasło.
+- Zapomniany PIN albo reinstalacja systemu, po której magazyn kluczy zgubił klucz sejfu, oznaczały utratę wszystkich haseł. Teraz sejf ma kod odzyskiwania: 30 znaków, które POSMA pokazuje raz i które trzeba zapisać, najlepiej na papierze. Kod przywraca dostęp i pozwala ustawić nowy PIN. Każdy nowy kod zmienia też klucz sejfu, więc stary kod (choćby ze starą kopią pliku sejfu) nie otworzy niczego, co zapiszesz potem.
+- Nie dało się zrobić kopii sejfu. Teraz w oknie „Kopia i dane” zapiszesz cały sejf do jednego zaszyfrowanego pliku, który otworzy tylko kod odzyskiwania. Kopię przywracasz przy zakładaniu sejfu, także na innym komputerze.
+- Przejście z innego menedżera haseł oznaczało przepisywanie wszystkiego ręcznie. Teraz sejf importuje eksporty z Bitwardena, Chrome, Edge, Firefoksa, KeePassXC, 1Password, LastPass i Proton Pass. Zanim cokolwiek się zapisze, widzisz zawartość pliku i wybierasz, gdzie ma trafić: do nowego folderu, głównego albo innego, a pojedyncze wpisy możesz wysłać gdzie indziej. Eksportuje też do CSV lub JSON po podaniu PIN-u.
+- Sejf pokazywał wpisy tylko w jeden sposób. Teraz są trzy: kafelki o wielkości, którą ustawiasz, gęsta lista i „Podgląd obok”, gdzie lista zostaje po lewej, a wybrany wpis otwiera się po prawej. Sejf pamięta twój wybór.
+- Przy kilkudziesięciu wpisach trudno było cokolwiek znaleźć. Teraz jest wyszukiwarka, która szuka po nazwie, loginie, adresie i tagach we wszystkich folderach. Są też ulubione i ostatnio używane, a login i hasło skopiujesz prosto z listy.
+- Wpis miał tylko pola z szablonu. Teraz możesz dodawać własne pola, oznaczać je jako tajne, pisać notatki i dodawać tagi. Szablony da się edytować i tworzyć własne. Doszedł szablon „Bezpieczna notatka”.
+- Zmiana hasła kasowała poprzednie, a usunięcie wpisu było ostateczne. Teraz każde pole hasła pamięta do 20 starych wartości, a usunięte wpisy czekają 30 dni w koszu.
+- Żeby skopiować jedno hasło, trzeba było otworzyć POSMA, przejść do sejfu i go znaleźć. Teraz jest szybkie okno: skrót, kilka liter nazwy, Enter, i hasło jest w schowku. Na Windows i macOS to Ctrl+Shift+Spacja (⌘⇧Spacja). Na Waylandzie skrót przypisujesz w ustawieniach systemu do polecenia `posma --quick`, a POSMA podpowiada, jak to zrobić.
+- Do wpisu nie dało się dołączyć pliku, a notatka bez hasła była zwykłym wpisem z pustymi polami. Teraz do wpisu dodasz pliki do 10 MB, np. skan umowy albo klucz licencji. Są szyfrowane razem z nazwą i trafiają do kopii sejfu. Bezpieczne notatki mają własną zakładkę i pozycję w menu „+ Nowy”, a ich treść jest ukryta, dopóki jej nie odsłonisz.
+- Klucze SSH leżały luzem w `~/.ssh`, poza każdą kopią. Teraz sejf generuje klucze Ed25519 i wczytuje istniejące pliki kluczy OpenSSH, także chronione hasłem. Klucz jest zwykłym wpisem: trafia do kopii sejfu, jego publiczną część kopiujesz jednym kliknięciem (albo Enterem w szybkim oknie), a plik klucza zapisujesz z powrotem, z hasłem albo bez, kiedy jakiś program go potrzebuje.
+- Na stronach logowania login i hasło trzeba było przepisywać albo kopiować z POSMA po jednym. Teraz jest rozszerzenie POSMA dla Chrome, Brave, Edge, Vivaldi i Firefoksa. Na kliknięcie albo Ctrl+Shift+L wpisuje login z sejfu na stronie, zapisuje login, który właśnie wpisałeś, a przy zakładaniu konta wpisuje nowe silne hasło i od razu zapisuje je w sejfie. Dostaje tylko loginy strony, na której je klikniesz, i tylko wtedy, gdy POSMA jest otwarta. Listy wpisów, eksportu ani zmian w sejfie nie widzi, a login zapisany dla https nie trafi na stronę bez https. Połączenie włączasz w Sejf → ⋯ → Przeglądarka. Zanim rozszerzenie trafi do sklepów, wczytujesz je z folderu, który POSMA tam pokazuje.
+- Audyt widział tylko słabe i powtórzone hasła. Teraz daje wynik od 0 do 100 i pokazuje też hasła z listy najpopularniejszych, hasła niezmieniane od ponad roku i hasła, które wyciekły. Sprawdzenie wycieków w Have I Been Pwned wysyła tylko 5 pierwszych znaków skrótu każdego hasła, nigdy samo hasło.
+- Gdyby coś na komputerze (złośliwy program, przejęte rozszerzenie) wyciągało hasła z odblokowanego sejfu jedno po drugim, nic by tego nie zauważyło. Teraz sejf liczy każdy sekret, który z niego wychodzi: pokazanie, skopiowanie, otwarcie do edycji, wpisanie na stronie, zapis do pliku. Gdy w ciągu 10 sekund wyjdzie sześć różnych wpisów, sejf od razu się blokuje i czyści schowek. Po następnym odblokowaniu pokazuje, które wpisy wyszły i skąd: z aplikacji, szybkiego okna czy rozszerzenia przeglądarki. Sejf → ⋯ → Dziennik dostępu pokazuje ostatnie 2000 takich zdarzeń, razem z odblokowaniami i złymi PIN-ami.
+- Otwarcie wpisu wysyłało do okna od razu wszystkie jego sekrety. Teraz hasła i treść bezpiecznych notatek zostają w sejfie, dopóki nie klikniesz Pokaż albo Kopiuj, a skopiowane hasło trafia z sejfu prosto do schowka, z pominięciem okna.
+- Kto podejrzał PIN, otwierał sejf. Teraz możesz włączyć logowanie dwuetapowe (Sejf → ⋯ → Logowanie dwuetapowe): do PIN-u dochodzi 6-cyfrowy kod z aplikacji na telefonie, np. Aegis, 2FAS albo Google Authenticator. Sejf pyta o kod po uruchomieniu POSMA, po zablokowaniu ekranu lub uśpieniu komputera i po alarmie, a po zwykłym zablokowaniu sejfu wystarczy PIN. Zły kod liczy się do tej samej blokady co zły PIN. Po zgubieniu telefonu sejf otwiera kod odzyskiwania, który wyłącza też 2FA.
+- Karta płatnicza była w sejfie takim samym wpisem jak login, a na dane z dowodu nie było szablonu. Teraz sejf sam rozpoznaje rodzaj wpisu i pokazuje go jak portfel: karty jako karty (z nazwą sieci i czterema ostatnimi cyframi; numer, data ważności i CVC pokazują się dopiero po otwarciu), a loginy, tożsamości, notatki i klucze SSH jako kafelki w osobnych sekcjach, z zakładkami u góry. Doszedł szablon „Tożsamość”: imię i nazwisko, data urodzenia, PESEL, numery dowodu i paszportu, adres, telefon, e-mail. PESEL i numery dokumentów nie trafiają do audytu haseł.
+- Generator haseł robił tylko litery, cyfry i znaki w ustalonej mieszance. Teraz sejf tworzy hasło z minimum każdego rodzaju, które wybierzesz (np. co najmniej dwie cyfry i jeden znak), albo frazę z 3 do 20 słów z dużej listy EFF (CC BY 3.0, autor wskazany w `modules/vault/data/README.md`) i podaje jej siłę w bitach. Rozszerzenie i okno generatora skorzystają z tego w następnym kroku.
+- W skradzionym pliku sejfu dało się skopiować zaszyfrowany wpis na miejsce innego i nadal się otwierał. Teraz każdy sekret jest zaszyfrowany razem z miejscem, w którym leży (tabela, kolumna i wiersz), więc blok przeniesiony do innego wiersza nic nie otwiera. Starsze sejfy zostają zaszyfrowane od nowa jednorazowo, w jednym kroku, przy pierwszym odblokowaniu po aktualizacji; aktualizacja zostawia obok kopię starego pliku.
+- Sejf wyeksportowany do CSV i otwarty w arkuszu mógł uruchomić formułę ukrytą we wpisie (tytuł zaczynający się od `=` albo `+`). Teraz takie komórki dostają na początku apostrof, a import z własnego eksportu POSMY go zdejmuje.
+- Strona, która prosiła o odczyt lub zapis pliku, sama podawała ścieżkę. Teraz plik wybiera tylko systemowe okno POSMY, a strona dostaje jednorazowy bilet; surowa ścieżka jest odrzucana. Dotyczy to kopii zapasowych, importu, eksportu, załączników i plików kluczy SSH.
+- Karty i tożsamości trzeba było przepisywać ręcznie do formularzy płatności i rejestracji. Teraz rozszerzenie przeglądarki pokazuje je na każdej bezpiecznej stronie (https) i wypełnia pola, które rozpozna: numer karty, ważność, CVC, właściciela, imię i nazwisko, e-mail, telefon, datę urodzenia. Każdy sekret nadal przechodzi przez straż przed kradzieżą, a rozszerzenie dostaje tylko wartości wpisu, w którym klikniesz „Wypełnij”.
+- `ssh` i `git` musiały czytać pliki kluczy z dysku. Teraz POSMA jest agentem SSH na Linuksie i macOS: ustaw `SSH_AUTH_SOCK` na `$XDG_RUNTIME_DIR/posma-ssh-agent.sock` (macOS: `$TMPDIR/posma-ssh-agent.sock`), a programy podpisują kluczami Ed25519 z sejfu, nigdy ich nie widząc. Każdy podpis najpierw pyta w systemowym oknie i liczy się do straży przed kradzieżą; zablokowany sejf nie oferuje żadnych kluczy. Dziennik dostępu pokazuje to jako „Podpisano dla programu (SSH)”. Oferowane są klucze Ed25519, ECDSA i RSA; RSA podpisuje tylko SHA-256 albo SHA-512, nigdy zepsutym SHA-1 (`ssh-rsa`).
+- Program do nagrywania ekranu albo zrzutów mógł uchwycić otwarty sejf. Teraz okna POSMY są na zrzutach czarne, dopóki sejf jest odblokowany (Windows i macOS; Linux nie ma takiego przełącznika, więc tam nic się nie zmienia).
 
 ### Zmiany
 
-- **POSMA łączy się z internetem tylko po to, żeby sprawdzić aktualizacje, jeśli na to pozwolisz, i pobrać to, co włączysz.** Zapytanie pobiera dwa statyczne pliki i nie mówi nic o Tobie ani o Twoim systemie.
-- **Pierwsze uruchomienie po aktualizacji z 0.3** pobiera naraz moduły włączone przed aktualizacją.
-
-### Poprawki
-
-- **Broker instaluje tylko POSMA.** Aktualizacja na Linuksie instaluje paczkę tylko wtedy, gdy broker sam znajdzie ją w podpisanym spisie wersji, w wersji nie starszej niż jego własna. Wcześniej broker ufał podanej mu sumie, więc jako root mogła się zainstalować dowolna paczka o nazwie posma.
-- **Kopiowania z prawami administratora nie da się przekierować.** Instalacja motywu pulpitu albo rozruchu odrzuca folder podmieniony w trakcie na dowiązanie, pomija dowiązania i nigdy nie kopiuje bitów setuid. Czyszczenie folderu odrzuca ścieżki kończące się na `..`, które mogły opróżnić cały folder.
-- **Usunięcie modułu kasuje tylko ten moduł.** Jego nazwa jest sprawdzana ze stałą listą; nazwa w rodzaju `../..` mogła skasować folder danych albo folder domowy.
-- **Historia logowań zostaje.** Czyszczenie logów systemu na Linuksie nie kasuje już `wtmp`, `btmp`, `lastlog` ani `faillog`, czyli śladu, kto się logował i komu się nie udało.
-- **Okno aplikacji ma politykę bezpieczeństwa treści (CSP)** i nie ładuje niczego spoza aplikacji.
-- **Punkty przywracania na Windows.** Windows robi najwyżej jeden dziennie. Druga zmiana tego samego dnia mówi o tym i pyta, zanim pójdzie dalej na wcześniejszym punkcie.
-- **Niszczarka i OneDrive.** Niszczarka mówi, gdy wybrane pliki są w OneDrive: nadpisuje kopię na tym komputerze, a nie tę w chmurze ani jej wersje.
-- **Pliki tymczasowe.** Kategorie mają nazwy w wybranym języku. Na Windows da się wyczyścić Kosz i więcej pamięci podręcznych aplikacji (moduł 0.1.1).
-- **Higiena przeglądarek** znajduje Operę (moduł 0.1.1); **winget** czyta swoją listę w językach, w których nagłówek kolumny ma dwa słowa (moduł 0.1.1).
-- **Mniejsze okna.** Najmniejsze okno to 1280 × 720 (było 1600 × 900). Bez czujnika temperatury ekrany główne Gęsto, Kasety i Książeczki ukrywają temperaturę zamiast pokazywać kreskę.
-
-### Znane problemy
-
-- Na Linuksie bez apt, dnf, zyppera i pacmana (Void, Gentoo, NixOS i inne) POSMA zamiast aktualizować się sama otwiera stronę wydań.
-- Instalatory nie są podpisane, więc Windows SmartScreen i macOS Gatekeeper ostrzegają przed pierwszym uruchomieniem.
-- Funkcje dla Windows oraz aktualizacja na Windows i macOS nie były jeszcze uruchamiane na prawdziwym sprzęcie.
-
-## 0.3.1 — 2026-11-29
-
-### Nowe
-
-- **Przypomnienie o aktualizacji.** POSMA nadal nigdy nie łączy się z internetem. Co 30 dni (co 7 przy częstych przypomnieniach) przypomina, żeby sprawdzić nową wersję, a przycisk otwiera stronę wydań w przeglądarce. W Ustawieniach widać zainstalowaną wersję i ten sam przycisk.
-- **Pierwsze uruchomienie.** Najpierw osobny ekran wyboru języka, potem wygląd i świat. Przy wyborze modułów są szybkie zestawy: wszystkie, po jednym na folder i te, które zwalniają miejsce.
-- **WinSxS.** Magazyn składników na wykresie: rzeczywisty rozmiar, ile da się odzyskać, liczba pakietów do usunięcia, czy czyszczenie jest zalecane i kiedy było ostatnie. Po czyszczeniu magazyn jest sprawdzany ponownie i widać, ile miejsca zwolniono. Surowy raport DISM jest pod jednym kliknięciem.
-- **winget.** Aplikacje aktualizują się po jednej. Pasek stanu pokazuje, która jest aktualizowana i ile zostało, a każda zaktualizowana od razu znika z listy.
-- **Odinstalowywanie na Windows.** Programy pochodzą z tej samej listy, którą pokazują Ustawienia Windows, i są usuwane przez winget: zainstalowane dla wszystkich z uprawnieniami administratora, zainstalowane dla Twojego konta bez nich. Pozostałości są szukane w AppData, tylko w folderach nazwanych dokładnie jak program.
-- **Resetowanie sejfu.** „Resetuj sejf” usuwa sejf i jego klucz, żeby założyć nowy, także z ekranu odblokowania, gdy nie pamiętasz PIN-u.
-- **Pliki tymczasowe.** Zaznaczanie zbiorcze: wszystko, tylko bezpieczne kategorie, nic albo cała grupa. Gdy zaznaczenie obejmuje kategorie domyślnie pomijane, potwierdzenie wymienia je z nazwy.
-- **Duplikaty.** W każdej grupie zostaw najnowszą kopię, najstarszą albo tę z najkrótszą ścieżką; przy wersjach najnowszą albo najstarszą. Wszystkie grupy albo żadna jednym kliknięciem. Przy każdej kopii widać datę modyfikacji.
-
-### Znane problemy
-
-- Instalatory nie są podpisane, więc Windows SmartScreen i macOS Gatekeeper ostrzegają przed pierwszym uruchomieniem.
-- Nowe funkcje dla Windows nie były jeszcze uruchamiane na prawdziwym sprzęcie z Windows.
-
-## 0.3.0 — 2026-11-26
-
-Pierwsze wydanie testowe: instalatory dla Windows, macOS i Linuksa (.deb, .rpm).
+- Czyszczenie plików tymczasowych znajdowało około 2 GB tam, gdzie inne czyszczarki znajdują kilka razy więcej, bo zaglądało tylko w kilka miejsc. Teraz znajduje też cache aplikacji (Discord, Slack, VS Code i inne), cache narzędzi programistycznych (npm, cargo, pip, Gradle, Go, NuGet), logi aplikacji i Steama, zrzuty pamięci procesów, cache launcherów gier i Sklepu, cache Flatpaka i Snapa, kopie zapasowe iPhone'a, a na Windows Prefetch, raporty błędów i cache optymalizacji dostarczania. Przed skanowaniem wybierasz, jak daleko sięga: Bezpieczny, Zrównoważony (dodaje cache aplikacji i narzędzi) albo Pełny (dodaje przeszukanie zaznaczonych dysków pod kątem starych plików `.log`, `.old` i `.tmp` oraz dużych pozostałości) i które dyski obejmuje; ostatni tryb jest zapamiętywany. Wyniki są podzielone na trzy poziomy: bezpieczne (zaznaczone, jak dotąd), z kosztem (wolniejszy pierwszy start albo kompilacja, niezaznaczone) i zaawansowane (duże rzeczy, jak kopie urządzeń, tylko świadomie), a każda grupa mówi, co się stanie po usunięciu. Przegląda też domyślne miejsca systemu: tymczasowe foldery użytkownika (na macOS ten prywatny w /var/folders), /var/log oraz foldery logów macOS i Windows, i zbiera w nich oraz w folderze stanu aplikacji stare pliki `.log`, `.old` i `.tmp`. Tylko nietknięte od dwóch dni i nigdy pliki bazy danych ani rejestry logowań. Cache przeglądarek nadal jest tylko w Higienie przeglądarek, więc żaden folder nie pojawia się dwa razy.
+- Zrzuty pamięci i ślady działania poza folderami systemu nie były ruszane. Teraz czyszczenie oferuje też zrzuty i raporty błędów, które aplikacje zostawiają po awarii (Windows `CrashDumps`, raporty błędów, `Crashpad` aplikacji Electron), pliki `.dmp`, `.hprof`, `.stackdump`, `.trace` i `core.<pid>` wśród starych logów, a tylko w trybie Pełnym foldery `target/debug`, `bin/Debug` i `obj/Debug` twoich projektów, znajdowane wyłącznie obok `Cargo.toml` albo pliku projektu .NET. Buildy debug skompilują się od zera, buildy release zostają.
+- Skopiowane hasło zostawało w schowku na stałe. Teraz schowek czyści się po 30 sekundach, a programy z historią schowka (Klipper w KDE, historia schowka w Windows) dostają znak, żeby go nie zapisywać.
+- Sejf blokował się po 5 minutach tylko wtedy, gdy był otwarty na ekranie. Po przejściu do innego modułu zostawał odblokowany aż do zamknięcia POSMA. Teraz blokuje się, gdy tylko wyjdziesz ze strony sejfu, gdy zablokujesz ekran (na Linuksie tam, gdzie pulpit to zgłasza, np. KDE Plasma i GNOME), po uśpieniu komputera i po 5 minutach bez używania. Przy blokadzie znika też skopiowane hasło.
+- Jeden wpis, którego nie dało się odszyfrować, blokował całą listę, audyt i kopię. Teraz taki wpis jest oznaczony jako uszkodzony i można go usunąć, a reszta sejfu działa normalnie. Kopia pomija uszkodzone wpisy i mówi, ile ich było.
+- Na Linuksie bez systemowego magazynu kluczy (samo i3 albo sway, bez KWallet i GNOME Keyring) tworzenie albo otwieranie sejfu kończyło się błędem D-Bus. Teraz sejf mówi, co uruchomić: KWallet, GNOME Keyring albo KeePassXC z włączoną integracją Secret Service.
+- PIN musiał mieć dokładnie 6 cyfr. Teraz może mieć od 6 do 128 dowolnych znaków: litery, cyfry, znaki specjalne, całe zdanie. Obecny PIN działa dalej.
+- Sekret 2FA albo kody zapasowe zapisane we wpisie leżały obok hasła bez słowa. Teraz formularz wpisu ostrzega, że wtedy drugi składnik przestaje być drugim, i radzi długi PIN oraz 2FA sejfu.
+- Z każdą funkcją sejfu przybywało przycisków i przy oknie szerokim na 1024 px pasek narzędzi z filtrami zajmował sześć rzędów, zanim zaczynała się lista. Teraz u góry jest jeden rząd: wyszukiwarka, wybór folderu (z ulubionymi, ostatnio używanymi i koszem), „+ Nowy” i „Zablokuj”, a reszta (audyt, dziennik, PIN, 2FA, szybkie okno, przeglądarka, kopia, szablony, reset) jest w menu „⋯”. Jest tam też generator haseł, którego można używać bez otwierania wpisu.
+- Sejf z poprzedniej wersji przechodzi na nowy format sam przy pierwszym otwarciu. Nic nie trzeba robić. Przed zmianą zapisuje obok kopię starego pliku (`vault-format…db`), a pliku z nowszej wersji, której nie zna, w ogóle nie rusza.
+- Po zapomnieniu PIN-u i kodu odzyskiwania każdy z dostępem do aplikacji mógł zresetować sejf bez PIN-u. Teraz sejf da się zniszczyć tylko z PIN-em wpisanym dwa razy (Sejf → ⋯ → Zniszcz sejf). To usuwa też klucz i kopie zostawione przez aktualizacje; kopie zapasowe zrobione przez ciebie zostają. Jeśli nie masz ani PIN-u, ani kodu odzyskiwania, POSMA każe usunąć klucz sejfu z magazynu kluczy systemu.

@@ -1,6 +1,6 @@
 # Security model
 
-*[Polska wersja →](pl/security-model.md)*
+*[Polska wersja →](../pl/security-model.md)*
 
 This document exists to be checked against the code, not taken on faith. It
 describes what can reach administrator rights, what stops it, and — just as

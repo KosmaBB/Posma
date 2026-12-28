@@ -1,8 +1,8 @@
 {
   "id": "vault",
   "name": "Menedżer haseł",
-  "description": "Local encrypted password vault (Argon2id + AES-256-GCM, HKDF-separated verification/encryption keys). Long-lived sidecar process, not spawn-per-request, so the unlocked key survives across actions. Folders, templates, entries, password generator, strength estimate, security audit (weak/reused). v1: fresh vault only (no migration from the legacy Password_menager project), no decoy/duress vault, no online breach checking yet.",
-  "version": "0.1.0",
+  "description": "Local encrypted password vault (AES-256-GCM, random key in the OS keystore, a PIN of 6–128 characters as an Argon2id-checked gate, optional 2FA unlock with a TOTP code from a phone app, asked after app start, a screen lock or sleep, and an alarm). Long-lived sidecar process, so the unlocked key survives across actions. Folders, templates with custom fields, notes and tags, secure notes, encrypted file attachments (10 MB each), SSH keys (Ed25519 generation, OpenSSH key file import incl. passphrase-protected, save back to a 0600 file with optional passphrase), favourites, password history and a 30-day trash. A recovery code (Argon2id-wrapped key copy) brings the vault back after a forgotten PIN or a lost keystore and opens encrypted backups. Imports Bitwarden, Chrome/Edge, Firefox, KeePassXC, 1Password, LastPass and Proton Pass exports; exports CSV or JSON after a PIN check. Security audit: weak, common, reused, old and breached passwords; breach lookups go through the core as HIBP k-anonymity range queries (5 hex chars of SHA-1), so the module itself never touches the network. For the browser extension (through the core), site_logins/site_fill/site_save answer only for logins of the page's registrable domain, never an https login on an http page, and list no passwords. No decoy vault, no TOTP codes for other sites, no sync yet.",
+  "version": "0.2.0",
   "platforms": ["windows", "linux", "macos"],
   "binary": "vault",
   "capabilities": ["secrets"]

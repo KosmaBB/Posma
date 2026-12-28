@@ -1,4 +1,5 @@
-# Documentation site built with mdBook from the markdown in docs/.
+# Documentation site built with mdBook from the markdown in docs/ (English
+# in docs/en/, Polish in docs/pl/).
 # The same files stay readable directly on GitHub — this only adds
 # navigation, search and styling on top.
 #
@@ -31,3 +32,19 @@ level = 1
 
 [output.html.search]
 enable = true
+
+# The English pages lived at the root of the site until they moved to en/.
+# Old links (the website, READMEs of other versions, bookmarks) still land.
+[output.html.redirect]
+"/architecture.html" = "en/architecture.html"
+"/archive_changelog.html" = "en/archive_changelog.html"
+"/building.html" = "en/building.html"
+"/CHANGELOG.html" = "en/CHANGELOG.html"
+"/COMMERCIAL-LICENSE.html" = "en/COMMERCIAL-LICENSE.html"
+"/CONTRIBUTING.html" = "en/CONTRIBUTING.html"
+"/distributions.html" = "en/distributions.html"
+"/SECURITY.html" = "en/SECURITY.html"
+"/security-model.html" = "en/security-model.html"
+"/writing-a-module.html" = "en/writing-a-module.html"
+"/writing-a-theme.html" = "en/writing-a-theme.html"
+"/writing-a-translation.html" = "en/writing-a-translation.html"

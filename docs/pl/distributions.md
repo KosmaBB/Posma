@@ -1,6 +1,6 @@
 # Dystrybucje Linuksa
 
-*[English version →](../distributions.md)*
+*[English version →](../en/distributions.md)*
 
 POSMA powstała na Ubuntu i długo było to widać: cztery z siedmiu modułów
 linuksowych zakładały apt i dpkg, `update-grub` i dowiązanie

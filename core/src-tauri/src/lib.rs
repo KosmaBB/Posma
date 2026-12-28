@@ -1,19 +1,25 @@
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
 use tauri::Manager;
-use tauri_plugin_shell::process::CommandChild;
 use tauri_plugin_shell::{process::CommandEvent, ShellExt};
-use tokio::sync::{mpsc::Receiver, Mutex};
 
 // Capability catalog (Access_plan.md §2), the permission registry that
 // tracks grant state against it (§6 step 2), and the privileged broker
 // (§6 step 3) that real elevated operations go through.
+mod breach;
 mod broker;
+mod browser;
 mod capabilities;
+mod clipboard;
 mod index;
 mod install;
 mod permissions;
 mod profile;
+mod screen_lock;
 mod update;
+mod vault;
+mod vault_pick;
+#[cfg(unix)]
+mod agent;
 mod winsxs;
 
 use capabilities::CapabilityId;
@@ -92,32 +98,6 @@ async fn call_module(app: tauri::AppHandle, module: String, request: serde_json:
     call_sidecar(&app, &module, request).await
 }
 
-/// The vault sidecar is the one exception to "spawn fresh per request":
-/// unlike every other module, it needs to hold the derived encryption key
-/// in memory across many actions without re-running Argon2id or re-asking
-/// for the master password each time. So it's a single long-lived process,
-/// started once and kept alive (its stdin/stdout pipes held open here)
-/// until explicitly stopped or the app exits — see modules/vault/src/main.rs
-/// for the protocol this talks.
-struct VaultSession {
-    child: CommandChild,
-    rx: Receiver<CommandEvent>,
-}
-
-#[derive(Default)]
-struct VaultState(Mutex<Option<VaultSession>>);
-
-#[tauri::command]
-async fn vault_start(app: tauri::AppHandle, state: tauri::State<'_, VaultState>) -> Result<(), String> {
-    let mut guard = state.0.lock().await;
-    if guard.is_some() {
-        return Ok(());
-    }
-    let (rx, child) = module_command(&app, "vault")?.spawn().map_err(|e| e.to_string())?;
-    *guard = Some(VaultSession { child, rx });
-    Ok(())
-}
-
 #[tauri::command]
 fn module_files(app: tauri::AppHandle) -> std::collections::HashMap<&'static str, Option<String>> {
     install::files(&app)
@@ -130,13 +110,13 @@ const DEV_BUILD: &str = "build deweloperski nie pobiera modułów ani aktualizac
 /// A running vault is stopped first, as for removal: Windows cannot replace
 /// a running program.
 #[tauri::command]
-async fn module_install(app: tauri::AppHandle, vault: tauri::State<'_, VaultState>, id: String) -> Result<String, String> {
+async fn module_install(app: tauri::AppHandle, vault: tauri::State<'_, vault::VaultState>, id: String) -> Result<String, String> {
     if cfg!(debug_assertions) {
         return Err(DEV_BUILD.into());
     }
     let index = index::fetch(&app).await?;
     if id == "vault" && install::path(&app, "vault").is_some() {
-        vault_stop(vault).await?;
+        vault::vault_stop(app.clone(), vault).await?;
     }
     install::install(&app, &index, &id).await
 }
@@ -185,58 +165,20 @@ async fn update_install_core(app: tauri::AppHandle) -> Result<(), String> {
 
 #[tauri::command]
 fn app_restart(app: tauri::AppHandle) {
-    app.restart()
+    // Through the exit events, so the single-instance lock is let go before the new process looks for it.
+    app.request_restart()
 }
 
 /// Stops the vault first: Windows cannot delete a running program, and a
 /// removed vault must not stay unlocked in memory.
 #[tauri::command]
-async fn module_remove(app: tauri::AppHandle, vault: tauri::State<'_, VaultState>, id: String) -> Result<(), String> {
+async fn module_remove(app: tauri::AppHandle, vault: tauri::State<'_, vault::VaultState>, id: String) -> Result<(), String> {
     if id == "vault" {
-        vault_stop(vault).await?;
+        vault::vault_stop(app.clone(), vault).await?;
     }
     install::remove(&app, &id)
 }
 
-#[tauri::command]
-async fn vault_stop(state: tauri::State<'_, VaultState>) -> Result<(), String> {
-    let mut guard = state.0.lock().await;
-    if let Some(session) = guard.take() {
-        let _ = session.child.kill();
-    }
-    Ok(())
-}
-
-#[tauri::command]
-async fn vault_request(state: tauri::State<'_, VaultState>, payload: serde_json::Value) -> Result<serde_json::Value, String> {
-    let mut guard = state.0.lock().await;
-    let session = guard.as_mut().ok_or("proces sejfu nie jest uruchomiony")?;
-
-    let mut line = serde_json::to_string(&payload).map_err(|e| e.to_string())?;
-    line.push('\n');
-    session.child.write(line.as_bytes()).map_err(|e| e.to_string())?;
-
-    while let Some(event) = session.rx.recv().await {
-        match event {
-            CommandEvent::Stdout(bytes) => {
-                let text = String::from_utf8_lossy(&bytes);
-                return serde_json::from_str(text.trim()).map_err(|e| e.to_string());
-            }
-            CommandEvent::Stderr(bytes) => {
-                return Err(String::from_utf8_lossy(&bytes).into_owned());
-            }
-            CommandEvent::Error(e) => return Err(e),
-            CommandEvent::Terminated(_) => {
-                *guard = None;
-                return Err("proces sejfu zakończył działanie".into());
-            }
-            _ => {}
-        }
-    }
-
-    *guard = None;
-    Err("proces sejfu nie odpowiedział".into())
-}
 
 /// The Linux system profile: what detection found and, where the user
 /// corrected it, the correction — plus the stored corrections themselves,
@@ -585,20 +527,59 @@ async fn uninstall_pkg_privileged(
     broker::call_broker(serde_json::json!({ "op": "pkg_remove", "source": source, "id": id })).await
 }
 
+/// When a browser started this binary as its native messaging host
+/// (browser.rs): the relay's exit code, and no app at all.
+pub fn browser_host() -> Option<i32> {
+    let args: Vec<String> = std::env::args_os().map(|a| a.to_string_lossy().into_owned()).collect();
+    browser::started_by_browser(&args).then(browser::relay)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let single_instance = tauri_plugin_single_instance::Builder::new().callback(|app, args, _cwd| {
+        if args.iter().any(|a| a == "--quick") {
+            vault::open_quick(app);
+        } else if let Some(main) = app.get_webview_window("main") {
+            let _ = main.unminimize();
+            let _ = main.show();
+            let _ = main.set_focus();
+        }
+    });
+    // A dev build next to the installed POSMA stays an instance of its own.
+    #[cfg(all(target_os = "linux", debug_assertions))]
+    let single_instance = single_instance.dbus_id("com.posma.app.dev");
+
     tauri::Builder::default()
+        // First, so a second start hands over its arguments before anything else runs.
+        .plugin(single_instance.build())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .manage(VaultState::default())
+        .plugin(vault::shortcut_plugin())
+        .manage(vault::VaultState::default())
+        .manage(clipboard::SecretClipboard::default())
+        .manage(browser::BrowserState::default())
         .setup(|app| {
             install::migrate(app.handle());
             let permissions_path = app.path().app_data_dir()?.join("permissions.json");
             app.manage(PermissionRegistry::load(permissions_path));
             app.manage(ProfileStore::load(app.path().app_data_dir()?.join("system-profile.json")));
+            vault::watch_idle(app.handle().clone());
+            vault::register_shortcut(app.handle());
+            browser::start(app.handle());
+            #[cfg(unix)]
+            agent::start(app.handle());
+            if std::env::args().any(|a| a == "--quick") {
+                vault::open_quick(app.handle());
+            }
             Ok(())
+        })
+        // The quick window only hides; without the main window nothing could show it or quit the app.
+        .on_window_event(|window, event| {
+            if window.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) {
+                window.app_handle().exit(0);
+            }
         })
         .invoke_handler(tauri::generate_handler![
             call_module,
@@ -613,9 +594,20 @@ pub fn run() {
             winget_upgrade,
             delete_local_snapshots,
             health_smart,
-            vault_start,
-            vault_stop,
-            vault_request,
+            vault::vault_start,
+            vault::vault_stop,
+            vault::vault_request,
+            vault_pick::vault_pick,
+            vault::vault_copy,
+            vault::vault_touch,
+            vault::quick_open,
+            vault::quick_hide,
+            vault::quick_status,
+            vault::quick_shortcut,
+            browser::browser_status,
+            browser::browser_set,
+            clipboard::copy_secret,
+            breach::hibp_range,
             module_files,
             module_install,
             module_remove,
@@ -639,6 +631,12 @@ pub fn run() {
             set_boot_options,
             read_boot_entries
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while running tauri application")
+        .run(|app, event| {
+            // The clearing timer dies with the process; a secret must not outlive the app on the clipboard.
+            if let tauri::RunEvent::Exit = event {
+                clipboard::clear_pending(&app.state::<clipboard::SecretClipboard>(), None);
+            }
+        });
 }

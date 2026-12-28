@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "quick",
+  "description": "The vault's quick window: events only, no dialogs, no opener",
+  "windows": ["quick"],
+  "permissions": ["core:default"]
+}

@@ -2,7 +2,7 @@
 
 **P**ersonal **O**perating **S**ystem **M**aintenance **A**pp
 
-*[Polska wersja tego dokumentu →](README.pl.md)* · *[Documentation →](https://kosmabb.github.io/Posma/)* · *[Discord →](https://discord.gg/sUanwMhk4q)*
+*[Polska wersja tego dokumentu →](README.pl.md)* · *[Documentation →](https://kosmabb.github.io/Posma/en/)* · *[Discord →](https://discord.gg/sUanwMhk4q)*
 
 A maintenance app for Windows, macOS and Linux whose entire source is open to
 inspection — including every line that touches your system with administrator
@@ -86,7 +86,7 @@ These six are the base themes — the ones POSMA ships with. Others will be
 there to find and install: a theme will install the same way a module does,
 and uninstall the same way too, arriving together with module distribution
 at [1.0](#10--module-distribution). Until then a theme is built into the app,
-and anyone can write one: [Writing a theme](https://kosmabb.github.io/Posma/writing-a-theme.html)
+and anyone can write one: [Writing a theme](https://kosmabb.github.io/Posma/en/writing-a-theme.html)
 covers the language, the variable names and a starter to copy.
 
 ## Modules
@@ -133,7 +133,7 @@ says nothing yet about any one module.
 twenty for home use and three for servers — are checked in containers of
 each, which proves less; on Arch the app has also started on a real
 machine, though its modules have not been tried there one by one.
-[What was run where, and what was not](docs/distributions.md) is written
+[What was run where, and what was not](docs/en/distributions.md) is written
 down per distribution.
 
 ### Supported Linux distributions
@@ -320,7 +320,7 @@ editor — now work across the four package-manager families (apt, pacman,
 dnf, zypper) and say plainly where a system offers them nothing to do, as
 on image-based distributions. That is checked in a container of each
 distribution rather than on installed systems — on Arch only the app
-starting has been seen on a real machine so far; [Linux distributions](docs/distributions.md)
+starting has been seen on a real machine so far; [Linux distributions](docs/en/distributions.md)
 keeps the two apart.
 
 ### In testing — macOS
@@ -437,7 +437,7 @@ are not something to bolt onto a single-user design.
 - **Custom modules** — install a module you or someone else wrote, with a
   consent screen showing exactly which privileged capabilities it declares.
 - **Installers** — `.deb`, `.rpm`, an Arch `.pkg.tar.zst`, a universal `.dmg` and a Windows `.exe`
-  are built by [the release workflow](docs/building.md#installers), unsigned
+  are built by [the release workflow](docs/en/building.md#installers), unsigned
   until there are certificates to sign with. No AppImage: the broker cannot
   be started as root from inside one.
 - **Password vault — deliberately last.** The module works and is already
@@ -474,7 +474,7 @@ anyone who would rather build the thing they audited.
 
 Requires a [Rust toolchain](https://rustup.rs), Node.js 20+, and the
 [Tauri system dependencies](https://tauri.app/start/prerequisites/) for your OS
-— [the package names for each Linux family](docs/building.md#requirements)
+— [the package names for each Linux family](docs/en/building.md#requirements)
 are listed with the build notes.
 
 ```bash
@@ -544,7 +544,7 @@ and sole copyright holder.
 All rights to the project, its name and its source are reserved by the
 author. Contributions are welcome under the terms in
 [Contributing](#contributing), and commercial licensing is arranged directly
-with the author — see [COMMERCIAL-LICENSE.md](docs/COMMERCIAL-LICENSE.md).
+with the author — see [COMMERCIAL-LICENSE.md](docs/en/COMMERCIAL-LICENSE.md).
 
 ## Website
 
@@ -565,21 +565,21 @@ a link back here.
 
 | | |
 |---|---|
-| [Architecture](https://kosmabb.github.io/Posma/architecture.html) | How core, modules and brokers fit together, and why it is split that way |
-| [Security model](https://kosmabb.github.io/Posma/security-model.html) | What can reach root, what stops it, and an explicit list of what is *not* protected |
-| [Writing a module](https://kosmabb.github.io/Posma/writing-a-module.html) | The module contract — protocol, manifest, capabilities, per-OS logic, safety rules |
-| [Writing a theme](https://kosmabb.github.io/Posma/writing-a-theme.html) | Your own look for the whole app — the language, the variable names, a starter to copy, the rules |
-| [Writing a translation](https://kosmabb.github.io/Posma/writing-a-translation.html) | POSMA in your language — the file format, plural forms, the template, the check |
-| [Building and development](https://kosmabb.github.io/Posma/building.html) | Toolchain, build order, the sidecar sync step, testing |
-| [Linux distributions](https://kosmabb.github.io/Posma/distributions.html) | Which distributions POSMA runs on, what each module does there, and what was actually run to find out |
+| [Architecture](https://kosmabb.github.io/Posma/en/architecture.html) | How core, modules and brokers fit together, and why it is split that way |
+| [Security model](https://kosmabb.github.io/Posma/en/security-model.html) | What can reach root, what stops it, and an explicit list of what is *not* protected |
+| [Writing a module](https://kosmabb.github.io/Posma/en/writing-a-module.html) | The module contract — protocol, manifest, capabilities, per-OS logic, safety rules |
+| [Writing a theme](https://kosmabb.github.io/Posma/en/writing-a-theme.html) | Your own look for the whole app — the language, the variable names, a starter to copy, the rules |
+| [Writing a translation](https://kosmabb.github.io/Posma/en/writing-a-translation.html) | POSMA in your language — the file format, plural forms, the template, the check |
+| [Building and development](https://kosmabb.github.io/Posma/en/building.html) | Toolchain, build order, the sidecar sync step, testing |
+| [Linux distributions](https://kosmabb.github.io/Posma/en/distributions.html) | Which distributions POSMA runs on, what each module does there, and what was actually run to find out |
 | [`Access_plan.md`](docs/pl/Access_plan.md) | The original permission and capability design (Polish) |
 
 | | |
 |---|---|
-| [SECURITY.md](docs/SECURITY.md) · [po polsku](docs/pl/SECURITY.md) | Reporting a vulnerability, and what is in and out of scope |
-| [CONTRIBUTING.md](docs/CONTRIBUTING.md) · [po polsku](docs/pl/CONTRIBUTING.md) | Ground rules, expectations and the development loop |
+| [SECURITY.md](docs/en/SECURITY.md) · [po polsku](docs/pl/SECURITY.md) | Reporting a vulnerability, and what is in and out of scope |
+| [CONTRIBUTING.md](docs/en/CONTRIBUTING.md) · [po polsku](docs/pl/CONTRIBUTING.md) | Ground rules, expectations and the development loop |
 | [LICENSE.md](LICENSE.md) | The binding noncommercial terms |
-| [COMMERCIAL-LICENSE.md](docs/COMMERCIAL-LICENSE.md) · [po polsku](docs/pl/COMMERCIAL-LICENSE.md) | Who pays, who doesn't, and how to arrange it |
+| [COMMERCIAL-LICENSE.md](docs/en/COMMERCIAL-LICENSE.md) · [po polsku](docs/pl/COMMERCIAL-LICENSE.md) | Who pays, who doesn't, and how to arrange it |
 
 The documentation exists in English and in
 [Polish](https://kosmabb.github.io/Posma/pl/), as does everything a *user*
@@ -594,7 +594,7 @@ popularised:
 - **Free** for private individuals, research, education, charities and public
   bodies — under [PolyForm Noncommercial 1.0.0](LICENSE.md).
 - **Paid** for companies and commercial use — see
-  [COMMERCIAL-LICENSE.md](docs/COMMERCIAL-LICENSE.md).
+  [COMMERCIAL-LICENSE.md](docs/en/COMMERCIAL-LICENSE.md).
 
 **Free commercial licences are granted at the author's discretion.** Companies
 and public or state institutions can arrange free use of the paid tier by
@@ -609,8 +609,8 @@ companies are simply expected to pay for commercial use.
 
 ## Contributing
 
-Issues and pull requests are welcome — see [CONTRIBUTING.md](docs/CONTRIBUTING.md)
-for the full guide, and [SECURITY.md](docs/SECURITY.md) for reporting anything
+Issues and pull requests are welcome — see [CONTRIBUTING.md](docs/en/CONTRIBUTING.md)
+for the full guide, and [SECURITY.md](docs/en/SECURITY.md) for reporting anything
 exploitable privately. Two ground rules, both non-negotiable because of what
 this software does:
 

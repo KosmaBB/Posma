@@ -21,6 +21,11 @@
 //! `change_pin` vs. the old `change_master_password`, which had to decrypt
 //! and re-encrypt everything).
 //!
+//! The one copy of the key that does sit in vault.db is wrapped by the
+//! recovery code: 150 random bits shown to the user once, stretched with
+//! Argon2id. It is what gets the vault back when the keystore loses the key
+//! or the user forgets the PIN, and what opens a backup on another machine.
+//!
 //! (For context: an earlier version of this file derived the encryption key
 //! from a user-chosen master password via Argon2id + HKDF-separated
 //! subkeys. That was a real improvement over the legacy Python vault it was
@@ -29,7 +34,7 @@
 //! can remember is still, structurally, "the user creating the key," which
 //! is exactly what this revision moves away from.)
 
-use aes_gcm::aead::{Aead, KeyInit};
+use aes_gcm::aead::{Aead, KeyInit, Payload};
 use aes_gcm::{Aes256Gcm, Key, Nonce};
 use argon2::{Algorithm, Argon2, Params, Version};
 use rand::rngs::OsRng;
@@ -82,12 +87,28 @@ pub fn hash_pin(pin: &str, salt: &[u8], params: &KdfParams) -> Result<[u8; 32], 
     Ok(out)
 }
 
+/// For what has no row of its own to be tied to: wrapped keys, the key check.
 pub fn encrypt(key: &[u8; KEY_LEN], plaintext: &[u8]) -> Vec<u8> {
+    seal(key, b"", plaintext)
+}
+
+pub fn decrypt(key: &[u8; KEY_LEN], blob: &[u8]) -> Result<Vec<u8>, String> {
+    open(key, b"", blob)
+}
+
+/// Where a ciphertext lives, as the extra data AES-GCM authenticates with it:
+/// a blob copied into another row, column or table no longer opens, so
+/// whoever can write the file cannot swap one secret for another.
+pub fn row_aad(table: &str, column: &str, id: i64) -> Vec<u8> {
+    format!("posma-vault/{table}.{column}#{id}").into_bytes()
+}
+
+pub fn seal(key: &[u8; KEY_LEN], aad: &[u8], plaintext: &[u8]) -> Vec<u8> {
     let cipher = Aes256Gcm::new(Key::<Aes256Gcm>::from_slice(key));
     let mut nonce_bytes = [0u8; NONCE_LEN];
     OsRng.fill_bytes(&mut nonce_bytes);
     let nonce = Nonce::from_slice(&nonce_bytes);
-    let ciphertext = cipher.encrypt(nonce, plaintext).expect("AES-256-GCM encryption cannot fail for valid key/nonce lengths");
+    let ciphertext = cipher.encrypt(nonce, Payload { msg: plaintext, aad }).expect("AES-256-GCM encryption cannot fail for valid key/nonce lengths");
 
     let mut out = Vec::with_capacity(NONCE_LEN + ciphertext.len());
     out.extend_from_slice(&nonce_bytes);
@@ -95,57 +116,43 @@ pub fn encrypt(key: &[u8; KEY_LEN], plaintext: &[u8]) -> Vec<u8> {
     out
 }
 
-pub fn decrypt(key: &[u8; KEY_LEN], blob: &[u8]) -> Result<Vec<u8>, String> {
+pub fn open(key: &[u8; KEY_LEN], aad: &[u8], blob: &[u8]) -> Result<Vec<u8>, String> {
     if blob.len() < NONCE_LEN {
         return Err("zaszyfrowane dane są uszkodzone (za krótkie)".into());
     }
     let (nonce_bytes, ciphertext) = blob.split_at(NONCE_LEN);
     let cipher = Aes256Gcm::new(Key::<Aes256Gcm>::from_slice(key));
     let nonce = Nonce::from_slice(nonce_bytes);
-    cipher.decrypt(nonce, ciphertext).map_err(|_| "nie udało się odszyfrować (błędny klucz lub uszkodzone dane)".to_string())
+    cipher.decrypt(nonce, Payload { msg: ciphertext, aad }).map_err(|_| "nie udało się odszyfrować (błędny klucz lub uszkodzone dane)".to_string())
 }
 
-pub struct GeneratorOptions {
-    pub length: usize,
-    pub upper: bool,
-    pub lower: bool,
-    pub digits: bool,
-    pub symbols: bool,
-}
+/// The recovery code's alphabet: no I, O, 0 or 1, so nothing on paper reads two ways.
+const CODE_ALPHABET: &[u8] = b"ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+/// 30 characters of a 32-letter alphabet: 150 bits, out of reach of guessing.
+const CODE_LEN: usize = 30;
+const CODE_GROUP: usize = 5;
 
-/// Uniform random selection from the combined charset via OsRng —
-/// `gen_range` does rejection sampling under the hood, so this isn't
-/// biased toward the front of the alphabet the way plain `rand() % len`
-/// would be.
-pub fn generate_password(opts: &GeneratorOptions) -> Result<String, String> {
-    const UPPER: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    const LOWER: &[u8] = b"abcdefghijklmnopqrstuvwxyz";
-    const DIGITS: &[u8] = b"0123456789";
-    const SYMBOLS: &[u8] = b"!@#$%^&*()-_=+[]{};:,.?";
+/// Argon2id for the recovery code. It guards a blob anyone holding vault.db
+/// or a backup can attack offline, so it is heavier than the PIN's.
+pub const RECOVERY_KDF: KdfParams = KdfParams { m_cost_kib: 65536, t_cost: 3, p_cost: 1 };
 
-    let mut charset = Vec::new();
-    if opts.upper {
-        charset.extend_from_slice(UPPER);
-    }
-    if opts.lower {
-        charset.extend_from_slice(LOWER);
-    }
-    if opts.digits {
-        charset.extend_from_slice(DIGITS);
-    }
-    if opts.symbols {
-        charset.extend_from_slice(SYMBOLS);
-    }
-    if charset.is_empty() {
-        return Err("wybierz przynajmniej jeden zestaw znaków".into());
-    }
-    if opts.length == 0 || opts.length > 256 {
-        return Err("długość hasła musi być między 1 a 256".into());
-    }
-
+/// A fresh recovery code, grouped for writing down: `ABCDE-FGH23-…`.
+pub fn recovery_code() -> String {
     let mut rng = OsRng;
-    let password: String = (0..opts.length).map(|_| charset[rng.gen_range(0..charset.len())] as char).collect();
-    Ok(password)
+    let raw: Vec<u8> = (0..CODE_LEN).map(|_| CODE_ALPHABET[rng.gen_range(0..CODE_ALPHABET.len())]).collect();
+    raw.chunks(CODE_GROUP).map(|g| String::from_utf8_lossy(g).into_owned()).collect::<Vec<_>>().join("-")
+}
+
+/// The code as typed, without dashes, spaces or case; None if it cannot be one.
+pub fn normalize_code(input: &str) -> Option<String> {
+    let code: String = input.chars().filter(|c| !c.is_whitespace() && *c != '-').map(|c| c.to_ascii_uppercase()).collect();
+    (code.len() == CODE_LEN && code.bytes().all(|b| CODE_ALPHABET.contains(&b))).then_some(code)
+}
+
+/// Upper-case hex SHA-1, the form Have I Been Pwned lists passwords in.
+pub fn sha1_hex(text: &str) -> String {
+    use sha1::{Digest, Sha1};
+    Sha1::digest(text.as_bytes()).iter().map(|b| format!("{b:02X}")).collect()
 }
 
 /// Simple heuristic strength score (0-4, same scale as zxcvbn's, but a much
@@ -178,6 +185,16 @@ pub fn estimate_strength(password: &str) -> u8 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_blob_opens_only_where_it_was_sealed() {
+        let key = [3u8; KEY_LEN];
+        let blob = seal(&key, &row_aad("entries", "encrypted_fields", 1), b"haslo");
+        assert_eq!(open(&key, &row_aad("entries", "encrypted_fields", 1), &blob).unwrap(), b"haslo");
+        assert!(open(&key, &row_aad("entries", "encrypted_fields", 2), &blob).is_err(), "another row");
+        assert!(open(&key, &row_aad("history", "value_enc", 1), &blob).is_err(), "another table");
+        assert!(decrypt(&key, &blob).is_err(), "no AAD at all");
+    }
 
     #[test]
     fn encrypt_decrypt_roundtrip() {
@@ -240,17 +257,19 @@ mod tests {
     }
 
     #[test]
-    fn generated_password_has_requested_length_and_charset() {
-        let opts = GeneratorOptions { length: 24, upper: true, lower: true, digits: true, symbols: false };
-        let pw = generate_password(&opts).unwrap();
-        assert_eq!(pw.chars().count(), 24);
-        assert!(pw.chars().all(|c| c.is_ascii_alphanumeric()));
+    fn a_recovery_code_reads_back_however_it_is_typed() {
+        let code = recovery_code();
+        assert_eq!(code.len(), 35, "six groups of five with dashes");
+        let typed = code.to_lowercase().replace('-', " ");
+        assert_eq!(normalize_code(&typed).unwrap(), code.replace('-', ""));
+        assert_ne!(recovery_code(), code);
+        assert!(normalize_code("ABCDE").is_none());
+        assert!(normalize_code(&"O".repeat(30)).is_none(), "O is not in the alphabet");
     }
 
     #[test]
-    fn generate_password_rejects_empty_charset() {
-        let opts = GeneratorOptions { length: 10, upper: false, lower: false, digits: false, symbols: false };
-        assert!(generate_password(&opts).is_err());
+    fn sha1_matches_the_known_digest() {
+        assert_eq!(sha1_hex("password"), "5BAA61E4C9B93F3F0682250B6CF8331B7EE68FD8");
     }
 
     #[test]

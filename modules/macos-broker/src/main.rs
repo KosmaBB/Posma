@@ -50,7 +50,7 @@ struct MacosBroker;
 
 /// System-scope caches/logs this broker may delete from. Mirrors the
 /// unprivileged macOS module's own whitelist; kept deliberately narrow.
-const ALLOWED_CLEAN_ROOTS: [&str; 3] = ["/Library/Caches", "/System/Library/Caches", "/private/var/log"];
+const ALLOWED_CLEAN_ROOTS: [&str; 4] = ["/Library/Caches", "/System/Library/Caches", "/private/var/log", "/Library/Logs"];
 
 
 impl Broker for MacosBroker {

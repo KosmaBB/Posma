@@ -48,11 +48,25 @@ pub fn path(app: &AppHandle, id: &str) -> Option<PathBuf> {
     if !MODULES.contains(&id) {
         return None;
     }
-    if let Some((_, path)) = modules_dir(app).ok().and_then(|dir| installed_in(&dir, id)) {
-        return Some(path);
-    }
+    let installed = modules_dir(app).ok().and_then(|dir| installed_in(&dir, id));
     let dev = Path::new(env!("CARGO_MANIFEST_DIR")).join("binaries").join(file_name(id));
-    (cfg!(debug_assertions) && dev.is_file()).then_some(dev)
+    // A debug build runs the copy built from this source: a downloaded older
+    // one would answer the new UI with "unknown variant". A newer download
+    // still wins, so an update can be tried out.
+    let source_wins = cfg!(debug_assertions)
+        && dev.is_file()
+        && installed.as_ref().is_none_or(|(version, _)| source_version(id).is_none_or(|source| !index::newer(version, &source)));
+    if source_wins {
+        return Some(dev);
+    }
+    installed.map(|(_, path)| path)
+}
+
+/// The version of module `id` in this source tree (modules/<id>/module.json), for debug builds.
+fn source_version(id: &str) -> Option<String> {
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../modules").join(id).join("module.json");
+    let json: serde_json::Value = serde_json::from_slice(&std::fs::read(manifest).ok()?).ok()?;
+    json["version"].as_str().map(Into::into)
 }
 
 /// The installed version of every downloaded module.

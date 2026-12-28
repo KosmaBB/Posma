@@ -16,10 +16,19 @@ import "./styles/looks/konsola.css";
 import "./styles/looks/kalkulator.css";
 // After the looks: an override must outrank the look it sits on.
 import "./styles/custom.css";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import App from "./App";
+import { QuickVault } from "./views/modules/vault/Quick";
+
+/** The vault's quick window loads this same page; its label says which to show. */
+function isQuickWindow(): boolean {
+  try {
+    return getCurrentWindow().label === "quick";
+  } catch {
+    return false;
+  }
+}
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
+  <React.StrictMode>{isQuickWindow() ? <QuickVault /> : <App />}</React.StrictMode>,
 );

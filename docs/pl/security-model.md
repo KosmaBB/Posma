@@ -1,6 +1,6 @@
 # Model bezpieczeństwa
 
-*[English version →](../security-model.md)*
+*[English version →](../en/security-model.md)*
 
 Ten dokument istnieje po to, żeby porównać go z kodem, a nie przyjąć na
 wiarę. Opisuje, co może sięgnąć po uprawnienia administratora, co to

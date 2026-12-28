@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { Icon } from '../../components/Icons'
 import { confirmAction } from '../../components/confirm'
@@ -18,7 +18,35 @@ interface Category {
   total_bytes: number
   /** Outside the user's reach — cleaned through the broker. */
   privileged: boolean
+  /** What it costs to lose; an older module sends none. */
+  risk?: Risk
 }
+
+type Risk = 'safe' | 'cost' | 'advanced'
+
+/** How far a scan reaches, each including the one before it. */
+type Mode = 'safe' | 'balanced' | 'full'
+
+const MODES: Mode[] = ['safe', 'balanced', 'full']
+const MODE_KEY = 'posma.temp-clean.mode'
+
+interface Drive {
+  id: string
+  path: string
+  fs: string
+  total_bytes: number
+  free_bytes: number
+  /** Holds the system, so only the user's own folders are searched on it. */
+  system: boolean
+  removable: boolean
+}
+
+const storedMode = (): Mode => {
+  const saved = localStorage.getItem(MODE_KEY)
+  return MODES.find((m) => m === saved) ?? 'balanced'
+}
+
+const TIERS: Risk[] = ['safe', 'cost', 'advanced']
 
 interface ScanData {
   categories: Category[]
@@ -64,16 +92,53 @@ const categoryName = (c: Category) => {
   return has(key) ? t(key) : c.name
 }
 
-const uncheckedByDefault = (c: Category) => c.privileged || c.id === 'appcache'
+const riskOf = (c: Category): Risk => c.risk ?? (c.id === 'appcache' ? 'cost' : 'safe')
+
+const uncheckedByDefault = (c: Category) => c.privileged || riskOf(c) !== 'safe'
+
+/** A short line under the heading saying what happens once it is gone. */
+const categoryNote = (c: Category) => {
+  const key = `view.temp-clean.note.${c.id}`
+  return has(key) ? t(key) : null
+}
 
 export function TempCleanView() {
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' })
   const [checked, setChecked] = useState<Set<string>>(() => new Set())
+  const [mode, setMode] = useState<Mode>(storedMode)
+  const [drives, setDrives] = useState<Drive[] | null>(null)
+  const [chosenDrives, setChosenDrives] = useState<Set<string>>(() => new Set())
+
+  useEffect(() => {
+    callModule<Drive[]>('temp-clean', { cmd: 'drives' })
+      .then((res) => {
+        if (!res.ok) return
+        setDrives(res.data)
+        // Removable drives are searched only when asked for.
+        setChosenDrives(new Set(res.data.filter((d) => !d.removable).map((d) => d.id)))
+      })
+      .catch(() => setDrives(null))
+  }, [])
+
+  function pickMode(next: Mode) {
+    setMode(next)
+    localStorage.setItem(MODE_KEY, next)
+  }
+
+  function toggleDrive(id: string) {
+    setChosenDrives((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
 
   async function runScan() {
     setPhase({ kind: 'scanning' })
     try {
-      const res = await callModule<ScanData>('temp-clean', { cmd: 'scan' })
+      const request = drives ? { cmd: 'scan', mode, drives: [...chosenDrives] } : { cmd: 'scan', mode }
+      const res = await callModule<ScanData>('temp-clean', request)
       if (!res.ok) {
         setPhase({ kind: 'error', message: res.error })
         return
@@ -183,9 +248,39 @@ export function TempCleanView() {
   return (
     <div>
       {phase.kind === 'idle' && (
-        <div className="glass empty-state">
-          {t('view.temp-clean.intro')}
-          <br />
+        <div className="glass clean-options">
+          <p>{t('view.temp-clean.intro')}</p>
+          <div className="mode-cards" role="radiogroup" aria-label={t('view.temp-clean.mode.title')}>
+            {MODES.map((m) => (
+              <label key={m} className={`mode-card${mode === m ? ' on' : ''}`}>
+                <input type="radio" name="scan-mode" checked={mode === m} onChange={() => pickMode(m)} />
+                <strong>{t(`view.temp-clean.mode.${m}`)}</strong>
+                <span>{t(`view.temp-clean.mode.${m}.desc`)}</span>
+              </label>
+            ))}
+          </div>
+          {drives && drives.length > 0 && (
+            <fieldset className="drive-pick">
+              <legend>{t('view.temp-clean.drives.title')}</legend>
+              <p>{t(mode === 'full' ? 'view.temp-clean.drives.hint.full' : 'view.temp-clean.drives.hint.other')}</p>
+              {drives.map((d) => (
+                <label key={d.id} className="drive-row">
+                  <input type="checkbox" checked={chosenDrives.has(d.id)} onChange={() => toggleDrive(d.id)} />
+                  <span className="mono">{d.path}</span>
+                  <span className="dim">
+                    {[
+                      d.fs,
+                      d.system ? t('view.temp-clean.drives.system') : null,
+                      d.removable ? t('view.temp-clean.drives.removable') : null,
+                      d.total_bytes > 0 ? t('view.temp-clean.drives.free', { free: formatBytes(d.free_bytes), total: formatBytes(d.total_bytes) }) : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+          )}
           <button className="btn btn-primary" onClick={runScan}>{t('view.temp-clean.scan')}</button>
         </div>
       )}
@@ -216,7 +311,10 @@ export function TempCleanView() {
               <div className="cs-label">{t('view.temp-clean.selected')}</div>
               <div className="cs-value mono" style={{ color: 'var(--accent)' }}>{formatBytes(selectedBytes(scan))}</div>
             </div>
-            <div style={{ marginLeft: 'auto', display: 'flex', gap: 10 }}>
+            <div style={{ marginLeft: 'auto', display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 10 }}>
+              <button className="btn btn-ghost" onClick={() => setPhase({ kind: 'idle' })} disabled={phase.kind === 'cleaning'}>
+                {t('view.temp-clean.change-scan')}
+              </button>
               <button className="btn btn-ghost" onClick={runScan} disabled={phase.kind === 'cleaning'}>
                 {t('view.temp-clean.rescan')}
               </button>
@@ -237,6 +335,13 @@ export function TempCleanView() {
             <button className="btn btn-ghost btn-mini" disabled={phase.kind === 'cleaning'} onClick={() => selectWhere(scan, (c) => !uncheckedByDefault(c))}>
               {t('view.temp-clean.mass.safe')}
             </button>
+            <button
+              className="btn btn-ghost btn-mini"
+              disabled={phase.kind === 'cleaning'}
+              onClick={() => selectWhere(scan, (c) => !c.privileged && riskOf(c) !== 'advanced')}
+            >
+              {t('view.temp-clean.mass.cost')}
+            </button>
             <button className="btn btn-ghost btn-mini" disabled={phase.kind === 'cleaning'} onClick={() => selectWhere(scan, () => false)}>
               {t('view.temp-clean.mass.none')}
             </button>
@@ -254,35 +359,49 @@ export function TempCleanView() {
             ))}
           </div>
 
-          {scan.categories.map((cat) => {
-            const allOn = cat.entries.every((e) => checked.has(e.path))
+          {TIERS.map((tier) => {
+            const inTier = scan.categories.filter((c) => riskOf(c) === tier)
+            if (inTier.length === 0) return null
             return (
-              <div key={cat.id}>
-                <div className="section-head">
-                  <h2>{categoryName(cat)}</h2>
-                  <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-                    <span className="count">{formatBytes(cat.total_bytes)}</span>
-                    <button className="btn btn-ghost btn-mini" onClick={() => toggleCategory(cat)}>
-                      {allOn ? t('view.temp-clean.deselect-all') : t('view.temp-clean.select-all')}
-                    </button>
-                  </div>
+              <section key={tier} className={`clean-tier tier-${tier}`}>
+                <div className="tier-head">
+                  <h2>{t(`view.temp-clean.tier.${tier}`)}</h2>
+                  <p>{t(`view.temp-clean.tier.${tier}.hint`)}</p>
                 </div>
-                <div className="clean-list">
-                  {cat.entries.map((e) => (
-                    <label key={e.path} className={`glass clean-row${checked.has(e.path) ? ' checked' : ''}`}>
-                      <input
-                        type="checkbox"
-                        checked={checked.has(e.path)}
-                        onChange={() => toggle(e.path)}
-                        disabled={phase.kind === 'cleaning'}
-                      />
-                      <span className="cr-path mono">{e.path}</span>
-                      <span className="cr-files">{t('view.temp-clean.files', { n: e.files })}</span>
-                      <span className="cr-size mono">{formatBytes(e.size_bytes)}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
+                {inTier.map((cat) => {
+                  const allOn = cat.entries.every((e) => checked.has(e.path))
+                  const note = categoryNote(cat)
+                  return (
+                    <div key={cat.id}>
+                      <div className="section-head">
+                        <h2>{categoryName(cat)}</h2>
+                        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+                          <span className="count">{formatBytes(cat.total_bytes)}</span>
+                          <button className="btn btn-ghost btn-mini" onClick={() => toggleCategory(cat)}>
+                            {allOn ? t('view.temp-clean.deselect-all') : t('view.temp-clean.select-all')}
+                          </button>
+                        </div>
+                      </div>
+                      {note && <p className="cat-note">{note}</p>}
+                      <div className="clean-list">
+                        {cat.entries.map((e) => (
+                          <label key={e.path} className={`glass clean-row${checked.has(e.path) ? ' checked' : ''}`}>
+                            <input
+                              type="checkbox"
+                              checked={checked.has(e.path)}
+                              onChange={() => toggle(e.path)}
+                              disabled={phase.kind === 'cleaning'}
+                            />
+                            <span className="cr-path mono">{e.path}</span>
+                            <span className="cr-files">{t('view.temp-clean.files', { n: e.files })}</span>
+                            <span className="cr-size mono">{formatBytes(e.size_bytes)}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  )
+                })}
+              </section>
             )
           })}
         </>

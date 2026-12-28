@@ -1,6 +1,6 @@
 [package]
 name = "vault"
-version = "0.1.0"
+version = "0.2.0"
 edition.workspace = true
 
 [dependencies]
@@ -9,7 +9,18 @@ serde_json = "1.0.150"
 rusqlite = { version = "0.43", features = ["bundled"] }
 argon2 = "0.5"
 aes-gcm = "0.10"
+# STREAM, for backups encrypted in chunks; the same aead 0.5 aes-gcm already uses.
+aead = { version = "0.5", features = ["stream"] }
+flate2 = "1"
 rand = "0.8"
 zeroize = { version = "1", features = ["derive"] }
 keyring = "2"
 base64 = "0.22"
+sha1 = "0.10"
+csv = "1"
+# The Signer trait ssh-key signs through (already in the tree).
+signature = "3"
+ssh-key = { version = "0.7", default-features = false, features = ["std", "ed25519", "ecdsa", "p256", "p384", "p521", "rsa", "encryption", "getrandom"] }
+psl = "2"
+qrcode = { version = "0.15.0", default-features = false }
+hmac = "0.12"

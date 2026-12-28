@@ -1,6 +1,6 @@
 # Security policy
 
-*[Wersja polska →](pl/SECURITY.md)*
+*[Wersja polska →](../pl/SECURITY.md)*
 
 POSMA performs system maintenance and asks for administrator rights to do
 parts of it. Security reports are taken seriously and are welcome.
@@ -30,8 +30,9 @@ Anything that lets code or a person do more than they should:
   (path traversal, whitelist bypass, symlink tricks, argument smuggling);
 - defeating the daemon's caller authentication, or reaching it as another
   local user;
-- extracting vault contents without the master password, or weakening the
-  cryptography that protects them;
+- extracting vault contents without the PIN and the key in the OS keystore,
+  or without the recovery code (from the vault or from a backup file), or
+  weakening the cryptography that protects them;
 - destroying data through a path that was supposed to preview, back up or
   refuse first.
 
@@ -47,7 +48,7 @@ Anything that lets code or a person do more than they should:
 - **Missing hardening in code that is documented as unfinished** — the macOS
   and Windows brokers have never run on real hardware, and Windows has no
   daemon mode at all. Reports that they are unverified are correct but
-  already known; see [docs/security-model.md](security-model.md).
+  already known; see [docs/en/security-model.md](security-model.md).
 
 ## Supported versions
 
@@ -57,7 +58,7 @@ versions receive fixes.
 
 ## Design context
 
-[docs/security-model.md](security-model.md) describes the privilege
+[docs/en/security-model.md](security-model.md) describes the privilege
 model in full — what can reach root, what stops it, and an explicit list of
 what is *not* protected. Reading it first will tell you whether something is
 a bug or a documented limit.

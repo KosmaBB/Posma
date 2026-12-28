@@ -32,15 +32,30 @@ ureq = { version = "2", default-features = false, features = ["tls"] }
 # The signed index of versions (index.rs): minisign, as the Tauri updater uses.
 minisign-verify = "0.2"
 base64 = "0.22"
+# Copying vault secrets: marked to stay out of clipboard history, cleared after 30 s.
+# Without the default image support, which only pulls in the image crate.
+arboard = { version = "3.7", default-features = false, features = ["wayland-data-control"] }
 # Without its "zip" feature: that unpacks only zipped Windows installers (the
 # old v1 format) and AppImages, neither of which POSMA ships, and pulls in a
 # zip crate with known advisories. macOS's .app.tar.gz unpacks without it.
 tauri-plugin-updater = { version = "2", default-features = false, features = ["rustls-tls", "system-proxy"] }
+# `posma --quick` from a system shortcut reaches the running app instead of starting a second one.
+tauri-plugin-single-instance = "~2.4"
+# The vault's quick window shortcut (Windows, macOS, X11; Wayland binds `posma --quick` instead).
+tauri-plugin-global-shortcut = "~2.3"
 
 [target.'cfg(windows)'.dependencies]
 # The UAC prompt (ShellExecuteExW "runas") and the check on who connected to
 # the broker's pipe. Already in the tree through Tauri.
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Pipes", "Win32_System_Registry", "Win32_System_Threading", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+# Win32_System_RemoteDesktop: whether the session's lock screen is up (screen_lock.rs).
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Pipes", "Win32_System_RemoteDesktop", "Win32_System_Registry", "Win32_System_Threading", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
+# Whether the lock screen is up (screen_lock.rs). Both already in the tree through Tauri.
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus = "5"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+core-foundation = "0.10"
 
 [dev-dependencies]
 # "rt" i "macros" tylko do testów — rejestr jest asynchroniczny.

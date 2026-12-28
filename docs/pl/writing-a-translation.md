@@ -1,6 +1,6 @@
 # Pisanie tłumaczenia
 
-*[English version →](../writing-a-translation.md)*
+*[English version →](../en/writing-a-translation.md)*
 
 POSMA trzyma teksty interfejsu w jednym pliku JSON na każdy język, w
 `core/src/i18n/`. `pl.json` to oryginał i ma wszystkie klucze. `en.json` też

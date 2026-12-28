@@ -40,7 +40,7 @@ jobs:
 
       # The app bundles compiled module binaries, so `core` cannot build
       # until they exist. This is the same first-build ordering documented
-      # in docs/building.md.
+      # in docs/en/building.md.
       - name: Build modules and sync sidecars
         run: node scripts/sync-sidecars.mjs
 
@@ -77,6 +77,12 @@ jobs:
         run: node scripts/sync-sidecars.mjs
       - name: Test workspace
         run: cargo test --workspace --locked
+      # The vault against this system for real: the vault key in the
+      # Keychain, and the session's lock state the vault locks on.
+      - name: Vault key in the Keychain
+        run: cargo test -p vault --locked -- --ignored
+      - name: Screen lock state
+        run: cargo test -p core --locked -- --ignored the_screen_of_a_test_run_is_not_locked
       - name: Clippy
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
@@ -106,6 +112,13 @@ jobs:
       - name: Elevated broker session
         timeout-minutes: 5
         run: cargo test -p core --locked -- --ignored one_elevated_session_answers_every_call
+      # The vault against this system for real: the vault key in Credential
+      # Manager, the session's lock state, and the browser host's pipe and
+      # registry. One command per step: pwsh would hide all but the last exit code.
+      - name: Vault key in Credential Manager
+        run: cargo test -p vault --locked -- --ignored
+      - name: Screen lock state and the browser host's pipe
+        run: cargo test -p core --locked -- --ignored the_screen_of_a_test_run_is_not_locked on_windows_the_host_reaches_this_posma_through_its_pipe
       - name: Clippy
         run: cargo clippy --workspace --all-targets --locked --exclude linux-broker --exclude macos-broker -- -D warnings
 

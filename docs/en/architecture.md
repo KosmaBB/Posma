@@ -1,6 +1,6 @@
 # Architecture
 
-*[Polska wersja →](pl/architecture.md)*
+*[Polska wersja →](../pl/architecture.md)*
 
 POSMA is three layers with deliberately different privilege levels, talking
 over one protocol.
@@ -71,11 +71,14 @@ Spawn-per-request rather than a long-lived daemon, because it's much harder
 to get wrong: no shared state to leak between calls, no process to leave
 running, and a crashed module can't take anything with it.
 
-**One exception:** `modules/vault` is long-lived, because it holds a derived
-encryption key in memory and re-deriving it (Argon2id) or re-prompting for
-the master password on every action would be both slow and worse for the
+**One exception:** `modules/vault` is long-lived, because it holds the
+unlocked encryption key in memory, and fetching it from the OS keystore and
+asking for the PIN on every action would be both slow and worse for the
 user. It is started explicitly, stopped explicitly, and is the only module
-with that shape.
+with that shape. The core (`core/src-tauri/src/vault.rs`) holds its one
+session for both windows that use it, the main window and the quick window
+(Ctrl+Shift+Space, or `posma --quick` on Wayland), and locks it after five
+minutes without use, whichever window opened it.
 
 ## Brokers (`modules/{linux,macos,windows}-broker`)
 

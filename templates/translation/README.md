@@ -12,7 +12,7 @@ node scripts/check-translations.mjs core/src/i18n/de.json
 
 Then choose the language in **Settings → Language**. The format, plural
 forms, style and how to send it in are in
-[Writing a translation](../../docs/writing-a-translation.md).
+[Writing a translation](../../docs/en/writing-a-translation.md).
 
 The template is generated from `core/src/i18n/en.json`; do not edit it by
 hand. After a change to `en.json`, rebuild it with

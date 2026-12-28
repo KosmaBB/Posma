@@ -14,4 +14,4 @@ sed -i 's/starter/mytheme/g' core/src/worlds/mytheme/*.css core/src/worlds/mythe
 
 Then register it — two files, three lines — and pick it in
 **Ustawienia → Wygląd**. The full walkthrough, the token list and the rules
-are in [Writing a theme](../../docs/writing-a-theme.md).
+are in [Writing a theme](../../docs/en/writing-a-theme.md).

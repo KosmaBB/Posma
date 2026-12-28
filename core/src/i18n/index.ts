@@ -5,7 +5,7 @@
  * en.json, de.json); a file dropped here is a new language, with nothing to
  * register. pl.json holds every key. A key another file lacks falls back to
  * English, then Polish, so a partial translation never shows an empty label.
- * docs/writing-a-translation.md describes the format.
+ * docs/en/writing-a-translation.md describes the format.
  *
  * The language lives here rather than in React state because tables outside
  * components (risk labels, folder names) read it while rendering. Settings

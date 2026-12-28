@@ -1,6 +1,6 @@
 # Budowanie i praca z kodem
 
-*[English version →](../building.md)*
+*[English version →](../en/building.md)*
 
 ## Wymagania
 

@@ -1,6 +1,6 @@
 # Writing a theme
 
-*[Polska wersja →](pl/writing-a-theme.md)*
+*[Polska wersja →](../pl/writing-a-theme.md)*
 
 A theme in POSMA changes the whole app, not only its colours: the
 navigation, the home screen, the folder pages, the frame around each module,

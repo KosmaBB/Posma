@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_name__",
+  "description": "__MSG_description__",
+  "version": "0.1.0",
+  "default_locale": "en",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvh4ES6klILu/oWFc0peV/ckyI2RQjmX8EeS9X0BZ4fo4TY9BUo/NCo42kaRLFTUW/OmOFzlnT7uutkSF/56X09hVns/xhL2Z1fr5rH8Me7Kk2RbZ5UHTvGtifNOwZQ1Oh250F2wm0ELXzvO9zUsY/U3t2k/qZqHogX+Lrv89nhod7ccRKa7jxdpmLQaI8jJJfa8btUllfTnRT0Rr3NzProS0+vwwiKh/viooHJ0tE+9Afhum7rtg8LTAaVxKZQHcln9eXn40Lx8RL8BDQe5eQ65cZN+em6jLc+3OD1q1Su6ALOZu1gqlQ1/xVFfhyxIxgclY5iCy+5MCc1ocmjJxuQIDAQAB",
+  "icons": { "32": "icons/32.png", "128": "icons/128.png" },
+  "action": { "default_popup": "popup.html", "default_icon": { "32": "icons/32.png" }, "default_title": "__MSG_name__" },
+  "permissions": ["nativeMessaging", "activeTab", "scripting"],
+  "background": { "service_worker": "background.js", "scripts": ["background.js"], "type": "module" },
+  "commands": {
+    "fill-login": { "suggested_key": { "default": "Ctrl+Shift+L", "mac": "Command+Shift+L" }, "description": "__MSG_command_fill__" }
+  },
+  "browser_specific_settings": { "gecko": { "id": "vault@posma.pro", "strict_min_version": "128.0" } }
+}

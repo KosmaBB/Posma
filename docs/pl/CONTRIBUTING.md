@@ -1,6 +1,6 @@
 # Współtworzenie POSMA
 
-*[English version →](../CONTRIBUTING.md)*
+*[English version →](../en/CONTRIBUTING.md)*
 
 Zgłoszenia i pull requesty są mile widziane. Ten plik opisuje zasady
 specyficzne dla tego projektu; jak wszystko działa, wyjaśnia

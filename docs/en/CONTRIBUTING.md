@@ -1,9 +1,9 @@
 # Contributing to POSMA
 
-*[Wersja polska →](pl/CONTRIBUTING.md)*
+*[Wersja polska →](../pl/CONTRIBUTING.md)*
 
 Issues and pull requests are welcome. This file covers the rules that are
-specific to this project; [docs/](./) covers how everything works.
+specific to this project; [docs/](../) covers how everything works.
 
 ## Before you start
 
@@ -54,7 +54,7 @@ treated as a bug here.
 
 ## Development
 
-See [docs/building.md](building.md) for the toolchain and the build
+See [docs/en/building.md](building.md) for the toolchain and the build
 order. The short version:
 
 ```bash

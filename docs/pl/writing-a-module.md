@@ -1,6 +1,6 @@
 # Pisanie modułu
 
-*[English version →](../writing-a-module.md)*
+*[English version →](../en/writing-a-module.md)*
 
 Moduł to samodzielny plik wykonywalny, który czyta jedno żądanie JSON ze
 stdin, wypisuje jedną odpowiedź JSON na stdout i kończy działanie. To cały

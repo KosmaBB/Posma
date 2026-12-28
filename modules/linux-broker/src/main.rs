@@ -274,18 +274,33 @@ fn verify_loader(loader: &str) -> Result<String, String> {
     }
 }
 
-/// Flat log files sitting directly inside /var/log — mirrors temp-clean's
-/// own `is_allowed_var_log_file` rule, re-checked here independently since
-/// this process runs as root. Directories (journal/, apt/, ...) are never
-/// eligible: the journal has its own dedicated trim operation.
+/// What the unprivileged cleanup may ask this root process to delete, checked
+/// again here: flat files directly inside /var/log or the crash-dump places
+/// (`/var/lib/systemd/coredump`, `/var/crash`), and, anywhere below /var/log
+/// outside the journal, a file whose name says it is a log, an `.old` copy or
+/// a temporary file. Directories are never eligible: the journal has its own
+/// dedicated trim operation. Mirrors temp-clean's own rules (`catalog.rs`).
 fn is_allowed_var_log_file(path: &Path) -> bool {
-    if path.file_name().and_then(|n| n.to_str()).is_some_and(is_login_record) {
+    let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
+        return false;
+    };
+    if is_login_record(name) {
         return false;
     }
     let Some(parent) = path.parent().and_then(|p| p.canonicalize().ok()) else {
         return false;
     };
-    parent == Path::new("/var/log") && path.is_file() && !path.is_symlink()
+    if !path.is_file() || path.is_symlink() {
+        return false;
+    }
+    let kept = [Path::new("/var/log"), Path::new("/var/lib/systemd/coredump"), Path::new("/var/crash")];
+    kept.contains(&parent.as_path())
+        || (is_junk_log_name(name) && parent.starts_with("/var/log") && !parent.starts_with("/var/log/journal"))
+}
+
+fn is_junk_log_name(name: &str) -> bool {
+    let lower = name.to_ascii_lowercase();
+    lower.ends_with(".log") || lower.contains(".log.") || [".old", ".tmp", ".temp"].iter().any(|ext| lower.ends_with(ext))
 }
 
 /// Who logged in, and who failed to: `last`, `lastb`, `lastlog` and
@@ -761,6 +776,19 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
+    use super::is_junk_log_name;
+
+    /// Rotated logs, `.old` copies and temp files count; data and login records do not.
+    #[test]
+    fn only_logs_old_copies_and_temp_files_are_junk() {
+        for name in ["syslog.log", "auth.log.1", "Xorg.0.log.old", "cache.TMP", "x.temp"] {
+            assert!(is_junk_log_name(name), "{name}");
+        }
+        for name in ["notes.txt", "database.db", "catalog", "logo.png"] {
+            assert!(!is_junk_log_name(name), "{name}");
+        }
+    }
+
     #[test]
     fn a_posma_package_installs_only_with_the_manager_of_its_family() {
         let (name, install) = super::posma_package_commands(Manager::Apt, "deb", "/var/cache/posma-update/posma.deb").unwrap();

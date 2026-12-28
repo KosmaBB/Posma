@@ -1,0 +1,6 @@
+importance = "comfort"
+min_core = "0.4.3"
+
+[notes]
+pl = "Czyszczenie znajduje wielokrotnie więcej: cache aplikacji (Discord, Slack, VS Code i inne), cache narzędzi programistycznych (npm, cargo, pip, Gradle, Go, NuGet), logi, zrzuty pamięci, cache gier i Sklepu, a na Windows też Prefetch, raporty błędów i optymalizację dostarczania. Wyniki są podzielone na trzy poziomy ryzyka, a cache przeglądarek zostaje w Higienie przeglądarek."
+en = "Cleanup finds many times more: app caches (Discord, Slack, VS Code and others), developer tool caches (npm, cargo, pip, Gradle, Go, NuGet), logs, memory dumps, game and Store caches, and on Windows also Prefetch, error reports and delivery optimization. Results come in three risk levels, and browser caches stay in Browser hygiene."

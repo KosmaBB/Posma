@@ -1,6 +1,6 @@
 # Architektura
 
-*[English version →](../architecture.md)*
+*[English version →](../en/architecture.md)*
 
 POSMA to trzy warstwy o celowo różnych poziomach uprawnień, rozmawiające
 jednym protokołem.
@@ -74,10 +74,12 @@ wywołaniami, nie ma procesu, który zostaje w tle, a moduł, który się
 wyłoży, niczego ze sobą nie pociągnie.
 
 **Jeden wyjątek:** `modules/vault` działa długo, bo trzyma w pamięci
-wyprowadzony klucz szyfrujący, a wyprowadzanie go od nowa (Argon2id) albo
-pytanie o hasło główne przy każdej akcji byłoby i wolne, i gorsze dla
-użytkownika. Jest uruchamiany i zatrzymywany jawnie i jako jedyny moduł ma
-taki kształt.
+odblokowany klucz szyfrujący, a pobieranie go z systemowego magazynu i
+pytanie o PIN przy każdej akcji byłoby i wolne, i gorsze dla użytkownika. Jest uruchamiany i zatrzymywany jawnie i jako jedyny moduł ma
+taki kształt. Rdzeń (`core/src-tauri/src/vault.rs`) trzyma jego jedną sesję
+dla obu okien, które z niego korzystają: głównego i szybkiego (Ctrl+Shift+Spacja,
+na Waylandzie `posma --quick`), i blokuje ją po pięciu minutach bez używania,
+niezależnie od tego, które okno ją otworzyło.
 
 ## Brokery (`modules/{linux,macos,windows}-broker`)
 

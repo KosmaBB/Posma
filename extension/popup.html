@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <div>
+        <span class="label">POSMA · <span data-i18n="vault"></span></span>
+        <div id="site" class="mono"></div>
+      </div>
+      <button id="lock" class="btn btn-ghost btn-mini" hidden data-i18n="lock"></button>
+    </header>
+    <main id="main" aria-live="polite"></main>
+    <footer id="actions" hidden>
+      <button id="save" class="btn btn-ghost btn-mini" data-i18n="save_typed"></button>
+      <button id="generate" class="btn btn-ghost btn-mini" data-i18n="generate"></button>
+    </footer>
+    <p id="note" role="status"></p>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

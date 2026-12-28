@@ -13,13 +13,13 @@ Required Notice: Copyright (c) 2026 Kosma (KosmaBB) — POSMA. Commercial use re
 > **This English text is the binding one.** A licence is not translated here
 > on purpose: a translation would create ambiguity about which version
 > governs. Plain-language explanations of what these terms mean in practice
-> are available in [English](docs/COMMERCIAL-LICENSE.md) and
+> are available in [English](docs/en/COMMERCIAL-LICENSE.md) and
 > [Polish](docs/pl/COMMERCIAL-LICENSE.md), and neither replaces the text below.
 >
 > **Ten angielski tekst jest wiążący.** Licencja celowo nie jest tu
 > tłumaczona — tłumaczenie rodziłoby wątpliwość, która wersja obowiązuje.
 > Wyjaśnienia tych warunków prostym językiem znajdziesz po
-> [angielsku](docs/COMMERCIAL-LICENSE.md) i po
+> [angielsku](docs/en/COMMERCIAL-LICENSE.md) i po
 > [polsku](docs/pl/COMMERCIAL-LICENSE.md); żadne z nich nie zastępuje poniższego
 > tekstu.
 

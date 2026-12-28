@@ -1,98 +1,51 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Preparing } from '../../components/Preparing'
-import { Icon } from '../../components/Icons'
 import { Modal } from '../../components/Modal'
-import { vaultCall, vaultStart } from './vaultApi'
 import { confirmAction } from '../../components/confirm'
 import { t } from '../../i18n'
+import { onVaultLocked, vaultCall, vaultStart, vaultTouch } from './vaultApi'
+import { AccessLogModal, AlarmModal } from './vault/AccessLog'
+import { SecurityAuditModal } from './vault/Audit'
+import { copySecret, CopyNotice, fold, formatDate, message, ModalHead, PinInput, pinOk, publicKeyOf, vaultCopy } from './vault/common'
+import { DataModal } from './vault/DataModal'
+import { EntryDetailModal, SidePane } from './vault/EntryDetail'
+import { EntryForm, type FolderOption } from './vault/EntryForm'
+import { QuickSettingsModal } from './vault/Quick'
+import { BrowserSettingsModal } from './vault/Browser'
+import { SshKeyModal } from './vault/Ssh'
+import { RecoveryCodeModal } from './vault/RecoveryCode'
+import { TemplatesModal } from './vault/Templates'
+import { PasswordGenerator } from './vault/Generator'
+import { Menu, type MenuItem } from './vault/Menu'
+import { KIND_LABEL, KINDS, loadLayout, saveLayout, TILE, VIEWS, Wallet, type WalletLayout } from './vault/Wallet'
+import { TwoFactorModal } from './vault/TwoFactor'
+import type { EntryDetail, EntryKind, FolderInfo, Structure, TemplateInfo, VaultStatus } from './vault/types'
+import { UnlockOrCreate } from './vault/Unlock'
 
-// ------------------------------------------------------------------ types
+/** How often activity in the vault tells the core it is in use; the core locks after 5 idle minutes. */
+const TOUCH_EVERY_MS = 30 * 1000
+const RECENT_COUNT = 20
+const ROOT_FOLDER = 1
+/** The vault's own template names (modules/vault/src/store.rs DEFAULT_TEMPLATES). */
+const CARD_TEMPLATE = 'Karta kredytowa'
+const IDENTITY_TEMPLATE = 'Tożsamość'
 
-interface TemplateField {
-  name: string
-  secret: boolean
-}
-interface TemplateInfo {
-  id: number
-  name: string
-  fields: TemplateField[]
-}
-interface FolderInfo {
-  id: number
-  parent_id: number | null
-  name: string
-}
-interface EntrySummary {
-  id: number
-  folder_id: number
-  title: string
-  template_id: number | null
-}
-interface Structure {
-  folders: FolderInfo[]
-  entries: EntrySummary[]
-}
-interface EntryDetail {
-  id: number
-  folder_id: number
-  title: string
-  template_id: number | null
-  fields: Record<string, string>
-}
-interface AuditHit {
-  entry_id: number
-  entry_title: string
-  field: string
-  score: number
-}
-interface ReusedGroup {
-  entry_titles: string[]
-}
-interface AuditResult {
-  weak_count: number
-  weak: AuditHit[]
-  reused_count: number
-  reused: ReusedGroup[]
-}
-
-const AUTO_LOCK_MS = 5 * 60 * 1000
-
-function isSecretFieldName(name: string): boolean {
-  const n = name.toLowerCase()
-  return n.includes('hasło') || n.includes('password') || n.includes('klucz') || n.includes('cvc') || n.includes('cvv')
-}
-
-const STRENGTH_LABEL: Record<number, { label: string; chip: string }> = {
-  0: { get label() { return t('view.vault.strength.0') }, chip: 'critical' },
-  1: { get label() { return t('view.vault.strength.1') }, chip: 'critical' },
-  2: { get label() { return t('view.vault.strength.2') }, chip: 'medium' },
-  3: { get label() { return t('view.vault.strength.3') }, chip: 'low' },
-  4: { get label() { return t('view.vault.strength.4') }, chip: 'low' },
-}
-
-async function copyToClipboard(text: string) {
-  try {
-    await navigator.clipboard.writeText(text)
-  } catch {
-    // clipboard access can be denied by the webview in some contexts — silently no-op rather than throw into the UI
-  }
-}
-
-// ------------------------------------------------------------- root screen
+type Phase = 'loading' | 'create' | 'locked' | 'unlocked' | 'error'
 
 export function VaultView() {
-  const [phase, setPhase] = useState<'loading' | 'create' | 'locked' | 'unlocked' | 'error'>('loading')
+  const [phase, setPhase] = useState<Phase>('loading')
+  const [status, setStatus] = useState<VaultStatus | null>(null)
+  const [askRecovery, setAskRecovery] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const refreshStatus = useCallback(async () => {
     try {
       await vaultStart()
-      const status = await vaultCall<{ initialized: boolean; unlocked: boolean }>({ cmd: 'status' })
-      if (!status.initialized) setPhase('create')
-      else if (status.unlocked) setPhase('unlocked')
-      else setPhase('locked')
+      const next = await vaultCall<VaultStatus>({ cmd: 'status' })
+      setStatus(next)
+      setPhase(!next.initialized ? 'create' : next.unlocked ? 'unlocked' : 'locked')
     } catch (e) {
-      setError(String(e))
+      setError(message(e))
       setPhase('error')
     }
   }, [])
@@ -100,409 +53,491 @@ export function VaultView() {
   useEffect(() => {
     refreshStatus()
   }, [refreshStatus])
+  // Locked by hand, after 5 idle minutes, with the system, by the theft guard, or from the quick window.
+  useEffect(() => onVaultLocked(refreshStatus), [refreshStatus])
 
-  if (phase === 'loading') return <Preparing title={t('view.vault.loading.title')} note={t('view.vault.loading.note')} />
-  if (phase === 'error') return <div className="glass empty-state" style={{ color: 'var(--critical)' }}>{t('view.vault.error', { error: error ?? '' })}</div>
-  if (phase === 'create') return <UnlockOrCreate key="create" mode="create" onReady={() => setPhase('unlocked')} />
-  if (phase === 'locked') return <UnlockOrCreate key="unlock" mode="unlock" onReady={() => setPhase('unlocked')} onReset={() => setPhase('create')} />
-  return <VaultMain onLocked={() => setPhase('locked')} onWiped={() => setPhase('create')} />
+  // Leaving the vault's page locks it. Only an open vault: StrictMode's trial unmount comes while it still loads.
+  const open = useRef(false)
+  useEffect(() => {
+    open.current = phase === 'unlocked'
+  }, [phase])
+  useEffect(
+    () => () => {
+      if (open.current) vaultCall<boolean>({ cmd: 'lock' }).catch(() => {})
+    },
+    [],
+  )
+
+  const ready = (created: boolean) => {
+    setAskRecovery(created)
+    refreshStatus()
+  }
+
+  let body
+  if (phase === 'loading') body = <Preparing title={t('view.vault.loading.title')} note={t('view.vault.loading.note')} />
+  else if (phase === 'error') body = <div className="glass empty-state" style={{ color: 'var(--critical)' }}>{t('view.vault.error', { error: error ?? '' })}</div>
+  else if (phase === 'create' || phase === 'locked')
+    body = <UnlockOrCreate key={phase} mode={phase === 'create' ? 'create' : 'unlock'} hasRecovery={!!status?.recovery} alarm={!!status?.alarm} codeNeeded={!!status?.code_needed} onReady={ready} onReset={refreshStatus} />
+  else
+    body = (
+      <VaultMain
+        recoverySet={!!status?.recovery}
+        askRecovery={askRecovery}
+        alarm={!!status?.alarm}
+        onRecoveryChanged={() => {
+          setAskRecovery(false)
+          refreshStatus()
+        }}
+        onLocked={refreshStatus}
+      />
+    )
+  return (
+    <>
+      {body}
+      <CopyNotice />
+    </>
+  )
 }
 
-/** Deletes the vault and its key, after asking; true once it is gone. */
-async function wipeVault(): Promise<boolean> {
-  if (!(await confirmAction(t('view.vault.wipe.confirm')))) return false
-  await vaultCall<boolean>({ cmd: 'wipe' })
-  return true
+// ------------------------------------------------------------------ helpers
+
+/** Each folder's name with its parents', the main folder left out: "Import: Bitwarden / Finanse". */
+function folderLabels(folders: FolderInfo[]): FolderOption[] {
+  const byId = new Map(folders.map((f) => [f.id, f]))
+  const label = (f: FolderInfo): string => {
+    const parent = f.parent_id === null ? undefined : byId.get(f.parent_id)
+    return parent && parent.parent_id !== null ? `${label(parent)} / ${f.name}` : f.name
+  }
+  const root = folders.filter((f) => f.parent_id === null).map((f) => ({ id: f.id, label: f.name }))
+  const rest = folders.filter((f) => f.parent_id !== null).map((f) => ({ id: f.id, label: label(f) }))
+  return [...root, ...rest.sort((a, b) => a.label.localeCompare(b.label))]
 }
 
-// --------------------------------------------------------- unlock / create
+/** Where the list looks; what sort of entry is the tabs' business (`kindTab`). */
+type Filter = { kind: 'all' } | { kind: 'folder'; id: number } | { kind: 'favorites' } | { kind: 'recent' } | { kind: 'trash' }
 
-interface UnlockResult {
-  status: 'success' | 'wrong_pin' | 'locked_out' | 'key_missing'
-  attempts_remaining?: number
-  retry_after_secs?: number
+type Dialog =
+  | { kind: 'detail'; id: number }
+  | { kind: 'edit'; entry: EntryDetail | null; note?: boolean; template?: string }
+  | { kind: 'generator' }
+  | { kind: 'audit' }
+  | { kind: 'templates' }
+  | { kind: 'data' }
+  | { kind: 'pin' }
+  | { kind: 'nuke' }
+  | { kind: 'two-factor' }
+  | { kind: 'recovery'; replacing: boolean }
+  | { kind: 'quick' }
+  | { kind: 'browser' }
+  | { kind: 'ssh' }
+  | { kind: 'log' }
+  | { kind: 'alarm' }
+  | null
+
+// ---------------------------------------------------------------- main view
+
+interface MainProps {
+  recoverySet: boolean
+  askRecovery: boolean
+  /** The theft guard locked the vault: show what left, first thing. */
+  alarm: boolean
+  onRecoveryChanged: () => void
+  onLocked: () => void
 }
 
-interface UnlockOrCreateProps {
-  mode: 'create' | 'unlock'
-  onReady: () => void
-  onReset?: () => void
-}
-
-function digitsOnly(s: string): string {
-  return s.replace(/\D/g, '').slice(0, 6)
-}
-
-function UnlockOrCreate({ mode, onReady, onReset }: UnlockOrCreateProps) {
-  const [pin, setPin] = useState('')
-  const [confirm, setConfirm] = useState('')
-  const [busy, setBusy] = useState(false)
+function VaultMain({ recoverySet, askRecovery, alarm, onRecoveryChanged, onLocked }: MainProps) {
+  const [structure, setStructure] = useState<Structure | null>(null)
+  const [templates, setTemplates] = useState<TemplateInfo[]>([])
+  const [filter, setFilter] = useState<Filter>({ kind: 'all' })
+  const [kindTab, setKindTab] = useState<EntryKind | null>(null)
+  const [query, setQuery] = useState('')
+  const [layout, setLayout] = useState<WalletLayout>(loadLayout)
+  /** The entry open beside the list, in the split view. */
+  const [selected, setSelected] = useState<number | null>(null)
+  const [dialog, setDialog] = useState<Dialog>(askRecovery ? { kind: 'recovery', replacing: false } : alarm ? { kind: 'alarm' } : null)
+  const [folderDraft, setFolderDraft] = useState<{ mode: 'new' | 'rename'; name: string } | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [keyMissing, setKeyMissing] = useState(false)
 
-  async function startOver() {
-    if (!(await confirmAction(t('view.vault.unlock.confirm-reset')))) return
-    setBusy(true)
+  const load = useCallback(async () => {
     try {
-      // The sidecar refuses unless the key really is gone, whatever this screen believes.
-      await vaultCall<boolean>({ cmd: 'reset' })
-      onReset?.()
+      const [s, tm] = await Promise.all([vaultCall<Structure>({ cmd: 'list_structure' }), vaultCall<TemplateInfo[]>({ cmd: 'list_templates' })])
+      // shortcut: a vault sidecar older than 0.2.0 sends no `kind`; drop once 0.2.0 is the oldest in use.
+      setStructure({ ...s, entries: s.entries.map((e) => (e.kind ? e : { ...e, kind: e.ssh ? 'ssh' : e.note ? 'note' : 'login' })) })
+      setTemplates(tm)
     } catch (e) {
-      setError(String(e))
-      setBusy(false)
+      setError(message(e))
     }
+  }, [])
+
+  useEffect(() => {
+    load()
+  }, [load])
+
+  const doLock = useCallback(async () => {
+    await vaultCall<boolean>({ cmd: 'lock' }).catch(() => {})
+    onLocked()
+  }, [onLocked])
+
+  // Reading or typing counts as use; elsewhere in the app it does not.
+  useEffect(() => {
+    let last = 0
+    function active() {
+      if (Date.now() - last < TOUCH_EVERY_MS) return
+      last = Date.now()
+      vaultTouch()
+    }
+    window.addEventListener('mousemove', active)
+    window.addEventListener('keydown', active)
+    return () => {
+      window.removeEventListener('mousemove', active)
+      window.removeEventListener('keydown', active)
+    }
+  }, [])
+
+  function changeLayout(change: Partial<WalletLayout>) {
+    const next = { ...layout, ...change }
+    setLayout(next)
+    saveLayout(next)
   }
 
-  async function forgotPin() {
-    setBusy(true)
-    try {
-      if (await wipeVault()) onReset?.()
-      else setBusy(false)
-    } catch (e) {
-      setError(String(e))
-      setBusy(false)
-    }
-  }
-
-  async function submit() {
+  async function attempt(action: () => Promise<unknown>) {
     setError(null)
-    if (pin.length !== 6) {
-      setError(t('view.vault.pin-length'))
-      return
-    }
-    if (mode === 'create' && pin !== confirm) {
-      setError(t('view.vault.unlock.pin-mismatch'))
-      return
-    }
-    setBusy(true)
     try {
-      if (mode === 'create') {
-        await vaultCall<boolean>({ cmd: 'create', pin })
-        onReady()
-      } else {
-        const result = await vaultCall<UnlockResult>({ cmd: 'unlock', pin })
-        if (result.status === 'success') {
-          onReady()
-          return
-        }
-        if (result.status === 'key_missing') {
-          setKeyMissing(true)
-        } else if (result.status === 'wrong_pin') {
-          setError(t('view.vault.unlock.wrong-pin', { n: result.attempts_remaining ?? 0 }))
-        } else {
-          setError(t('view.vault.unlock.locked-out', { n: result.retry_after_secs ?? 0 }))
-        }
-        setBusy(false)
-      }
+      await action()
+      await load()
     } catch (e) {
-      setError(String(e))
-      setBusy(false)
+      setError(message(e))
     }
   }
+
+  const folders = useMemo(() => folderLabels(structure?.folders ?? []), [structure])
+  const folderLabel = useCallback((id: number) => folders.find((f) => f.id === id)?.label ?? '', [folders])
+  const currentFolder = filter.kind === 'folder' ? filter.id : ROOT_FOLDER
+
+  const visible = useMemo(() => {
+    const entries = structure?.entries ?? []
+    const q = fold(query.trim())
+    if (q) return entries.filter((e) => fold([e.title, e.username ?? '', e.url ?? '', ...e.tags].join(' ')).includes(q))
+    if (filter.kind === 'favorites') return entries.filter((e) => e.favorite)
+    if (filter.kind === 'recent') return entries.filter((e) => e.last_used).sort((a, b) => (b.last_used ?? 0) - (a.last_used ?? 0)).slice(0, RECENT_COUNT)
+    if (filter.kind === 'all') return entries
+    if (filter.kind === 'folder') return entries.filter((e) => e.folder_id === filter.id)
+    return []
+  }, [structure, query, filter])
+
+  async function copyPublic(id: number) {
+    await attempt(async () => {
+      const key = publicKeyOf((await vaultCall<EntryDetail>({ cmd: 'get_entry', id })).fields)
+      if (key) await copySecret(key)
+    })
+  }
+
+  const copyPassword = (id: number) => attempt(() => vaultCopy(id, 'password'))
+
+  const saveFolder = () =>
+    attempt(async () => {
+      if (!folderDraft?.name.trim()) return
+      if (folderDraft.mode === 'new') {
+        const id = await vaultCall<number>({ cmd: 'add_folder', name: folderDraft.name, parent_id: currentFolder })
+        setFilter({ kind: 'folder', id })
+      } else {
+        await vaultCall<boolean>({ cmd: 'rename_folder', id: currentFolder, name: folderDraft.name })
+      }
+      setFolderDraft(null)
+    })
+
+  async function deleteFolder() {
+    if (!(await confirmAction(t('view.vault.folder.confirm-delete', { name: folderLabel(currentFolder) })))) return
+    await attempt(() => vaultCall<boolean>({ cmd: 'delete_folder', id: currentFolder }))
+    setFilter({ kind: 'all' })
+  }
+
+  async function emptyTrash() {
+    if (await confirmAction(t('view.vault.trash.confirm-empty'))) await attempt(() => vaultCall<number>({ cmd: 'empty_trash' }))
+  }
+
+  const tabClass = (active: boolean) => `diskmap-viewtab ${active ? 'active' : ''}`
+  const trash = structure?.trash ?? []
+  const plainButton = { background: 'none', border: 'none', color: 'inherit', font: 'inherit', textAlign: 'left', cursor: 'pointer', padding: 0 } as const
+
+  const counts = useMemo(() => Object.fromEntries(KINDS.map((k) => [k, visible.filter((e) => e.kind === k).length])) as Record<EntryKind, number>, [visible])
+  // A tab whose last entry went (or that another folder lacks) falls back to everything.
+  const activeTab = kindTab && counts[kindTab] ? kindTab : null
+  const shown = activeTab ? visible.filter((e) => e.kind === activeTab) : visible
+  const split = layout.view === 'split'
+  const beside = split ? shown.find((e) => e.id === selected) : undefined
+  const mixed = !!query || filter.kind !== 'folder'
+
+  const where = (f: Filter, label: string): MenuItem => ({
+    label,
+    current: JSON.stringify(f) === JSON.stringify(filter),
+    onSelect: () => {
+      setFilter(f)
+      setQuery('')
+    },
+  })
+  const whereLabel =
+    filter.kind === 'folder'
+      ? folderLabel(filter.id)
+      : filter.kind === 'favorites'
+        ? t('view.vault.filter.favorites')
+        : filter.kind === 'recent'
+          ? t('view.vault.filter.recent')
+          : filter.kind === 'trash'
+            ? t('view.vault.filter.trash', { n: trash.length })
+            : t('view.vault.folder.all')
+  const folderItems: MenuItem[] = [
+    where({ kind: 'all' }, t('view.vault.folder.all')),
+    where({ kind: 'favorites' }, `★ ${t('view.vault.filter.favorites')}`),
+    where({ kind: 'recent' }, t('view.vault.filter.recent')),
+    { separator: true },
+    ...folders.map((f) => where({ kind: 'folder', id: f.id }, f.label)),
+    { separator: true },
+    where({ kind: 'trash' }, t('view.vault.filter.trash', { n: trash.length })),
+    { separator: true },
+    { label: t('view.vault.folder.new'), onSelect: () => setFolderDraft({ mode: 'new', name: '' }) },
+    ...(filter.kind === 'folder' && currentFolder !== ROOT_FOLDER
+      ? [
+          { label: t('view.vault.folder.rename'), onSelect: () => setFolderDraft({ mode: 'rename', name: structure?.folders.find((f) => f.id === currentFolder)?.name ?? '' }) },
+          { label: t('view.vault.folder.delete'), onSelect: deleteFolder, danger: true },
+        ]
+      : []),
+  ]
+  const open = (d: Dialog) => () => setDialog(d)
+  const newItems: MenuItem[] = [
+    { label: t('view.vault.new.login'), onSelect: open({ kind: 'edit', entry: null }) },
+    { label: t('view.vault.new.card'), onSelect: open({ kind: 'edit', entry: null, template: CARD_TEMPLATE }) },
+    { label: t('view.vault.new.identity'), onSelect: open({ kind: 'edit', entry: null, template: IDENTITY_TEMPLATE }) },
+    { label: t('view.vault.new.note'), onSelect: open({ kind: 'edit', entry: null, note: true }) },
+    { label: t('view.vault.new.ssh'), onSelect: open({ kind: 'ssh' }) },
+  ]
+  const moreItems: MenuItem[] = [
+    { group: t('view.vault.menu.security') },
+    { label: t('view.vault.audit.title'), onSelect: open({ kind: 'audit' }) },
+    { label: t('view.vault.log.title'), onSelect: open({ kind: 'log' }) },
+    { label: t('view.vault.change-pin.title'), onSelect: open({ kind: 'pin' }) },
+    { label: t('view.vault.two-factor.title'), onSelect: open({ kind: 'two-factor' }) },
+    { group: t('view.vault.menu.connections') },
+    { label: t('view.vault.quick.button'), onSelect: open({ kind: 'quick' }) },
+    { label: t('view.vault.browser.button'), onSelect: open({ kind: 'browser' }) },
+    { group: t('view.vault.menu.data') },
+    { label: t('view.vault.data.title'), onSelect: open({ kind: 'data' }) },
+    { label: t('view.vault.templates.title'), onSelect: open({ kind: 'templates' }) },
+    { group: t('view.vault.menu.tools') },
+    { label: t('view.vault.generator.title'), onSelect: open({ kind: 'generator' }) },
+    { separator: true },
+    { label: t('view.vault.nuke.title'), onSelect: open({ kind: 'nuke' }), danger: true },
+  ]
 
   return (
-    <div className="glass empty-state" style={{ textAlign: 'left', maxWidth: 380, margin: '40px auto', padding: 40 }}>
-      <div className="ico-badge" style={{ margin: '0 auto 14px', width: 46, height: 46 }}>
-        <Icon name="vault" />
-      </div>
-      <h2 style={{ textAlign: 'center', marginBottom: 6 }}>{mode === 'create' ? t('view.vault.create.title') : t('view.vault.unlock.title')}</h2>
-      <p style={{ textAlign: 'center', color: 'var(--muted)', fontSize: 13, marginBottom: 18 }}>
-        {mode === 'create'
-          ? t('view.vault.create.note')
-          : t('view.vault.unlock.note')}
-      </p>
-
-      <div className="form-field">
-        <span>{t('view.vault.pin')}</span>
+    <div>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
         <input
-          type="password"
-          inputMode="numeric"
-          maxLength={6}
-          value={pin}
-          onChange={(e) => setPin(digitsOnly(e.target.value))}
-          onKeyDown={(e) => e.key === 'Enter' && !busy && submit()}
-          style={{ letterSpacing: '0.4em', textAlign: 'center', fontSize: 20 }}
-          autoFocus
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t('view.vault.search')}
+          aria-label={t('view.vault.search')}
+          onKeyDown={(e) => e.key === 'Escape' && setQuery('')}
+          style={{ flex: 1, minWidth: 0, padding: '9px 12px', background: 'var(--bg)', border: 'var(--hair) solid var(--border-strong)', borderRadius: 'var(--radius-sm)', color: 'var(--ink)', fontSize: 14 }}
         />
+        <Menu label={`${whereLabel} ▾`} ariaLabel={`${t('view.vault.folder.label')}: ${whereLabel}`} items={folderItems} />
+        <Menu primary label={t('view.vault.new.button')} items={newItems} />
+        <Menu label="⋯" ariaLabel={t('view.vault.more')} items={moreItems} />
+        <button className="btn btn-ghost btn-mini" onClick={doLock}>{t('view.vault.lock')}</button>
       </div>
-      {mode === 'create' && (
-        <div className="form-field">
-          <span>{t('view.vault.create.repeat-pin')}</span>
+
+      {!recoverySet && (
+        <div className="form-warning" style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12, flexWrap: 'wrap' }}>
+          <span style={{ flex: 1, minWidth: 240 }}>{t('view.vault.recovery.banner')}</span>
+          <button className="btn btn-primary btn-mini" onClick={() => setDialog({ kind: 'recovery', replacing: false })}>{t('view.vault.recovery.create')}</button>
+        </div>
+      )}
+      {error && <div className="form-warning" style={{ marginBottom: 12 }}>{error}</div>}
+
+      <div role="group" aria-label={t('view.vault.kinds')} className="vault-kinds">
+        {filter.kind !== 'trash' && (
+          <>
+            <button aria-pressed={activeTab === null} className={tabClass(activeTab === null)} onClick={() => setKindTab(null)}>{t('view.vault.kind.all')}</button>
+            {KINDS.filter((k) => counts[k]).map((k) => (
+              <button key={k} aria-pressed={activeTab === k} className={tabClass(activeTab === k)} onClick={() => setKindTab(k)}>
+                {t(KIND_LABEL[k])} {counts[k]}
+              </button>
+            ))}
+            <div className="vault-layout">
+              {layout.view === 'tiles' && (
+                <input type="range" min={TILE.min} max={TILE.max} step={TILE.step} value={layout.tile} onChange={(e) => changeLayout({ tile: Number(e.target.value) })} aria-label={t('view.vault.view.size')} title={t('view.vault.view.size')} />
+              )}
+              <div className="diskmap-viewtabs" role="radiogroup" aria-label={t('view.vault.view.label')}>
+                {VIEWS.map(([v, label]) => (
+                  <button key={v} role="radio" aria-checked={layout.view === v} className={tabClass(layout.view === v)} onClick={() => changeLayout({ view: v })}>{t(label)}</button>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+
+      {folderDraft && (
+        <div style={{ display: 'flex', gap: 6, marginTop: 12 }}>
           <input
-            type="password"
-            inputMode="numeric"
-            maxLength={6}
-            value={confirm}
-            onChange={(e) => setConfirm(digitsOnly(e.target.value))}
-            onKeyDown={(e) => e.key === 'Enter' && !busy && submit()}
-            style={{ letterSpacing: '0.4em', textAlign: 'center', fontSize: 20 }}
+            type="text"
+            value={folderDraft.name}
+            onChange={(e) => setFolderDraft({ ...folderDraft, name: e.target.value })}
+            onKeyDown={(e) => (e.key === 'Enter' ? saveFolder() : e.key === 'Escape' && setFolderDraft(null))}
+            placeholder={t('view.vault.folder-name')}
+            aria-label={t('view.vault.folder-name')}
+            autoFocus
+            style={{ padding: '6px 10px', background: 'var(--bg)', border: 'var(--hair) solid var(--border-strong)', color: 'var(--ink)', fontSize: 13 }}
           />
+          <button className="btn btn-ghost btn-mini" onClick={saveFolder}>{t('view.vault.save')}</button>
+          <button className="btn btn-ghost btn-mini" onClick={() => setFolderDraft(null)}>{t('common.cancel')}</button>
         </div>
       )}
 
-      {error && <div className="form-warning" style={{ marginTop: 10 }}>{error}</div>}
-
-      {keyMissing ? (
+      {filter.kind === 'trash' && !query ? (
         <>
-          <div className="form-warning" style={{ marginTop: 10 }}>{t('view.vault.unlock.key-missing')}</div>
-          <button className="btn btn-primary btn-danger" style={{ width: '100%', justifyContent: 'center', marginTop: 14 }} onClick={startOver} disabled={busy}>
-            {busy ? t('view.vault.wait') : t('view.vault.unlock.start-over')}
-          </button>
+          <div className="section-head">
+            <h2>{t('view.vault.trash.title')}</h2>
+            {trash.length > 0 && <button className="btn btn-ghost btn-mini" style={{ color: 'var(--critical)' }} onClick={emptyTrash}>{t('view.vault.trash.empty-button')}</button>}
+          </div>
+          <p style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 10 }}>{t('view.vault.trash.note')}</p>
+          {trash.length === 0 ? (
+            <div className="glass empty-state">{t('view.vault.trash.empty')}</div>
+          ) : (
+            <div className="clean-list">
+              {trash.map((e) => (
+                <div key={e.id} className="glass clean-row" style={{ opacity: 1 }}>
+                  <button className="cr-path" style={plainButton} onClick={() => setDialog({ kind: 'detail', id: e.id })}>{e.title}</button>
+                  <span className="cr-files">{formatDate(e.deleted_at)}</span>
+                  <button className="btn btn-ghost btn-mini" onClick={() => attempt(() => vaultCall<boolean>({ cmd: 'restore_entry', id: e.id }))}>{t('view.vault.trash.restore')}</button>
+                </div>
+              ))}
+            </div>
+          )}
         </>
       ) : (
-        <button className="btn btn-primary" style={{ width: '100%', justifyContent: 'center', marginTop: 14 }} onClick={submit} disabled={busy || pin.length !== 6}>
-          {busy ? t('view.vault.wait') : mode === 'create' ? t('view.vault.create.submit') : t('view.vault.unlock.submit')}
-        </button>
+        <>
+          {query && <p style={{ fontSize: 13, color: 'var(--muted)', marginTop: 12 }}>{t('view.vault.search-results', { n: shown.length })}</p>}
+          {shown.length === 0 ? (
+            <div className="glass empty-state" style={{ marginTop: 18 }}>{query ? t('view.vault.search-none') : filter.kind === 'favorites' ? t('view.vault.filter.favorites-empty') : t('view.vault.empty')}</div>
+          ) : (
+            <div className={split ? 'vault-split' : undefined}>
+              <Wallet
+                layout={layout}
+                selected={beside?.id ?? null}
+                entries={shown}
+                only={activeTab}
+                folderOf={mixed ? (e) => (e.folder_id === ROOT_FOLDER ? null : folderLabel(e.folder_id)) : null}
+                onOpen={(id) => (split && !shown.find((e) => e.id === id)?.damaged ? setSelected(id) : setDialog({ kind: 'detail', id }))}
+                onFavorite={(e) => attempt(() => vaultCall<boolean>({ cmd: 'set_favorite', id: e.id, favorite: !e.favorite }))}
+                onCopyPassword={copyPassword}
+                onCopyPublic={copyPublic}
+                onTrash={(id) => attempt(() => vaultCall<boolean>({ cmd: 'delete_entry', id }))}
+              />
+              {split &&
+                (beside ? (
+                  // The key: another entry, or this one edited, starts over with its secrets hidden.
+                  <SidePane key={`${beside.id}-${beside.updated}`}>
+                    <EntryDetailModal inline id={beside.id} folderLabel={folderLabel} onClose={() => setSelected(null)} onEdit={(entry) => setDialog({ kind: 'edit', entry })} onChanged={load} />
+                  </SidePane>
+                ) : (
+                  <SidePane empty>{t('view.vault.view.split-empty')}</SidePane>
+                ))}
+            </div>
+          )}
+        </>
       )}
-      {mode === 'unlock' && !keyMissing && (
-        <button className="btn btn-ghost btn-mini" style={{ width: '100%', justifyContent: 'center', marginTop: 10 }} onClick={forgotPin} disabled={busy}>
-          {t('view.vault.wipe.forgot')}
-        </button>
+
+      {dialog?.kind === 'detail' && (
+        <EntryDetailModal id={dialog.id} folderLabel={folderLabel} onClose={() => setDialog(null)} onEdit={(entry) => setDialog({ kind: 'edit', entry })} onChanged={load} />
+      )}
+      {dialog?.kind === 'edit' && (
+        <EntryForm templates={templates} folders={folders} folderId={currentFolder} existing={dialog.entry} note={dialog.note} template={dialog.template} onSaved={load} onClose={() => setDialog(null)} />
+      )}
+      {dialog?.kind === 'generator' && <PasswordGenerator onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'quick' && <QuickSettingsModal onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'browser' && <BrowserSettingsModal onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'ssh' && (
+        <SshKeyModal
+          folderId={currentFolder}
+          onClose={() => setDialog(null)}
+          onCreated={(id) => {
+            load()
+            setDialog({ kind: 'detail', id })
+          }}
+        />
+      )}
+      {dialog?.kind === 'log' && <AccessLogModal onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'alarm' && <AlarmModal onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'audit' && <SecurityAuditModal onClose={() => setDialog(null)} onOpenEntry={(id) => setDialog({ kind: 'detail', id })} />}
+      {dialog?.kind === 'templates' && <TemplatesModal templates={templates} onClose={() => setDialog(null)} onChanged={load} />}
+      {dialog?.kind === 'data' && (
+        <DataModal
+          folders={folders}
+          rootId={ROOT_FOLDER}
+          onClose={() => setDialog(null)}
+          onRecovery={(replacing) => setDialog({ kind: 'recovery', replacing })}
+          onImported={(id) => {
+            load()
+            setQuery('')
+            setFilter({ kind: 'folder', id })
+          }}
+        />
+      )}
+      {dialog?.kind === 'pin' && <ChangePinModal onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'nuke' && <NukeModal onClose={() => setDialog(null)} onGone={onLocked} />}
+      {dialog?.kind === 'two-factor' && <TwoFactorModal onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'recovery' && (
+        <RecoveryCodeModal
+          replacing={dialog.replacing}
+          onClose={() => setDialog(null)}
+          onDone={() => {
+            setDialog(null)
+            onRecoveryChanged()
+          }}
+        />
       )}
     </div>
   )
 }
 
-// -------------------------------------------------------- password generator
+// ---------------------------------------------------------------- destroy the vault
 
-function PasswordGenerator({ onUse, onClose }: { onUse: (pw: string) => void; onClose: () => void }) {
-  const [length, setLength] = useState(20)
-  const [upper, setUpper] = useState(true)
-  const [lower, setLower] = useState(true)
-  const [digits, setDigits] = useState(true)
-  const [symbols, setSymbols] = useState(true)
-  const [generated, setGenerated] = useState('')
-  const [error, setError] = useState<string | null>(null)
-
-  const generate = useCallback(async () => {
-    setError(null)
-    try {
-      const pw = await vaultCall<string>({ cmd: 'generate_password', length, upper, lower, digits, symbols })
-      setGenerated(pw)
-    } catch (e) {
-      setError(String(e))
-    }
-  }, [length, upper, lower, digits, symbols])
-
-  useEffect(() => {
-    generate()
-  }, [generate])
-
-  return (
-    <Modal onClose={onClose} style={{ maxWidth: 420 }}>
-        <h3 style={{ marginBottom: 12 }}>{t('view.vault.generator.title')}</h3>
-        <div className="form-preview mono" style={{ fontSize: 15, textAlign: 'center', marginBottom: 12, wordBreak: 'break-all' }}>{generated}</div>
-        {error && <div className="form-warning">{error}</div>}
-        <div className="form-field">
-          <span>{t('view.vault.generator.length', { n: length })}</span>
-          <input type="range" min={8} max={64} value={length} onChange={(e) => setLength(Number(e.target.value))} />
-        </div>
-        <label className="form-check"><input type="checkbox" checked={upper} onChange={(e) => setUpper(e.target.checked)} /><span>{t('view.vault.generator.upper')}</span></label>
-        <label className="form-check"><input type="checkbox" checked={lower} onChange={(e) => setLower(e.target.checked)} /><span>{t('view.vault.generator.lower')}</span></label>
-        <label className="form-check"><input type="checkbox" checked={digits} onChange={(e) => setDigits(e.target.checked)} /><span>{t('view.vault.generator.digits')}</span></label>
-        <label className="form-check"><input type="checkbox" checked={symbols} onChange={(e) => setSymbols(e.target.checked)} /><span>{t('view.vault.generator.symbols')}</span></label>
-
-        <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
-          <button className="btn btn-ghost" onClick={generate}>{t('view.vault.generator.regenerate')}</button>
-          <button className="btn btn-ghost" onClick={() => copyToClipboard(generated)}>{t('view.vault.copy')}</button>
-          <button className="btn btn-primary" style={{ marginLeft: 'auto' }} onClick={() => { onUse(generated); onClose() }}>{t('view.vault.generator.use')}</button>
-        </div>
-    </Modal>
-  )
-}
-
-// ------------------------------------------------------------ entry form
-
-function EntryForm({
-  templates,
-  folderId,
-  existing,
-  onSaved,
-  onClose,
-}: {
-  templates: TemplateInfo[]
-  folderId: number
-  existing: EntryDetail | null
-  onSaved: () => void
-  onClose: () => void
-}) {
-  const [title, setTitle] = useState(existing?.title ?? '')
-  const [templateId, setTemplateId] = useState<number | null>(existing?.template_id ?? templates[0]?.id ?? null)
-  const [values, setValues] = useState<Record<string, string>>(existing?.fields ?? {})
-  const [reveal, setReveal] = useState<Set<string>>(new Set())
-  const [strengths, setStrengths] = useState<Record<string, number>>({})
-  const [generatorFor, setGeneratorFor] = useState<string | null>(null)
+/** The PIN twice, then the vault, its key and the copies the updates kept are gone for good. */
+function NukeModal({ onClose, onGone }: { onClose: () => void; onGone: () => void }) {
+  const [pin, setPin] = useState('')
+  const [again, setAgain] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const template = templates.find((t) => t.id === templateId)
-
-  function setField(name: string, value: string) {
-    setValues((prev) => ({ ...prev, [name]: value }))
-    if (isSecretFieldName(name) && value.length > 0) {
-      vaultCall<number>({ cmd: 'estimate_strength', password: value }).then((s) => setStrengths((prev) => ({ ...prev, [name]: s }))).catch(() => {})
-    }
-  }
-
-  function toggleReveal(name: string) {
-    setReveal((prev) => {
-      const next = new Set(prev)
-      if (next.has(name)) next.delete(name)
-      else next.add(name)
-      return next
-    })
-  }
-
-  async function save() {
-    if (!title.trim()) {
-      setError(t('view.vault.entry.title-required'))
-      return
-    }
-    setBusy(true)
+  async function submit() {
     setError(null)
+    if (!pinOk(pin)) return setError(t('view.vault.pin-length'))
+    if (pin !== again) return setError(t('view.vault.nuke.mismatch'))
+    if (!(await confirmAction(t('view.vault.nuke.confirm')))) return
+    setBusy(true)
     try {
-      if (existing) {
-        await vaultCall<boolean>({ cmd: 'update_entry', id: existing.id, title, template_id: templateId, fields: values })
-      } else {
-        await vaultCall<number>({ cmd: 'add_entry', folder_id: folderId, title, template_id: templateId, fields: values })
-      }
-      onSaved()
-      onClose()
+      await vaultCall<number>({ cmd: 'nuke', pin, pin_again: again })
+      onGone()
     } catch (e) {
-      setError(String(e))
-    } finally {
+      setError(message(e))
       setBusy(false)
     }
   }
 
   return (
-    <>
-      <Modal onClose={onClose} style={{ maxWidth: 520 }}>
-        <h3 style={{ marginBottom: 12 }}>{existing ? t('view.vault.entry.edit') : t('view.vault.entry.new')}</h3>
-
-        <div className="form-field">
-          <span>{t('view.vault.entry.title')}</span>
-          <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
-        </div>
-
-        <div className="form-field">
-          <span>{t('view.vault.entry.template')}</span>
-          <select
-            value={templateId ?? ''}
-            onChange={(e) => {
-              const id = Number(e.target.value)
-              setTemplateId(id)
-              setValues({})
-            }}
-            style={{ padding: '9px 12px', background: 'var(--bg)', border: '1px solid var(--border-strong)', color: 'var(--ink)' }}
-          >
-            {templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-          </select>
-        </div>
-
-        {template?.fields.map((f) => {
-          const isSecret = f.secret
-          const shown = reveal.has(f.name)
-          const value = values[f.name] ?? ''
-          const strength = strengths[f.name]
-          const strengthInfo = strength !== undefined ? STRENGTH_LABEL[strength] : null
-          return (
-            <div className="form-field" key={f.name}>
-              <span>{f.name}</span>
-              <div style={{ display: 'flex', gap: 6 }}>
-                <input
-                  type={isSecret && !shown ? 'password' : 'text'}
-                  value={value}
-                  onChange={(e) => setField(f.name, e.target.value)}
-                  style={{ flex: 1 }}
-                />
-                {isSecret && (
-                  <>
-                    <button type="button" className="btn btn-ghost btn-mini" onClick={() => toggleReveal(f.name)}>{shown ? t('view.vault.hide') : t('view.vault.show')}</button>
-                    <button type="button" className="btn btn-ghost btn-mini" onClick={() => setGeneratorFor(f.name)}>{t('view.vault.entry.generate')}</button>
-                  </>
-                )}
-                <button type="button" className="btn btn-ghost btn-mini" onClick={() => copyToClipboard(value)}>{t('view.vault.copy')}</button>
-              </div>
-              {isSecret && strengthInfo && <span className={`chip ${strengthInfo.chip}`} style={{ marginTop: 4, alignSelf: 'flex-start' }}>{strengthInfo.label}</span>}
-            </div>
-          )
-        })}
-
+    <Modal onClose={onClose} style={{ maxWidth: 400 }}>
+      <ModalHead title={t('view.vault.nuke.title')} onClose={onClose} />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div className="form-warning">{t('view.vault.nuke.warning')}</div>
+        <PinInput label={t('view.vault.nuke.pin')} value={pin} onChange={setPin} onEnter={submit} autoFocus />
+        <PinInput label={t('view.vault.nuke.pin-again')} value={again} onChange={setAgain} onEnter={submit} />
         {error && <div className="form-warning">{error}</div>}
-
-        <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
-          <button className="btn btn-ghost" onClick={onClose} disabled={busy}>{t('common.cancel')}</button>
-          <button className="btn btn-primary" style={{ marginLeft: 'auto' }} onClick={save} disabled={busy}>{busy ? t('view.vault.saving') : t('view.vault.save')}</button>
-        </div>
-      </Modal>
-
-      {generatorFor && (
-        <PasswordGenerator onClose={() => setGeneratorFor(null)} onUse={(pw) => setField(generatorFor, pw)} />
-      )}
-    </>
-  )
-}
-
-// ------------------------------------------------------------ entry detail
-
-function EntryDetailModal({ id, onClose, onEdit, onDeleted }: { id: number; onClose: () => void; onEdit: () => void; onDeleted: () => void }) {
-  const [entry, setEntry] = useState<EntryDetail | null>(null)
-  const [reveal, setReveal] = useState<Set<string>>(new Set())
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    vaultCall<EntryDetail>({ cmd: 'get_entry', id }).then(setEntry).catch((e) => setError(String(e)))
-  }, [id])
-
-  async function remove() {
-    if (!(await confirmAction(t('view.vault.detail.confirm-delete')))) return
-    await vaultCall<boolean>({ cmd: 'delete_entry', id })
-    onDeleted()
-    onClose()
-  }
-
-  function toggleReveal(name: string) {
-    setReveal((prev) => {
-      const next = new Set(prev)
-      if (next.has(name)) next.delete(name)
-      else next.add(name)
-      return next
-    })
-  }
-
-  return (
-    <Modal onClose={onClose} style={{ maxWidth: 480 }}>
-        {error && <div className="form-warning">{error}</div>}
-        {!entry && !error && <div className="glass empty-state">{t('view.vault.detail.decrypting')}</div>}
-        {entry && (
-          <>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-              <h3>{entry.title}</h3>
-              <button className="btn btn-ghost btn-mini" onClick={onClose}>{t('view.vault.close')}</button>
-            </div>
-            {Object.entries(entry.fields).map(([name, value]) => {
-              const secret = isSecretFieldName(name)
-              const shown = reveal.has(name)
-              return (
-                <div key={name} className="form-field">
-                  <span>{name}</span>
-                  <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                    <span className="mono form-preview" style={{ flex: 1, padding: '8px 12px' }}>
-                      {secret && !shown ? '•'.repeat(Math.min(value.length, 16) || 8) : value || '—'}
-                    </span>
-                    {secret && <button className="btn btn-ghost btn-mini" onClick={() => toggleReveal(name)}>{shown ? t('view.vault.hide') : t('view.vault.show')}</button>}
-                    <button className="btn btn-ghost btn-mini" onClick={() => copyToClipboard(value)}>{t('view.vault.copy')}</button>
-                  </div>
-                </div>
-              )
-            })}
-            <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
-              <button className="btn btn-ghost" onClick={remove} style={{ color: 'var(--critical)' }}>{t('view.vault.detail.delete')}</button>
-              <button className="btn btn-primary" style={{ marginLeft: 'auto' }} onClick={onEdit}>{t('view.vault.detail.edit')}</button>
-            </div>
-          </>
-        )}
+        <button className="btn btn-primary btn-danger" style={{ width: '100%', justifyContent: 'center' }} onClick={submit} disabled={busy}>
+          {busy ? t('view.vault.wait') : t('view.vault.nuke.submit')}
+        </button>
+      </div>
     </Modal>
   )
 }
@@ -519,20 +554,14 @@ function ChangePinModal({ onClose }: { onClose: () => void }) {
 
   async function submit() {
     setError(null)
-    if (newPin.length !== 6 || oldPin.length !== 6) {
-      setError(t('view.vault.pin-length'))
-      return
-    }
-    if (newPin !== confirmPin) {
-      setError(t('view.vault.change-pin.mismatch'))
-      return
-    }
+    if (!pinOk(newPin) || !pinOk(oldPin)) return setError(t('view.vault.pin-length'))
+    if (newPin !== confirmPin) return setError(t('view.vault.change-pin.mismatch'))
     setBusy(true)
     try {
       await vaultCall<boolean>({ cmd: 'change_pin', old_pin: oldPin, new_pin: newPin })
       setDone(true)
     } catch (e) {
-      setError(String(e))
+      setError(message(e))
     } finally {
       setBusy(false)
     }
@@ -540,248 +569,20 @@ function ChangePinModal({ onClose }: { onClose: () => void }) {
 
   return (
     <Modal onClose={onClose} style={{ maxWidth: 380 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-          <h3>{t('view.vault.change-pin.title')}</h3>
-          <button className="btn btn-ghost btn-mini" onClick={onClose}>{t('view.vault.close')}</button>
-        </div>
-        {done ? (
-          <div className="glass empty-state" style={{ padding: 20 }}>
-            <div className="done-badge"><Icon name="check" /></div>
-            {t('view.vault.change-pin.done')}
-          </div>
-        ) : (
-          <>
-            <div className="form-field">
-              <span>{t('view.vault.change-pin.current')}</span>
-              <input type="password" inputMode="numeric" maxLength={6} value={oldPin} onChange={(e) => setOldPin(digitsOnly(e.target.value))} style={{ letterSpacing: '0.3em', textAlign: 'center' }} autoFocus />
-            </div>
-            <div className="form-field">
-              <span>{t('view.vault.change-pin.new')}</span>
-              <input type="password" inputMode="numeric" maxLength={6} value={newPin} onChange={(e) => setNewPin(digitsOnly(e.target.value))} style={{ letterSpacing: '0.3em', textAlign: 'center' }} />
-            </div>
-            <div className="form-field">
-              <span>{t('view.vault.change-pin.repeat')}</span>
-              <input type="password" inputMode="numeric" maxLength={6} value={confirmPin} onChange={(e) => setConfirmPin(digitsOnly(e.target.value))} style={{ letterSpacing: '0.3em', textAlign: 'center' }} />
-            </div>
-            {error && <div className="form-warning">{error}</div>}
-            <button className="btn btn-primary" style={{ width: '100%', justifyContent: 'center', marginTop: 10 }} onClick={submit} disabled={busy}>
-              {busy ? t('view.vault.saving') : t('view.vault.change-pin.title')}
-            </button>
-          </>
-        )}
-    </Modal>
-  )
-}
-
-// ------------------------------------------------------------- security audit
-
-function SecurityAuditModal({ onClose }: { onClose: () => void }) {
-  const [result, setResult] = useState<AuditResult | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    vaultCall<AuditResult>({ cmd: 'security_audit' }).then(setResult).catch((e) => setError(String(e)))
-  }, [])
-
-  return (
-    <Modal onClose={onClose} style={{ maxWidth: 520 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-          <h3>{t('view.vault.audit.title')}</h3>
-          <button className="btn btn-ghost btn-mini" onClick={onClose}>{t('view.vault.close')}</button>
-        </div>
-        {error && <div className="form-warning">{error}</div>}
-        {!result && !error && <div className="glass empty-state">{t('view.vault.audit.analyzing')}</div>}
-        {result && (
-          <>
-            {result.weak_count === 0 && result.reused_count === 0 ? (
-              <div className="glass empty-state" style={{ padding: 24 }}>
-                <div className="done-badge"><Icon name="check" /></div>
-                {t('view.vault.audit.none')}
-              </div>
-            ) : (
-              <>
-                {result.weak_count > 0 && (
-                  <div style={{ marginBottom: 14 }}>
-                    <div className="section-head"><h2 style={{ fontSize: 13 }}>{t('view.vault.audit.weak', { n: result.weak_count })}</h2></div>
-                    <div className="clean-list">
-                      {result.weak.map((w) => (
-                        <div key={`${w.entry_id}-${w.field}`} className="glass clean-row" style={{ cursor: 'default', opacity: 1 }}>
-                          <span className="cr-path">{w.entry_title}<span style={{ color: 'var(--muted)', marginLeft: 8, fontSize: 13 }}>{w.field}</span></span>
-                          <span className={`chip ${STRENGTH_LABEL[w.score].chip}`}>{STRENGTH_LABEL[w.score].label}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                {result.reused_count > 0 && (
-                  <div>
-                    <div className="section-head"><h2 style={{ fontSize: 13 }}>{t('view.vault.audit.reused', { n: result.reused_count })}</h2></div>
-                    <div className="clean-list">
-                      {result.reused.map((r, i) => (
-                        <div key={i} className="glass clean-row" style={{ cursor: 'default', opacity: 1 }}>
-                          <span className="cr-path">{r.entry_titles.join(', ')}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </>
-            )}
-          </>
-        )}
-    </Modal>
-  )
-}
-
-// ---------------------------------------------------------------- main view
-
-function VaultMain({ onLocked, onWiped }: { onLocked: () => void; onWiped: () => void }) {
-  const [structure, setStructure] = useState<Structure | null>(null)
-  const [templates, setTemplates] = useState<TemplateInfo[]>([])
-  const [folderId, setFolderId] = useState(1)
-  const [detailId, setDetailId] = useState<number | null>(null)
-  const [editing, setEditing] = useState<EntryDetail | 'new' | null>(null)
-  const [showAudit, setShowAudit] = useState(false)
-  const [showChangePin, setShowChangePin] = useState(false)
-  const [newFolderName, setNewFolderName] = useState('')
-  const [showNewFolder, setShowNewFolder] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const lockTimer = useRef<number | null>(null)
-
-  const load = useCallback(async () => {
-    try {
-      const [s, t] = await Promise.all([vaultCall<Structure>({ cmd: 'list_structure' }), vaultCall<TemplateInfo[]>({ cmd: 'list_templates' })])
-      setStructure(s)
-      setTemplates(t)
-    } catch (e) {
-      setError(String(e))
-    }
-  }, [])
-
-  useEffect(() => {
-    load()
-  }, [load])
-
-  const doLock = useCallback(async () => {
-    await vaultCall<boolean>({ cmd: 'lock' }).catch(() => {})
-    onLocked()
-  }, [onLocked])
-
-  useEffect(() => {
-    function reset() {
-      if (lockTimer.current) window.clearTimeout(lockTimer.current)
-      lockTimer.current = window.setTimeout(doLock, AUTO_LOCK_MS)
-    }
-    reset()
-    window.addEventListener('mousemove', reset)
-    window.addEventListener('keydown', reset)
-    return () => {
-      window.removeEventListener('mousemove', reset)
-      window.removeEventListener('keydown', reset)
-      if (lockTimer.current) window.clearTimeout(lockTimer.current)
-    }
-  }, [doLock])
-
-  async function wipe() {
-    try {
-      if (await wipeVault()) onWiped()
-    } catch (e) {
-      setError(String(e))
-    }
-  }
-
-  async function addFolder() {
-    if (!newFolderName.trim()) return
-    await vaultCall<number>({ cmd: 'add_folder', name: newFolderName.trim(), parent_id: folderId })
-    setNewFolderName('')
-    setShowNewFolder(false)
-    load()
-  }
-
-  const entriesInFolder = useMemo(() => structure?.entries.filter((e) => e.folder_id === folderId) ?? [], [structure, folderId])
-
-  return (
-    <div>
-      <div className="section-head">
-        <h2>{t('view.vault.heading')}</h2>
-        <div style={{ display: 'flex', gap: 10 }}>
-          <button className="btn btn-ghost btn-mini" onClick={() => setShowAudit(true)}>{t('view.vault.audit.title')}</button>
-          <button className="btn btn-ghost btn-mini" onClick={() => setShowChangePin(true)}>{t('view.vault.change-pin.title')}</button>
-          <button className="btn btn-ghost btn-mini" onClick={doLock}>{t('view.vault.lock')}</button>
-          <button className="btn btn-ghost btn-mini" style={{ color: 'var(--critical)' }} onClick={wipe}>{t('view.vault.wipe.button')}</button>
-        </div>
-      </div>
-
-      {error && <div className="form-warning" style={{ marginBottom: 12 }}>{error}</div>}
-
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 16 }}>
-        {structure?.folders.map((f) => (
-          <button key={f.id} className={`diskmap-viewtab ${f.id === folderId ? 'active' : ''}`} onClick={() => setFolderId(f.id)}>{f.name}</button>
-        ))}
-        {showNewFolder ? (
-          <span style={{ display: 'flex', gap: 6 }}>
-            <input
-              type="text"
-              value={newFolderName}
-              onChange={(e) => setNewFolderName(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && addFolder()}
-              placeholder={t('view.vault.folder-name')}
-              autoFocus
-              style={{ padding: '6px 10px', background: 'var(--bg)', border: '1px solid var(--border-strong)', color: 'var(--ink)', fontSize: 13 }}
-            />
-            <button className="btn btn-ghost btn-mini" onClick={addFolder}>{t('view.vault.add')}</button>
-          </span>
-        ) : (
-          <button className="btn btn-ghost btn-mini" onClick={() => setShowNewFolder(true)}>{t('view.vault.new-folder')}</button>
-        )}
-      </div>
-
-      <div className="section-head">
-        <h2>{t('view.vault.entries')}</h2>
-        <button className="btn btn-primary btn-mini" onClick={() => setEditing('new')}>{t('view.vault.new-entry')}</button>
-      </div>
-
-      {entriesInFolder.length === 0 ? (
-        <div className="glass empty-state">{t('view.vault.empty')}</div>
+      <ModalHead title={t('view.vault.change-pin.title')} onClose={onClose} />
+      {done ? (
+        <div className="glass empty-state" style={{ padding: 20 }}>{t('view.vault.change-pin.done')}</div>
       ) : (
-        <div className="clean-list">
-          {entriesInFolder.map((e) => {
-            const tmpl = templates.find((t) => t.id === e.template_id)
-            return (
-              <div key={e.id} className="glass clean-row" style={{ cursor: 'pointer', opacity: 1 }} onClick={() => setDetailId(e.id)}>
-                <span className="cr-path">{e.title}</span>
-                {tmpl && <span className="chip os">{tmpl.name}</span>}
-              </div>
-            )
-          })}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <PinInput label={t('view.vault.change-pin.current')} value={oldPin} onChange={setOldPin} onEnter={submit} autoFocus />
+          <PinInput label={t('view.vault.change-pin.new')} value={newPin} onChange={setNewPin} onEnter={submit} />
+          <PinInput label={t('view.vault.change-pin.repeat')} value={confirmPin} onChange={setConfirmPin} onEnter={submit} />
+          {error && <div className="form-warning">{error}</div>}
+          <button className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }} onClick={submit} disabled={busy}>
+            {busy ? t('view.vault.saving') : t('view.vault.change-pin.title')}
+          </button>
         </div>
       )}
-
-      {detailId !== null && (
-        <EntryDetailModal
-          id={detailId}
-          onClose={() => setDetailId(null)}
-          onEdit={async () => {
-            const entry = await vaultCall<EntryDetail>({ cmd: 'get_entry', id: detailId })
-            setDetailId(null)
-            setEditing(entry)
-          }}
-          onDeleted={load}
-        />
-      )}
-
-      {editing && (
-        <EntryForm
-          templates={templates}
-          folderId={folderId}
-          existing={editing === 'new' ? null : editing}
-          onSaved={load}
-          onClose={() => setEditing(null)}
-        />
-      )}
-
-      {showAudit && <SecurityAuditModal onClose={() => setShowAudit(false)} />}
-      {showChangePin && <ChangePinModal onClose={() => setShowChangePin(false)} />}
-    </div>
+    </Modal>
   )
 }

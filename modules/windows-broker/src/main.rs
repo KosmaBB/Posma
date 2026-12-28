@@ -148,14 +148,28 @@ impl Broker for WindowsBroker {
         run(&smartctl.to_string_lossy(), &["-a".into(), "-j".into(), device])
     }
 
-    /// The system temp folder and Windows Update's download cache, entries
-    /// inside them only. A download in progress keeps its files open, so
-    /// those come back as errors rather than going.
+    /// The system's own temporary and cache places, entries inside them only
+    /// (the same list temp-clean scans: change them together). A file in use
+    /// stays open, so those come back as errors rather than going.
     fn clean_system_paths(&self, paths: Vec<String>) -> CleanResult {
         let Some(windows) = windows_dir() else {
             return CleanResult { errors: vec!["nie udało się ustalić katalogu Windows".into()], ..Default::default() };
         };
-        broker_common::clean_within(paths, &[windows.join("Temp"), windows.join("SoftwareDistribution").join("Download")])
+        let mut roots = vec![
+            windows.join("Temp"),
+            windows.join("SoftwareDistribution").join("Download"),
+            windows.join("Minidump"),
+            windows.join("LiveKernelReports"),
+            windows.join("Logs"),
+            windows.join("Panther"),
+            windows.join("debug"),
+            windows.join("Prefetch"),
+            windows.join(r"ServiceProfiles\NetworkService\AppData\Local\Microsoft\Windows\DeliveryOptimization\Cache"),
+        ];
+        if let Some(data) = std::env::var_os("ProgramData").map(std::path::PathBuf::from) {
+            roots.extend(["ReportArchive", "ReportQueue", "Temp"].map(|sub| data.join(r"Microsoft\Windows\WER").join(sub)));
+        }
+        broker_common::clean_within(paths, &roots)
     }
 
     /// A machine-wide program from Windows' uninstall list, named by its key

@@ -1,6 +1,6 @@
 # Pisanie motywu
 
-*[English version →](../writing-a-theme.md)*
+*[English version →](../en/writing-a-theme.md)*
 
 Motyw w POSMA zmienia całą aplikację, nie tylko kolory: nawigację, ekran
 główny, strony folderów, ramę wokół każdego modułu i sposób rysowania

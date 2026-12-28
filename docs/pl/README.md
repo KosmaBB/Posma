@@ -37,10 +37,10 @@ opisano:
 
 Istnieją po polsku i po angielsku; w katalogu głównym repozytorium zostaje tylko wiążący tekst licencji:
 
-- Lista zmian — [polski](CHANGELOG.md) · [English](../CHANGELOG.md)
-- Polityka bezpieczeństwa — [polski](SECURITY.md) · [English](../SECURITY.md)
-- Przewodnik dla współtwórców — [polski](CONTRIBUTING.md) · [English](../CONTRIBUTING.md)
-- Licencja — [tekst wiążący](https://github.com/KosmaBB/Posma/blob/master/LICENSE.md) (po angielsku), wyjaśniony po [polsku](COMMERCIAL-LICENSE.md) i po [angielsku](../COMMERCIAL-LICENSE.md)
+- Lista zmian — [polski](CHANGELOG.md) · [English](../en/CHANGELOG.md), starsze wersje w archiwum ([polski](archive_changelog.md) · [English](../en/archive_changelog.md))
+- Polityka bezpieczeństwa — [polski](SECURITY.md) · [English](../en/SECURITY.md)
+- Przewodnik dla współtwórców — [polski](CONTRIBUTING.md) · [English](../en/CONTRIBUTING.md)
+- Licencja — [tekst wiążący](https://github.com/KosmaBB/Posma/blob/master/LICENSE.md) (po angielsku), wyjaśniony po [polsku](COMMERCIAL-LICENSE.md) i po [angielsku](../en/COMMERCIAL-LICENSE.md)
 
 ## O dokładności
 

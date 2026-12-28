@@ -5,7 +5,6 @@
  */
 import { invoke } from '@tauri-apps/api/core'
 import { message } from '@tauri-apps/plugin-dialog'
-import { confirmAction } from '../components/confirm'
 import { vaultCall, vaultStart } from '../views/modules/vaultApi'
 import { t } from '../i18n'
 
@@ -51,11 +50,16 @@ export async function removeModule(id: string, name: string, onDisk: boolean): P
     withData = answer === 'Yes' || answer === buttons.yes
   }
   if (withData && id === 'vault') {
-    if (!(await confirmAction(t('view.vault.wipe.confirm')))) return false
-    // Only the vault's own program can delete its key, so it comes back for that.
+    // Only the vault's own program can look at the vault and its key, so it comes back for that.
     if (!onDisk) await installModule('vault')
     await vaultStart()
-    await vaultCall<boolean>({ cmd: 'wipe' })
+    const { initialized } = await vaultCall<{ initialized: boolean }>({ cmd: 'status' })
+    if (initialized) {
+      // A vault is destroyed only with its PIN, and this has nowhere to ask for it.
+      await message(t('manager.remove.vault-first'), { title: 'POSMA', kind: 'warning' })
+      return false
+    }
+    await vaultCall<boolean>({ cmd: 'drop_key' })
   }
   if (withData) for (const key of STORED_SETTINGS[id] ?? []) localStorage.removeItem(key)
   await invoke('module_remove', { id })

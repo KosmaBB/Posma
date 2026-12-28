@@ -30,6 +30,7 @@
     "active": true,
     "targets": "all",
     "category": "Utility",
+    "resources": { "../../extension/": "extension/" },
     "externalBin": [
       "binaries/posma-system-info"
     ],

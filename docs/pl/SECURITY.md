@@ -1,6 +1,6 @@
 # Polityka bezpieczeństwa
 
-*[English version →](../SECURITY.md)*
+*[English version →](../en/SECURITY.md)*
 
 POSMA wykonuje konserwację systemu i do części zadań prosi o uprawnienia
 administratora. Zgłoszenia dotyczące bezpieczeństwa traktowane są poważnie i
@@ -34,8 +34,9 @@ Wszystko, co pozwala komuś lub czemuś zrobić więcej, niż powinno:
   dowiązaniami, przemycenie flagi w argumencie);
 - obejście uwierzytelniania wywołującego w demonie albo dostanie się do niego
   jako inny użytkownik lokalny;
-- wydobycie zawartości sejfu bez hasła głównego lub osłabienie chroniącej ją
-  kryptografii;
+- wydobycie zawartości sejfu bez PIN-u i klucza z systemowego magazynu albo
+  bez kodu odzyskiwania (z sejfu lub z pliku kopii), lub osłabienie chroniącej
+  ją kryptografii;
 - zniszczenie danych ścieżką, która miała najpierw pokazać podgląd, wykonać
   kopię zapasową albo odmówić.
 

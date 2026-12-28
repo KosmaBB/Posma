@@ -2,6 +2,10 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
+    // Started by a browser for its extension: only a relay to the running app, before anything of the app starts.
+    if let Some(code) = core_lib::browser_host() {
+        std::process::exit(code);
+    }
     // WebKitGTK's DMA-BUF renderer needs a working GBM EGL display, and when
     // it cannot get one it aborts the whole process: "Could not create GBM
     // EGL display: EGL_NOT_INITIALIZED. Aborting...". That happens with

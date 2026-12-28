@@ -1,6 +1,6 @@
 # Building and development
 
-*[Polska wersja →](pl/building.md)*
+*[Polska wersja →](../pl/building.md)*
 
 ## Requirements
 

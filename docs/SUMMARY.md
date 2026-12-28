@@ -1,23 +1,25 @@
 # Summary
 
-[Introduction](README.md)
+[POSMA documentation · Dokumentacja POSMA](README.md)
+
+# English
+
+- [Introduction](en/README.md)
+- [Architecture](en/architecture.md)
+- [Security model](en/security-model.md)
+- [Writing a module](en/writing-a-module.md)
+- [Writing a theme](en/writing-a-theme.md)
+- [Writing a translation](en/writing-a-translation.md)
+- [Building and development](en/building.md)
+- [Linux distributions](en/distributions.md)
 
 ---
 
-- [Architecture](architecture.md)
-- [Security model](security-model.md)
-- [Writing a module](writing-a-module.md)
-- [Writing a theme](writing-a-theme.md)
-- [Writing a translation](writing-a-translation.md)
-- [Building and development](building.md)
-- [Linux distributions](distributions.md)
-
----
-
-- [Changelog](CHANGELOG.md)
-- [Contributing](CONTRIBUTING.md)
-- [Security policy](SECURITY.md)
-- [Commercial licence](COMMERCIAL-LICENSE.md)
+- [Changelog](en/CHANGELOG.md)
+  - [Older versions](en/archive_changelog.md)
+- [Contributing](en/CONTRIBUTING.md)
+- [Security policy](en/SECURITY.md)
+- [Commercial licence](en/COMMERCIAL-LICENSE.md)
 
 # Po polsku
 
@@ -30,6 +32,7 @@
   - [Budowanie i praca z kodem](pl/building.md)
   - [Dystrybucje Linuksa](pl/distributions.md)
   - [Lista zmian](pl/CHANGELOG.md)
+    - [Starsze wersje](pl/archive_changelog.md)
   - [Współtworzenie](pl/CONTRIBUTING.md)
   - [Polityka bezpieczeństwa](pl/SECURITY.md)
   - [Licencja komercyjna](pl/COMMERCIAL-LICENSE.md)

@@ -3,7 +3,7 @@
 # distribution, inside a throwaway container of it.
 #
 # This is where destructive success paths are allowed to run — removing a
-# package, emptying a cache, taking out an old kernel. docs/building.md
+# package, emptying a cache, taking out an old kernel. docs/en/building.md
 # forbids doing that to your own machine; a container is the disposable
 # machine it asks for instead.
 #
@@ -15,7 +15,7 @@
 #                  supported (apt, dnf); checks the refusal elsewhere
 #   --grub         also installs GRUB's tools and checks layout detection,
 #                  theme installation and the rollback of a failed rebuild
-#   --build        also installs the build dependencies docs/building.md
+#   --build        also installs the build dependencies docs/en/building.md
 #                  lists for that family and compiles the workspace there
 #   --keep-images  leave pulled images in place (they are removed otherwise)
 #   name ...       only distributions whose name contains one of these
@@ -37,7 +37,7 @@ bin_dir="$repo_root/target/$target/debug"
 # how a distribution that publishes no container image is stood in for: the
 # image it is built from, announcing itself the way the derivative does.
 # That exercises detection on the right userland; it is not that
-# distribution, and the support table in docs/distributions.md says which
+# distribution, and the support table in docs/en/distributions.md says which
 # rows are stand-ins.
 #
 # `immutable` and `none` are the two honest refusals: an image-based system
@@ -298,7 +298,7 @@ check_grub() {
     if as_root 'ls /var/backups/posma/grub/backup.* >/dev/null 2>&1'; then ok "backup was taken first"; else bad "backup was taken first"; fi
 }
 
-# The dependency lists here are the ones docs/building.md gives — this is
+# The dependency lists here are the ones docs/en/building.md gives — this is
 # what keeps that page true.
 check_build() {
     local manager="$1" name="$2" flags="$3" deps
