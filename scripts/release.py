@@ -37,7 +37,8 @@ MACOS = ("x86_64-apple-darwin", "aarch64-apple-darwin")
 RUNNERS = {
     "linux": [("ubuntu-22.04", LINUX)],
     "windows": [("windows-latest", WINDOWS)],
-    "macos": [("macos-15", t) for t in MACOS],
+    # Intel builds both, as for the installer: Apple silicon runners are often out of capacity.
+    "macos": [("macos-15-intel", t) for t in MACOS],
 }
 # Which targets an installer serves; the .dmg is universal.
 INSTALLERS = {".deb": [LINUX], ".rpm": [LINUX], ".pkg.tar.zst": [LINUX], ".exe": [WINDOWS], ".dmg": list(MACOS)}
