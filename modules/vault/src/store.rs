@@ -949,6 +949,7 @@ pub(crate) mod tests {
         assert_eq!(vault.conn.query_row("SELECT COUNT(*) FROM entries", [], |r| r.get::<_, i64>(0)).unwrap(), 0);
         assert!(!dir.join("vault-format7-1.db").exists());
         assert!(dir.join("kopia-reczna.posmavault").exists(), "a backup the user made stays");
+        drop(vault); // Windows cannot delete an open file.
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
