@@ -31,7 +31,7 @@ sha2 = "0.10"
 ureq = { version = "2", default-features = false, features = ["tls"] }
 # The signed index of versions (index.rs): minisign, as the Tauri updater uses.
 minisign-verify = "0.2"
-base64 = "0.22"
+base64 = "0.23"
 # Copying vault secrets: marked to stay out of clipboard history, cleared after 30 s.
 # Without the default image support, which only pulls in the image crate.
 arboard = { version = "3.7", default-features = false, features = ["wayland-data-control"] }
