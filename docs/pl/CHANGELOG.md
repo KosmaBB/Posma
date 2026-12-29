@@ -2,7 +2,7 @@
 
 *[English version →](../en/CHANGELOG.md) · [Starsze wersje →](archive_changelog.md)*
 
-## 0.4.3 — 2026-12-10
+## 0.4.3 — 2026-12-29
 
 ### Nowe
 
@@ -29,6 +29,7 @@
 - Karty i tożsamości trzeba było przepisywać ręcznie do formularzy płatności i rejestracji. Teraz rozszerzenie przeglądarki pokazuje je na każdej bezpiecznej stronie (https) i wypełnia pola, które rozpozna: numer karty, ważność, CVC, właściciela, imię i nazwisko, e-mail, telefon, datę urodzenia. Każdy sekret nadal przechodzi przez straż przed kradzieżą, a rozszerzenie dostaje tylko wartości wpisu, w którym klikniesz „Wypełnij”.
 - `ssh` i `git` musiały czytać pliki kluczy z dysku. Teraz POSMA jest agentem SSH na Linuksie i macOS: ustaw `SSH_AUTH_SOCK` na `$XDG_RUNTIME_DIR/posma-ssh-agent.sock` (macOS: `$TMPDIR/posma-ssh-agent.sock`), a programy podpisują kluczami Ed25519 z sejfu, nigdy ich nie widząc. Każdy podpis najpierw pyta w systemowym oknie i liczy się do straży przed kradzieżą; zablokowany sejf nie oferuje żadnych kluczy. Dziennik dostępu pokazuje to jako „Podpisano dla programu (SSH)”. Oferowane są klucze Ed25519, ECDSA i RSA; RSA podpisuje tylko SHA-256 albo SHA-512, nigdy zepsutym SHA-1 (`ssh-rsa`).
 - Program do nagrywania ekranu albo zrzutów mógł uchwycić otwarty sejf. Teraz okna POSMY są na zrzutach czarne, dopóki sejf jest odblokowany (Windows i macOS; Linux nie ma takiego przełącznika, więc tam nic się nie zmienia).
+- POSMA nie miała własnego znaku: aplikacja i rozszerzenie pokazywały domyślną ikonę frameworka, a nazwa była zwykłym napisem. Teraz logotyp jest w każdym wyglądzie (w wersji jasnej i ciemnej), a aplikacja i rozszerzenie mają wspólną ikonę: hełm astronauty.
 
 ### Zmiany
 

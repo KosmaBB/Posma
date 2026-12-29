@@ -1,3 +1,4 @@
+import { Wordmark } from '../Wordmark'
 import { useMemo, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { capabilitiesForAll } from '../../data/capabilities'
@@ -114,6 +115,7 @@ export function Onboarding({ onDone, settings, linuxProfile, onProfileChange }: 
 
         {step === 'language' && (
           <>
+            <Wordmark />
             <h1>{t('onboarding.welcome.title')}</h1>
             <p className="lead">{t('onboarding.language.lead')}</p>
             <div className="choice-cards" role="radiogroup" aria-label={t('settings.language')}>

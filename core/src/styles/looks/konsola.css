@@ -11,7 +11,6 @@
   --lbl-color: var(--term-blue);
   --btn-size: 13px; --btn-weight: 700; --btn-stretch: 100%;
   --folder-size: 13px; --folder-weight: 700;
-  --brand-stretch: 100%; --brand-tracking: 0.1em; --brand-color: var(--term-green);
   --hero-size: 54px; --hero-weight: 800; --hero-stretch: 100%; --hero-tracking: -0.03em; --hero-fg: var(--term-green);
 
   --btn-bg: transparent; --btn-fg: var(--accent); --btn-border: var(--accent); --btn-strip: 0px;

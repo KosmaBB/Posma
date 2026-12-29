@@ -12,7 +12,6 @@
   --lbl-size: 13px; --lbl-weight: 400; --lbl-stretch: 100%; --lbl-tracking: 0em; --lbl-transform: none;
   --btn-size: 15px; --btn-weight: 600; --btn-stretch: 100%; --btn-tracking: -0.005em; --btn-transform: none;
   --folder-size: 15px; --folder-weight: 600;
-  --brand-size: 21px; --brand-weight: 600; --brand-stretch: 100%; --brand-tracking: -0.035em;
   --hero-font: var(--sans); --hero-size: 48px; --hero-weight: 600; --hero-stretch: 100%; --hero-tracking: -0.034em;
   --hero-pad: 0px;
   --radius: 14px; --radius-sm: 10px; --radius-pill: 999px; --bar-rx: 3px;
@@ -128,7 +127,6 @@
 }
 [data-world='monochrom'] .mono-mark {
   flex: none; padding: 0; border: 0; background: none; cursor: pointer; color: var(--ink);
-  font: var(--brand-weight) var(--brand-size) / 1 var(--sans); letter-spacing: var(--brand-tracking);
 }
 [data-world='monochrom'] .mono-sys {
   display: flex; align-items: center; gap: 14px; flex: none; white-space: nowrap;

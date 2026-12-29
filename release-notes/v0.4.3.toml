@@ -1,0 +1,9 @@
+importance = "important"
+
+[min_modules]
+vault = "0.2.0"
+temp-clean = "0.1.2"
+
+[notes]
+pl = "Sejf na hasła urósł do pełnego menedżera: kod odzyskiwania i kopie zapasowe, import z innych menedżerów, rozszerzenie do przeglądarki, logowanie dwuetapowe, trzy widoki listy i agent SSH. Czyszczenie znajduje wielokrotnie więcej i pyta, jak daleko ma sięgać. POSMA ma też nowe logo i ikonę."
+en = "The password vault has grown into a full manager: a recovery code and backups, import from other managers, a browser extension, two-step unlock, three list views and an SSH agent. Cleanup finds many times more and asks how far it may reach. POSMA also has a new logo and icon."

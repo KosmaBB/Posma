@@ -4,6 +4,7 @@
  * modules), and the open spread: the account card on the left page, the
  * ledger, an order form or an app page on the right.
  */
+import { Wordmark } from '../../components/Wordmark'
 import { useMemo } from 'react'
 import { version } from '../../../package.json'
 import type { ShellProps } from '../index'
@@ -38,7 +39,7 @@ function Bar({ app, refreshMs }: { app: AppState; refreshMs: number }) {
   const { view, setView, onboarding } = app
   return (
     <header className="kz-bar">
-      <b className="kz-bar__brand">POSMA</b>
+      <Wordmark onDark />
       <span className="kz-bar__dim">{version}</span>
       <span className="kz-bar__title">{t('world.ksiazeczka.bar.title')}</span>
       <span className="kz-bar__dim kz-bar__sys">

@@ -2,6 +2,7 @@
  * Strumień's frame: a thin bar over the feed (folders as text tabs, the
  * tour, the menu), the feed or page beneath, and a full-screen menu on Esc.
  */
+import { Wordmark } from '../../components/Wordmark'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { AppState, View } from '../../state/appState'
 import { useReclaim } from '../../state/machine'
@@ -135,7 +136,7 @@ export function Shell({ app, settings }: ShellProps) {
     <div className="sm-shell" data-view={view.kind}>
       <header className="sm-top">
         <button type="button" className="sm-brand" onClick={() => go({ kind: 'dashboard' })}>
-          POSMA<small>Strumień</small>
+          <Wordmark /><small>Strumień</small>
         </button>
         <nav className="sm-tabs" aria-label={t('world.strumien.tabs')}>
           <button type="button" aria-current={tab === 'home' ? 'page' : undefined} onClick={() => go({ kind: 'dashboard' })}>

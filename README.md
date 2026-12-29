@@ -1,5 +1,10 @@
 # POSMA
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/brand/logo-dark.webp">
+  <img src="docs/images/brand/logo-light.webp" alt="POSMA" width="420">
+</picture>
+
 **P**ersonal **O**perating **S**ystem **M**aintenance **A**pp
 
 *[Polska wersja tego dokumentu →](README.pl.md)* · *[Documentation →](https://kosmabb.github.io/Posma/en/)* · *[Discord →](https://discord.gg/sUanwMhk4q)*

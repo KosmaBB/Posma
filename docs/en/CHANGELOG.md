@@ -2,7 +2,7 @@
 
 *[Wersja polska →](../pl/CHANGELOG.md) · [Older versions →](archive_changelog.md)*
 
-## 0.4.3 — 2026-12-10
+## 0.4.3 — 2026-12-29
 
 ### Added
 
@@ -29,6 +29,7 @@
 - Cards and identities had to be copied by hand into payment and sign-up forms. Now the browser extension lists them on any secure (https) page and fills the fields it recognises: card number, expiry, CVC, holder, name, e-mail, phone, date of birth. Each secret still goes through the theft guard, and the extension only gets the values you click Fill on.
 - `ssh` and `git` had to read key files from disk. Now POSMA is an SSH agent on Linux and macOS: set `SSH_AUTH_SOCK` to `$XDG_RUNTIME_DIR/posma-ssh-agent.sock` (macOS: `$TMPDIR/posma-ssh-agent.sock`) and programs sign with the vault's Ed25519 keys without ever seeing them. Every signature asks first in a system dialog and counts toward the theft guard; a locked vault offers no keys. The access log shows these as "Signed for a program (SSH)". Ed25519, ECDSA and RSA keys are offered; RSA signs with SHA-256 or SHA-512 only, never the broken SHA-1 `ssh-rsa`.
 - A screen recorder or a screenshot tool could capture an open vault. Now POSMA's windows show black in captures while the vault is unlocked (Windows and macOS; Linux has no such switch, so nothing changes there).
+- POSMA had no mark of its own: the app and the browser extension used the default icon of the framework, and the name was plain text. Now there is a logo in every look (light and dark), and the app and the extension share one icon, the astronaut helmet.
 
 ### Changed
 

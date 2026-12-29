@@ -690,6 +690,12 @@ mod tests {
         fs::write(path, vec![0u8; 2 * 1024 * 1024]).unwrap();
     }
 
+    /// An entry's path below `root`, with `/` on every system.
+    fn relative(path: &str, root: &Path) -> String {
+        Path::new(path).strip_prefix(root).unwrap().to_str().unwrap().replace('\\', "/")
+    }
+
+    #[cfg(target_os = "linux")]
     fn entries<'a>(scan: &'a ScanResult, id: &str) -> Vec<&'a str> {
         scan.categories.iter().filter(|c| c.id == id).flat_map(|c| c.entries.iter().map(|e| e.path.as_str())).collect()
     }
@@ -721,7 +727,7 @@ mod tests {
         }
         let found: Vec<String> = scan_log_tree(&root, true, false)
             .into_iter()
-            .map(|e| e.path.strip_prefix(root.to_str().unwrap()).unwrap().trim_start_matches('/').to_string())
+            .map(|e| relative(&e.path, &root))
             .collect();
         let mut sorted = found.clone();
         sorted.sort();
@@ -746,7 +752,7 @@ mod tests {
         for rel in ["rust/Cargo.toml", "rust/target/debug/app", "stray/target/debug/app", "dotnet/App.csproj", "dotnet/bin/Debug/app.dll", "dotnet/bin/Release/app.dll"] {
             big_file(&root.join(rel));
         }
-        let found: Vec<String> = scan_build_dirs(&root).into_iter().map(|e| e.path.strip_prefix(root.to_str().unwrap()).unwrap().trim_start_matches('/').to_string()).collect();
+        let found: Vec<String> = scan_build_dirs(&root).into_iter().map(|e| relative(&e.path, &root)).collect();
         let mut sorted = found.clone();
         sorted.sort();
         assert_eq!(sorted, ["dotnet/bin/Debug", "rust/target/debug"], "no project file, no debug folder; Release stays");

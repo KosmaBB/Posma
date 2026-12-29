@@ -128,7 +128,6 @@
   grid-column: 1 / -1; display: flex; align-items: center; gap: 20px; padding: 0 28px 0 22px; min-width: 0;
   font: 600 13px/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ks-desk-dim); white-space: nowrap;
 }
-[data-world='kaseta'] .ks-top b { color: var(--ks-desk-ink); font-weight: 700; letter-spacing: 0.2em; }
 [data-world='kaseta'] .ks-top__push { margin-left: auto; }
 
 /* ---------- półka ---------- */
@@ -710,7 +709,7 @@
 [data-world='kaseta']:where([data-fit~='1280']) .ks-main { padding: 10px 20px 24px 12px; }
 [data-world='kaseta']:where([data-fit~='1280']) .ks-cover__big { font-size: 54px; }
 [data-world='kaseta']:where([data-fit~='1280']) .ks-key--primary { min-width: 0; }
-[data-world='kaseta']:where([data-fit~='1280']) .ks-top > span:nth-of-type(1), [data-world='kaseta']:where([data-fit~='1280']) .ks-top > span:nth-of-type(3) { display: none; }
+[data-world='kaseta']:where([data-fit~='1280']) .ks-top > span:nth-of-type(2), [data-world='kaseta']:where([data-fit~='1280']) .ks-top > span:nth-of-type(4) { display: none; }
 [data-world='kaseta']:where([data-fit~='1280']) .ks-page__body { padding: 20px 24px 0; }
 [data-world='kaseta']:where([data-fit~='1280']) .ks-hero__body { padding: 18px 24px; grid-template-columns: minmax(0, 1fr); }
 [data-world='kaseta']:where([data-fit~='1280']) .ks-page--module .ks-page__stock > :not(.ks-hero) { margin-left: 24px; margin-right: 24px; }

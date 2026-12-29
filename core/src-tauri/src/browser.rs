@@ -257,6 +257,7 @@ pub fn start(app: &AppHandle) {
 struct Browser {
     name: &'static str,
     /// Where the browser keeps its data, relative to the home folder (unix); its presence means it is installed.
+    #[cfg_attr(windows, allow(dead_code))]
     data: &'static str,
     /// Where it looks for native hosts: a folder (unix) or a registry key under HKCU (Windows).
     hosts: &'static str,

@@ -1,3 +1,4 @@
+import { Wordmark } from '../../components/Wordmark'
 import { useEffect, useRef } from 'react'
 import type { ShellProps } from '../index'
 import type { AppState, View } from '../../state/appState'
@@ -43,7 +44,7 @@ export function Shell({ app, settings }: ShellProps) {
     <div className="mono-shell">
       <header className="mono-bar">
         <button className="mono-mark" onClick={() => setView({ kind: 'dashboard' })} aria-label={t('world.monochrom.bar.mark')}>
-          posma
+          <Wordmark />
         </button>
         <span className="mono-sys">
           {system}

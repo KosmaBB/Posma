@@ -1,0 +1,6 @@
+importance = "important"
+min_core = "0.4.3"
+
+[notes]
+pl = "Kod odzyskiwania i zaszyfrowane kopie, import z ośmiu menedżerów i przeglądarek, wyszukiwarka, własne pola, załączniki, karty, tożsamości i klucze SSH, logowanie dwuetapowe, dziennik dostępu i blokada, gdy coś wyciąga hasła jedno po drugim. Sejf przechodzi na nowy format przy pierwszym odblokowaniu, a kopia starego pliku zostaje obok. Od razu po aktualizacji zapisz kod odzyskiwania."
+en = "A recovery code and encrypted backups, import from eight managers and browsers, search, custom fields, attachments, cards, identities and SSH keys, two-step unlock, an access log, and a lock when something pulls passwords out one after another. The vault moves to a new format at the first unlock, and a copy of the old file stays next to it. Save your recovery code right after updating."

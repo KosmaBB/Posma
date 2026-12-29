@@ -1,3 +1,4 @@
+import { Wordmark } from '../Wordmark'
 import { useMemo, useState } from 'react'
 import { version } from '../../../package.json'
 import type { AppState } from '../../state/appState'
@@ -30,7 +31,7 @@ export function Sidebar({ app }: { app: AppState }) {
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
-        <b>POSMA</b>
+        <Wordmark />
         <span>v{version}</span>
       </div>
 

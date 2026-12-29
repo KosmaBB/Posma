@@ -3,6 +3,7 @@
  * tabs, the open folder's modules in a second row, and a category rail.
  * Nothing is hidden behind a menu; every destination is one click away.
  */
+import { Wordmark } from '../../components/Wordmark'
 import { useEffect, useState, type KeyboardEvent } from 'react'
 import { version } from '../../../package.json'
 import { folderNumber, folders, modulesForOs, orderedModules, type FolderId } from '../../data/modules'
@@ -82,10 +83,7 @@ export function Header({ ctx }: { ctx: Ctx }) {
   return (
     <header className="g-hd">
       <button type="button" className="g-logo" onClick={() => app.setView({ kind: 'dashboard' })} aria-label={t('world.gesto.logo')}>
-        <span className="g-mark" aria-hidden="true">
-          <Icon name="sweep" />
-        </span>
-        POSMA
+        <Wordmark />
         <small>v{version}</small>
       </button>
 

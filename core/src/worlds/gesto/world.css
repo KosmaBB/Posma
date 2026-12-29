@@ -13,8 +13,6 @@
   --lbl-transform: none; --lbl-color: var(--muted);
   --btn-size: 13px; --btn-weight: 700; --btn-stretch: 100%; --btn-tracking: 0em; --btn-transform: none;
   --folder-size: 13px; --folder-weight: 700;
-  --brand-size: 20px; --brand-weight: 800; --brand-stretch: 75%; --brand-tracking: 0.01em;
-  --brand-transform: none; --brand-color: var(--ink);
   --hero-font: var(--sans); --hero-size: 34px; --hero-weight: 760; --hero-stretch: 75%;
   --hero-tracking: -0.01em; --hero-fg: var(--ink); --hero-bg: transparent; --hero-pad: 0px;
   --radius: 3px; --radius-sm: 2px; --radius-pill: 2px; --bar-rx: 1px;
@@ -110,14 +108,8 @@
 }
 [data-world='gesto'] .g-logo {
   display: flex; align-items: center; gap: 8px; flex-shrink: 0; padding: 4px 2px; background: none; border: 0;
-  font-size: var(--brand-size); font-weight: var(--brand-weight); font-stretch: var(--brand-stretch);
-  letter-spacing: var(--brand-tracking); color: var(--brand-color);
 }
 [data-world='gesto'] .g-logo small { font: 13px var(--mono); color: var(--dim); letter-spacing: 0; }
-[data-world='gesto'] .g-mark {
-  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 2px;
-  background: var(--accent); color: var(--on-accent);
-}
 [data-world='gesto'] .g-search {
   position: relative; display: flex; flex: 1 1 420px; min-width: 220px; max-width: 520px; height: 34px;
   border: 2px solid var(--accent); border-radius: 3px; background: var(--bg);

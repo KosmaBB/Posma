@@ -57,8 +57,7 @@
   --btn-size: 12px; --btn-weight: 600; --btn-stretch: 112%;
   --btn-tracking: var(--lbl-tracking); --btn-transform: var(--lbl-transform);
   --folder-size: 12px; --folder-weight: 600;
-  --brand-size: 14px; --brand-weight: 600; --brand-stretch: 125%; --brand-tracking: 0.4em;
-  --brand-transform: none; --brand-color: var(--ink);
+
   /* Wielki numer: pulpit, nagłówek modułu i folderu. */
   --hero-font: var(--sans); --hero-size: 66px; --hero-weight: 200; --hero-stretch: 125%;
   --hero-tracking: -0.04em; --hero-fg: var(--ink); --hero-bg: transparent; --hero-pad: 0px;
@@ -104,7 +103,6 @@
   --warn: #a35a00;
   --critical: #c2410c;
   --on-critical: #ffffff;
-
   --g-teal-1: #8a5f00; --g-teal-2: #8a5f00;
   --g-blue-1: #b4530a; --g-blue-2: #b4530a;
   --g-green-1: #3646a0; --g-green-2: #3646a0;
@@ -112,7 +110,6 @@
   --g-violet-1: #5f6168; --g-violet-2: #5f6168;
   --g-amber-1: #a35a00; --g-amber-2: #a35a00;
   --g-indigo-1: #3646a0; --g-indigo-2: #3646a0;
-
   --side-bg: var(--bg);
   --panel-bg: var(--bg-2);
   --panel-shadow: none;
@@ -288,9 +285,11 @@ input, select, textarea { font-family: inherit; caret-color: var(--accent); }
   display: flex; flex-direction: column; padding: 24px 0 14px;
   overflow-y: auto;
 }
-.sidebar-brand { display: flex; align-items: baseline; justify-content: space-between; padding: 0 22px 22px; }
-.sidebar-brand b { font-size: var(--brand-size); font-weight: var(--brand-weight); font-stretch: var(--brand-stretch); letter-spacing: var(--brand-tracking); text-transform: var(--brand-transform); color: var(--brand-color); }
-.sidebar-brand span { font-family: var(--mono); font-size: 12px; color: var(--dim); }
+.wordmark { display: block; flex: none; width: 124px; aspect-ratio: 3.8; background: url('../assets/brand/logo-light.webp') center / contain no-repeat; }
+[data-theme='dark'] .wordmark, .wordmark--on-dark { background-image: url('../assets/brand/logo-dark.webp'); }
+.onboarding-card > .wordmark { width: 220px; }
+.sidebar-brand { display: flex; align-items: center; justify-content: space-between; padding: 0 22px 22px; }
+.sidebar-brand span:last-child { font-family: var(--mono); font-size: 12px; color: var(--dim); }
 
 .nav-item, .nav-child {
   display: grid; grid-template-columns: 44px 1fr auto; align-items: center;

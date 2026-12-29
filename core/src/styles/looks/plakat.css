@@ -9,7 +9,6 @@
   --lbl-color: var(--ink);
   --btn-size: 14px; --btn-weight: 750; --btn-stretch: 100%;
   --folder-size: 15px; --folder-weight: 800;
-  --brand-size: 22px; --brand-weight: 850; --brand-stretch: 100%; --brand-tracking: -0.02em;
   --hero-size: 88px; --hero-weight: 850; --hero-stretch: 100%; --hero-tracking: -0.065em;
 
   --rule: 3px; --rule-color: var(--ink);

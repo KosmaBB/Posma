@@ -1,3 +1,4 @@
+import { Wordmark } from '../../components/Wordmark'
 import { useEffect, useMemo, useRef } from 'react'
 import { version } from '../../../package.json'
 import type { ShellProps } from '../index'
@@ -51,7 +52,7 @@ export function Shell({ app, settings }: ShellProps) {
   return (
     <div className="ks">
       <header className="ks-top">
-        <b>POSMA</b>
+        <Wordmark />
         <span>{version}</span>
         <span>{systemName(app)}</span>
         <span>{t('world.kaseta.top.live', { s: UP_TO_ONE.format(refreshMs / 1000) })}</span>

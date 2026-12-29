@@ -137,8 +137,7 @@
   box-shadow: inset 0 -1px 0 var(--border);
 }
 [data-world='strumien'] .sm-brand {
-  display: flex; align-items: baseline; gap: 12px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer;
-  font-family: var(--display); font-stretch: 140%; font-weight: 800; font-size: 15px; letter-spacing: 0.22em;
+  display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer;
 }
 [data-world='strumien'] .sm-brand small { font-family: var(--sans); font-stretch: 100%; font-weight: 500; font-size: 14px; letter-spacing: 0; color: var(--on-field-2); }
 [data-world='strumien'] .sm-tabs { display: flex; gap: 2px; flex: 1; min-width: 0; overflow: hidden; }
