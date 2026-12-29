@@ -1025,6 +1025,7 @@ pub(crate) mod tests {
         vault.create("111111").unwrap();
 
         crate::os_keychain::delete_key().unwrap();
+        drop(vault); // Windows cannot delete an open file.
         std::fs::remove_file(&path).unwrap();
     }
 }
