@@ -1,0 +1,18 @@
+{
+ "version": "0.4.3",
+ "pub_date": "2026-12-30T09:45:51Z",
+ "platforms": {
+  "windows-x86_64": {
+   "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSMGdpWU1EY3ptMFhSS284cDNnU3BwS0hJM0lIdHBFN0sxaXFxejVpazZoNzlDWkxnQVBhR3czOWdiRmFCU2xFQnpvRVdzOURZTHl0SUFFZDRaQU0wTmkycVB4UVJUOWdzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NjIxNjIwCWZpbGU6UE9TTUFfMC40LjNfeDY0LXNldHVwLmV4ZQpRM210czV3VmxnU1ROdkZFYnB4S0ZYeTFuQmVRaDJkMTFmR3NzOFJETkc3SE43ejZoRXE1SXpUWGd4TlExN25Wdk9qalRRTXlJNUt5cXh0QUlSQm9BZz09Cg==",
+   "url": "https://github.com/KosmaBB/Posma/releases/download/v0.4.3/Posma-Windows-0.4.3.exe"
+  },
+  "darwin-x86_64": {
+   "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSMGdpWU1EY3ptMFhLcjg1NGhreXhUUk16dUxpUXpERlJCNEdNNjV3NFk4RzN1Yk1maXdDL05iU05FTUNOQ25MZGdkd1IvdnVyRnpMWndlTjEyNVhMZTJFZTlLQ1lpL2dvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NjIzNDkyCWZpbGU6UE9TTUEuYXBwLnRhci5negpETjZtamFHYWRYSHpXOUV5ejNxS0RWTVhlelc3VEZNazYrNjBCKzNzUDFhOXVzZGY5M1V0bWtQMFpHNzVoa1lSYlBVYXVKc1VLWGw4UEhlZHp4aFRBQT09Cg==",
+   "url": "https://posma.pro/modules/core/0.4.3/Posma-macOS-0.4.3.app.tar.gz"
+  },
+  "darwin-aarch64": {
+   "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSMGdpWU1EY3ptMFhLcjg1NGhreXhUUk16dUxpUXpERlJCNEdNNjV3NFk4RzN1Yk1maXdDL05iU05FTUNOQ25MZGdkd1IvdnVyRnpMWndlTjEyNVhMZTJFZTlLQ1lpL2dvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NjIzNDkyCWZpbGU6UE9TTUEuYXBwLnRhci5negpETjZtamFHYWRYSHpXOUV5ejNxS0RWTVhlelc3VEZNazYrNjBCKzNzUDFhOXVzZGY5M1V0bWtQMFpHNzVoa1lSYlBVYXVKc1VLWGw4UEhlZHp4aFRBQT09Cg==",
+   "url": "https://posma.pro/modules/core/0.4.3/Posma-macOS-0.4.3.app.tar.gz"
+  }
+ }
+}
