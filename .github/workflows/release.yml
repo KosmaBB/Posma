@@ -44,7 +44,7 @@ jobs:
       version: ${{ steps.check.outputs.version }}
       matrix: ${{ steps.check.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # The versions in the repo, the notes file and, for installers, the updater key.
       - id: check
         run: python3 scripts/release.py check "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
@@ -65,7 +65,7 @@ jobs:
           - { system: Windows, os: windows-latest }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - if: runner.os == 'Linux'
         name: Install Tauri system dependencies
         run: |
@@ -138,7 +138,7 @@ jobs:
       ID: ${{ needs.check.outputs.id }}
       TARGET: ${{ matrix.target }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - if: runner.os == 'Linux'
         name: Install Tauri system dependencies
         run: |
@@ -181,7 +181,7 @@ jobs:
       ID: ${{ needs.check.outputs.id }}
       VERSION: ${{ needs.check.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v4
         with:
           pattern: build-*
@@ -266,7 +266,7 @@ jobs:
       contents: write
     steps:
       # Every tag: each version's notes are read as committed with its tag.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: actions/setup-node@v4
