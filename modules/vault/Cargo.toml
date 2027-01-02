@@ -15,7 +15,7 @@ flate2 = "1"
 rand = "0.8"
 zeroize = { version = "1", features = ["derive"] }
 keyring = "2"
-base64 = "0.22"
+base64 = "0.23"
 sha1 = "0.10"
 csv = "1"
 # The Signer trait ssh-key signs through (already in the tree).
